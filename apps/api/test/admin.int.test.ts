@@ -525,6 +525,74 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
     });
   });
 
+  describe('Fokussatz einer Frage (Anforderung 14)', () => {
+    async function sentence(valueId: string, text: string) {
+      const res = await api().post(`/api/admin/values/${valueId}/focus-sentences`, { text });
+      const list = res.body.focusSentences as { id: string; text: string }[];
+      return list.find((f) => f.text === text)!.id;
+    }
+
+    it('ordnet Fragen einem Fokussatz eines zugeordneten Werts zu (14.1, 14.2)', async () => {
+      const v = await value('Verlässlich');
+      const other = await value('Innovativ');
+      const f = await sentence(v, 'Ich halte Versprechen ein.');
+      const foreign = await sentence(other, 'Ich probiere Neues aus.');
+      const i = await item(v, { focusSentenceId: f });
+      const got = await api().get(`/api/admin/items/${i.id}`);
+      expect(got.body.focusSentence).toEqual({
+        id: f,
+        valueId: v,
+        text: 'Ich halte Versprechen ein.',
+      });
+      const wrong = await api().post('/api/admin/items', {
+        text: 'Ich halte Wort',
+        itemType: 'FRAGE',
+        perspective: 'SELBST',
+        assignments: [{ valueId: v, weight: 80 }],
+        focusSentenceId: foreign,
+      });
+      expect(wrong.status).toBe(422);
+      expect(wrong.body.fieldErrors.focusSentenceId).toBeDefined();
+    });
+
+    it('ändert den Fokussatz verwendeter Fragen ohne neue Version und vererbt ihn (14.3, 14.4)', async () => {
+      const v = await value('Verlässlich');
+      const f1 = await sentence(v, 'Ich halte Versprechen ein.');
+      const f2 = await sentence(v, 'Ich unterstütze meine Kollegen.');
+      const i = await item(v, { focusSentenceId: f1 });
+      await api().post(`/api/admin/items/${i.id}/approve`);
+      await markUsed(i.id);
+      const base = {
+        text: 'Ich halte zugesagte Termine ein',
+        itemType: 'FRAGE',
+        perspective: 'SELBST',
+        assignments: [{ valueId: v, weight: 80 }],
+      };
+      const moved = await api().put(`/api/admin/items/${i.id}`, { ...base, focusSentenceId: f2 });
+      expect(moved.body).toMatchObject({
+        id: i.id,
+        newVersion: false,
+        status: 'FREIGEGEBEN',
+        focusSentence: { id: f2 },
+      });
+      const next = await api().put(`/api/admin/items/${i.id}`, {
+        ...base,
+        text: 'Ich halte Termine ein',
+      });
+      expect(next.body).toMatchObject({ newVersion: true, focusSentence: { id: f2 } });
+    });
+
+    it('löst den Bezug, wenn der Fokussatz gelöscht wird (14.7)', async () => {
+      const v = await value('Verlässlich');
+      const f = await sentence(v, 'Ich halte Versprechen ein.');
+      const i = await item(v, { focusSentenceId: f });
+      await markUsed(i.id);
+      expect((await api().del(`/api/admin/focus-sentences/${f}`)).status).toBe(200);
+      const got = await api().get(`/api/admin/items/${i.id}`);
+      expect(got.body.focusSentence).toBeNull();
+    });
+  });
+
   describe('Kampagnen (Anforderung 6)', () => {
     async function approvedItem(valueId: string, perspective = 'SELBST') {
       const i = await item(valueId, { perspective });

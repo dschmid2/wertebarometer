@@ -206,6 +206,12 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 18.4 Produktionsdaten übersetzen (Werte, Fokussätze, Fragen) nach der Migration auf Neon
     - Werte und Fokussätze: offizielle ISCeco-Übersetzungen (Version 13.12.2023), 4 Werte und 40 Fokussätze; alle 240 Fragen FR/IT übersetzt (in beiden Unternehmungen)
 
+- [x] 19. Fragen beruhen auf Fokussätzen (Anforderung 14)
+  - [x] 19.1 Migration `20261210120000_item_focus_sentence`: Spalte `item.focus_sentence_id` (→ `focus_sentence`, `on delete set null`), nicht Teil des unveränderlichen Inhalts
+  - [x] 19.2 Backend: Fokussatz lesen und schreiben (`focusSentenceId`), Prüfung auf einen zugeordneten Wert > 0 %, Änderung ohne neue Version, Übernahme in neue Versionen
+  - [x] 19.3 Oberfläche: Fokussatz je Frage, Filter „Fokussatz“ inkl. „Ohne Fokussatz“, Auswahl im Fragenformular; auf der Werteseite je Fokussatz die Fragen (aufklappbar) und ein Hinweis auf Fragen ohne Fokussatz
+  - [x] 19.4 Produktionsdaten: alle 240 Fragen je Unternehmung zugeordnet – je Fokussatz eine Aussage und ein Szenario für Selbst, Team und Führung
+
 ## Nach dem Prototyp
 
 Diese Anforderungen sind im Design beschrieben, aber nicht Teil des ersten Prototyps:

@@ -372,3 +372,17 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 5. WENN ein Benutzer nur die Übersetzungen eines Items ändert, DANN SOLL DAS System weder eine neue Version anlegen noch den Status ändern; Übersetzungen gehören nicht zum unveränderlichen Inhalt einer verwendeten Version (Anforderung 5).
 6. WENN Teilnehmende eine Umfrage in einer anderen Sprache öffnen, DANN SOLL DAS System die Items in dieser Sprache anzeigen; die Antworten werden unabhängig von der Sprache gleich ausgewertet.
 7. DAS System SOLL Auswertung, Verlauf und Kampagnenansicht in der Sprache des Benutzers anzeigen und dazu die aktuellen Übersetzungen der verwendeten Item-Versionen und Unternehmenswerte verwenden; die eingefrorenen deutschen Texte der Kampagne bleiben unverändert.
+
+### Requirement 14: Fragen beruhen auf Fokussätzen
+
+**User Story:** Als Werte-Administration möchte ich jede Frage mit dem Fokussatz verknüpfen, auf den sie zielt, damit nachvollziehbar ist, welches gelebte Verhalten eine Frage misst und ob jeder Fokussatz durch Fragen abgedeckt ist.
+
+#### Acceptance Criteria
+
+1. DAS System SOLL jede Frage höchstens einem Fokussatz zuordnen können, auf den sie zielt; der Bezug ist optional.
+2. WENN eine Frage einem Fokussatz zugeordnet wird, der nicht zu einem Unternehmenswert gehört, dem die Frage mit einer Gewichtung > 0 % zugeordnet ist, DANN SOLL DAS System das Speichern mit einer Meldung am Feld ablehnen.
+3. WENN ein Benutzer nur den Fokussatz einer Frage ändert, DANN SOLL DAS System weder eine neue Version anlegen noch den Status ändern; der Bezug gehört nicht zum unveränderlichen Inhalt einer verwendeten Version (Anforderung 5).
+4. WENN eine neue Version einer Frage entsteht und kein anderer Fokussatz gewählt ist, DANN SOLL DAS System den Fokussatz des Vorgängers übernehmen.
+5. DAS System SOLL in der Fragenliste je Frage den Fokussatz anzeigen und nach Fokussatz filtern lassen, einschliesslich „Ohne Fokussatz“.
+6. DAS System SOLL bei jedem Fokussatz anzeigen, wie viele und welche Fragen auf ihm beruhen (mit Perspektive und Art), und je Unternehmenswert auf Fragen ohne Fokussatz hinweisen.
+7. WENN ein Fokussatz gelöscht wird, DANN SOLL DAS System die Fragen behalten und nur ihren Bezug entfernen; die Bestätigung nennt die Anzahl betroffener Fragen.

@@ -25,6 +25,8 @@ export function ItemsPage() {
   const [status, setStatus] = useState<ItemStatus | ''>('');
   const [perspective, setPerspective] = useState<Perspective | ''>('');
   const [itemType, setItemType] = useState<ItemType | ''>('');
+  /** Fokussatz-Filter: ID, `none` für Fragen ohne Fokussatz oder leer für alle (14.5). */
+  const [focus, setFocus] = useState('');
   const [editing, setEditing] = useState<Item | 'new' | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const values = useQuery({
@@ -44,12 +46,18 @@ export function ItemsPage() {
     () =>
       (items.data ?? []).filter(
         (i) =>
-          (!perspective || i.perspective === perspective) && (!itemType || i.itemType === itemType),
+          (!perspective || i.perspective === perspective) &&
+          (!itemType || i.itemType === itemType) &&
+          (!focus || (focus === 'none' ? !i.focusSentence : i.focusSentence?.id === focus)),
       ),
-    [items.data, perspective, itemType],
+    [items.data, perspective, itemType, focus],
+  );
+  // Fokussätze zur Auswahl: die des gewählten Werts, sonst alle – gruppiert nach Wert.
+  const focusValues = (values.data ?? []).filter(
+    (v) => (!valueId || v.id === valueId) && v.focusSentences.length > 0,
   );
   // Bei geänderten Filtern beginnt die Auswahl neu, damit nichts Unsichtbares freigegeben wird.
-  useEffect(() => setSelected(new Set()), [valueId, status, perspective, itemType]);
+  useEffect(() => setSelected(new Set()), [valueId, status, perspective, itemType, focus]);
   const toggle = (id: string) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -80,12 +88,34 @@ export function ItemsPage() {
       <div className="filters">
         <label>
           {t('Unternehmenswert')}
-          <select value={valueId} onChange={(e) => setValueId(e.target.value)}>
+          <select
+            value={valueId}
+            onChange={(e) => {
+              setValueId(e.target.value);
+              setFocus('');
+            }}
+          >
             <option value="">{t('Alle')}</option>
             {values.data?.map((v) => (
               <option key={v.id} value={v.id}>
                 {loc(v.name, v.translations, 'name')}
               </option>
+            ))}
+          </select>
+        </label>
+        <label className="filter-wide">
+          {t('Fokussatz')}
+          <select value={focus} onChange={(e) => setFocus(e.target.value)}>
+            <option value="">{t('Alle')}</option>
+            <option value="none">{t('Ohne Fokussatz')}</option>
+            {focusValues.map((v) => (
+              <optgroup key={v.id} label={loc(v.name, v.translations, 'name')}>
+                {v.focusSentences.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {loc(f.text, f.translations, 'text')}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -342,6 +372,13 @@ function ItemCard({
         </div>
       </header>
       <p className="item-text">{loc(item.text, item.translations, 'text')}</p>
+      {item.focusSentence ? (
+        <p className="item-focus">
+          <span className="item-focus-label">{t('Fokussatz')}</span> {item.focusSentence.text}
+        </p>
+      ) : (
+        <p className="item-focus item-focus-missing">{t('Kein Fokussatz zugeordnet')}</p>
+      )}
       <p className="muted small">
         {item.assignments.map((a) => `${a.valueName} ${a.weight} %`).join(' · ') ||
           t('Keine Werte-Zuordnung')}
@@ -376,7 +413,15 @@ function ItemForm({
       { valueId: values[0]?.id ?? '', weight: '100' },
     ],
   );
+  const [focusSentenceId, setFocusSentenceId] = useState(item?.focusSentence?.id ?? '');
   const [notice, setNotice] = useState<string | null>(null);
+  // Zur Wahl stehen die Fokussätze der Werte, denen die Frage mit > 0 % zugeordnet ist (14.2).
+  const focusChoices = values.filter((v) =>
+    assignments.some((a) => a.valueId === v.id && Number(a.weight) > 0),
+  );
+  const focusValid =
+    !focusSentenceId ||
+    focusChoices.some((v) => v.focusSentences.some((f) => f.id === focusSentenceId));
 
   const save = useMutation({
     mutationFn: () => {
@@ -386,6 +431,7 @@ function ItemForm({
         itemType,
         perspective,
         assignments: assignments.map((a) => ({ valueId: a.valueId, weight: Number(a.weight) })),
+        focusSentenceId: focusSentenceId || null,
       };
       return item
         ? apiFetch<Item & { newVersion: boolean }>(`/admin/items/${item.id}`, {
@@ -515,6 +561,34 @@ function ItemForm({
           }
         />
       </fieldset>
+      <label>
+        {t('Fokussatz')}
+        <select value={focusSentenceId} onChange={(e) => setFocusSentenceId(e.target.value)}>
+          <option value="">{t('– kein Fokussatz –')}</option>
+          {focusChoices.map((v) => (
+            <optgroup key={v.id} label={loc(v.name, v.translations, 'name')}>
+              {v.focusSentences.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {loc(f.text, f.translations, 'text')}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <span className="hint">
+          {t(
+            'Der Fokussatz, auf den die Frage zielt. Zur Wahl stehen die Fokussätze der zugeordneten Werte.',
+          )}
+        </span>
+        {!focusValid && (
+          <span className="field-error">
+            {t(
+              'Der Fokussatz muss zu einem Unternehmenswert gehören, dem die Frage mit mehr als 0 % zugeordnet ist.',
+            )}
+          </span>
+        )}
+        <FieldError errors={err?.fieldErrors.focusSentenceId} />
+      </label>
       {err && Object.keys(err.fieldErrors).length === 0 && <p className="error">{err.message}</p>}
       {notice && <p className="info">{notice}</p>}
       <div className="actions">

@@ -22,6 +22,13 @@ export interface ItemAssignmentDto {
   weight: number;
 }
 
+/** Fokussatz, auf den eine Frage zielt (Anforderung 14), Text in der Sprache der Anfrage. */
+export interface ItemFocusSentenceDto {
+  id: string;
+  valueId: string;
+  text: string;
+}
+
 export interface ItemDto {
   id: string;
   familyId: string;
@@ -35,6 +42,7 @@ export interface ItemDto {
   used: boolean;
   assignments: ItemAssignmentDto[];
   translations: Translations<'text'>;
+  focusSentence: ItemFocusSentenceDto | null;
   updatedAt: string;
 }
 
@@ -51,6 +59,9 @@ interface ItemRow {
   usedAt: Date | null;
   updatedAt: Date;
   translations: Translations<'text'>;
+  focusSentenceId: string | null;
+  focusValueId: string | null;
+  focusText: string | null;
 }
 
 async function loadItems(
@@ -59,13 +70,15 @@ async function loadItems(
   ids: readonly string[] | null,
 ): Promise<ItemDto[]> {
   const rows = await sql<ItemRow[]>`
-    select id, family_id as "familyId", version_number as "versionNumber", predecessor_id as "predecessorId",
-           text, item_type as "itemType", perspective, status, origin, used_at as "usedAt", updated_at as "updatedAt",
-           translations
-    from item
-    where organization_id = ${org}
-    ${ids ? sql`and id = any(${ids as string[]}::uuid[])` : sql``}
-    order by created_at desc`;
+    select i.id, i.family_id as "familyId", i.version_number as "versionNumber", i.predecessor_id as "predecessorId",
+           i.text, i.item_type as "itemType", i.perspective, i.status, i.origin, i.used_at as "usedAt",
+           i.updated_at as "updatedAt", i.translations,
+           f.id as "focusSentenceId", f.value_id as "focusValueId",
+           coalesce(nullif(f.translations -> ${currentLocale()} ->> 'text', ''), f.text) as "focusText"
+    from item i left join focus_sentence f on f.id = i.focus_sentence_id
+    where i.organization_id = ${org}
+    ${ids ? sql`and i.id = any(${ids as string[]}::uuid[])` : sql``}
+    order by i.created_at desc`;
   if (rows.length === 0) return [];
   const assignments = await sql<(ItemAssignmentDto & { itemId: string })[]>`
     select va.item_id as "itemId", va.value_id as "valueId",
@@ -85,6 +98,10 @@ async function loadItems(
     origin: r.origin,
     used: r.usedAt !== null,
     translations: r.translations,
+    focusSentence:
+      r.focusSentenceId && r.focusValueId && r.focusText !== null
+        ? { id: r.focusSentenceId, valueId: r.focusValueId, text: r.focusText }
+        : null,
     updatedAt: r.updatedAt.toISOString(),
     assignments: assignments
       .filter((a) => a.itemId === r.id)
@@ -136,6 +153,26 @@ async function assertValuesExist(tx: Tx, org: string, input: ItemInput): Promise
   }
 }
 
+/**
+ * Der Fokussatz muss zu einem Unternehmenswert gehören, dem die Frage mit einer Gewichtung > 0 %
+ * zugeordnet ist (14.2) – damit gehört er automatisch auch zur selben Unternehmung.
+ */
+async function assertFocusSentenceFits(
+  tx: Tx,
+  focusSentenceId: string | null | undefined,
+  assignments: ItemInput['assignments'],
+): Promise<void> {
+  if (!focusSentenceId) return;
+  const valueIds = assignments.filter((a) => a.weight > 0).map((a) => a.valueId);
+  const [found] = await tx`
+    select 1 from focus_sentence where id = ${focusSentenceId} and value_id = any(${valueIds}::uuid[])`;
+  if (!found) {
+    const message =
+      'Der Fokussatz muss zu einem Unternehmenswert gehören, dem die Frage mit mehr als 0 % zugeordnet ist.';
+    throw new AppError(422, 'FOCUS_SENTENCE_MISMATCH', message, { focusSentenceId: [message] });
+  }
+}
+
 async function insertAssignments(tx: Tx, itemId: string, input: ItemInput): Promise<void> {
   for (const a of input.assignments) {
     await tx`insert into value_assignment (item_id, value_id, weight) values (${itemId}, ${a.valueId}, ${a.weight})`;
@@ -150,11 +187,13 @@ export async function createItemInTx(
   origin: ItemOrigin,
 ): Promise<string> {
   await assertValuesExist(tx, org, input);
+  await assertFocusSentenceFits(tx, input.focusSentenceId, input.assignments);
   const [family] = await tx<{ id: string }[]>`insert into item_family default values returning id`;
   const [item] = await tx<{ id: string }[]>`
-    insert into item (organization_id, family_id, version_number, text, item_type, perspective, status, origin, translations)
+    insert into item (organization_id, family_id, version_number, text, item_type, perspective, status, origin,
+                      translations, focus_sentence_id)
     values (${org}, ${family!.id}, 1, ${input.text}, ${input.itemType}, ${input.perspective}, 'ZUR_PRUEFUNG', ${origin},
-            ${tx.json(input.translations ?? {})})
+            ${tx.json(input.translations ?? {})}, ${input.focusSentenceId ?? null})
     returning id`;
   await insertAssignments(tx, item!.id, input);
   return item!.id;
@@ -184,25 +223,35 @@ export async function createNewVersionInTx(
 ): Promise<string> {
   await assertValuesExist(tx, org, input);
   const [pred] = await tx<
-    { familyId: string; origin: ItemOrigin; translations: Translations<'text'> }[]
+    {
+      familyId: string;
+      origin: ItemOrigin;
+      translations: Translations<'text'>;
+      focusSentenceId: string | null;
+    }[]
   >`
-    select family_id as "familyId", origin, translations from item
+    select family_id as "familyId", origin, translations, focus_sentence_id as "focusSentenceId" from item
     where id = ${predecessorId} and organization_id = ${org}`;
   if (!pred) throw notFound('Die Frage');
+  // Ohne Angabe übernimmt die neue Version den Fokussatz des Vorgängers (14.4).
+  const focusSentenceId =
+    input.focusSentenceId === undefined ? pred.focusSentenceId : input.focusSentenceId;
+  await assertFocusSentenceFits(tx, focusSentenceId, input.assignments);
   await tx`select id from item_family where id = ${pred.familyId} for update`;
   const [maxRow] = await tx<{ next: number }[]>`
     select coalesce(max(version_number), 0) + 1 as next from item where family_id = ${pred.familyId}`;
   const next = maxRow!.next;
   const [item] = await tx<{ id: string }[]>`
-    insert into item (organization_id, family_id, version_number, predecessor_id, text, item_type, perspective, status, origin, translations)
+    insert into item (organization_id, family_id, version_number, predecessor_id, text, item_type, perspective, status, origin,
+                      translations, focus_sentence_id)
     values (${org}, ${pred.familyId}, ${next}, ${predecessorId}, ${input.text}, ${input.itemType}, ${input.perspective},
-            'ZUR_PRUEFUNG', ${origin ?? pred.origin}, ${tx.json(input.translations ?? pred.translations)})
+            'ZUR_PRUEFUNG', ${origin ?? pred.origin}, ${tx.json(input.translations ?? pred.translations)}, ${focusSentenceId})
     returning id`;
   await insertAssignments(tx, item!.id, input);
   return item!.id;
 }
 
-/** Gleicher Inhalt (Text, Art, Perspektive, Zuordnungen) – Übersetzungen zählen nicht dazu. */
+/** Gleicher Inhalt (Text, Art, Perspektive, Zuordnungen) – Übersetzungen und Fokussatz zählen nicht dazu. */
 function sameContent(item: ItemDto, input: ItemInput): boolean {
   const key = (a: { valueId: string; weight: number }[]) =>
     a
@@ -219,8 +268,8 @@ function sameContent(item: ItemDto, input: ItemInput): boolean {
 
 /**
  * Bearbeiten (5.11, 5.15, 5.18, 5.21): nicht verwendet → in place und Status „zur Prüfung";
- * verwendet → neue Version. Ändern sich nur die Übersetzungen (13.6), werden sie direkt
- * gespeichert – ohne neue Version und ohne erneute Freigabe. Liefert die gespeicherte
+ * verwendet → neue Version. Ändern sich nur Übersetzungen (13.6) oder Fokussatz (14.3), werden sie
+ * direkt gespeichert – ohne neue Version und ohne erneute Freigabe. Liefert die gespeicherte
  * (ggf. neue) Version.
  */
 export async function updateItem(
@@ -238,15 +287,24 @@ export async function updateItem(
       if (input.translations) {
         await tx`update item set translations = ${tx.json(input.translations)} where id = ${id}`;
       }
+      if (input.focusSentenceId !== undefined) {
+        await assertFocusSentenceFits(tx, input.focusSentenceId, input.assignments);
+        await tx`update item set focus_sentence_id = ${input.focusSentenceId} where id = ${id}`;
+      }
       return { id, newVersion: false };
     }
     if (current.used) {
       return { id: await createNewVersionInTx(tx, org, id, input), newVersion: true };
     }
     await assertValuesExist(tx, org, input);
+    const focusSentenceId =
+      input.focusSentenceId === undefined
+        ? (current.focusSentence?.id ?? null)
+        : input.focusSentenceId;
+    await assertFocusSentenceFits(tx, focusSentenceId, input.assignments);
     await tx`
       update item set text = ${input.text}, item_type = ${input.itemType}, perspective = ${input.perspective},
-                      status = 'ZUR_PRUEFUNG',
+                      status = 'ZUR_PRUEFUNG', focus_sentence_id = ${focusSentenceId},
                       translations = coalesce(${input.translations ? tx.json(input.translations) : null}::jsonb, translations)
       where id = ${id}`;
     await tx`delete from value_assignment where item_id = ${id}`;

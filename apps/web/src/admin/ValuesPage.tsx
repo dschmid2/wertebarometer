@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { ITEM_TYPE_LABELS, PERSPECTIVE_LABELS } from '@kb/shared';
+import { useMemo, useState, type FormEvent } from 'react';
 import { IconButton } from '../Icons';
 import { ApiError, apiFetch } from '../lib/api';
-import type { FocusSentence, Value } from './types';
+import type { FocusSentence, Item, Value } from './types';
 import { loc, useT } from '../i18n';
 import { TranslationFields } from './TranslationFields';
 
@@ -14,6 +15,21 @@ export function ValuesPage() {
     queryFn: () => apiFetch<Value[]>('/admin/values'),
   });
   const [editing, setEditing] = useState<Value | 'new' | null>(null);
+  // Alle Fragen, um je Fokussatz zu zeigen, welche Fragen auf ihm basieren (14.6).
+  const items = useQuery({
+    queryKey: ['items', '', ''],
+    queryFn: () => apiFetch<Item[]>('/admin/items?'),
+  });
+  const byFocus = useMemo(() => {
+    const map = new Map<string, Item[]>();
+    for (const item of items.data ?? []) {
+      if (!item.focusSentence) continue;
+      const list = map.get(item.focusSentence.id) ?? [];
+      list.push(item);
+      map.set(item.focusSentence.id, list);
+    }
+    return map;
+  }, [items.data]);
 
   return (
     <section>
@@ -41,7 +57,18 @@ export function ValuesPage() {
       )}
       <div className="cards">
         {values.data?.map((v) => (
-          <ValueCard key={v.id} value={v} onEdit={() => setEditing(v)} />
+          <ValueCard
+            key={v.id}
+            value={v}
+            onEdit={() => setEditing(v)}
+            byFocus={byFocus}
+            withoutFocus={
+              (items.data ?? []).filter(
+                (i) =>
+                  !i.focusSentence && i.assignments.some((a) => a.valueId === v.id && a.weight > 0),
+              ).length
+            }
+          />
         ))}
       </div>
     </section>
@@ -118,7 +145,17 @@ function ValueForm({ value, onDone }: { value: Value | null; onDone: () => void 
   );
 }
 
-function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
+function ValueCard({
+  value,
+  onEdit,
+  byFocus,
+  withoutFocus,
+}: {
+  value: Value;
+  onEdit: () => void;
+  byFocus: Map<string, Item[]>;
+  withoutFocus: number;
+}) {
   const t = useT();
   const qc = useQueryClient();
   const [newSentence, setNewSentence] = useState('');
@@ -177,9 +214,23 @@ function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
       )}
       <ul className="sentences">
         {value.focusSentences.map((s) => (
-          <FocusSentenceRow key={s.id} sentence={s} onChanged={refresh} />
+          <FocusSentenceRow
+            key={s.id}
+            sentence={s}
+            items={byFocus.get(s.id) ?? []}
+            onChanged={refresh}
+          />
         ))}
       </ul>
+      {withoutFocus > 0 && (
+        <p className="muted small">
+          {withoutFocus === 1
+            ? t('1 Frage zu diesem Wert ist noch keinem Fokussatz zugeordnet.')
+            : t('{n} Fragen zu diesem Wert sind noch keinem Fokussatz zugeordnet.', {
+                n: withoutFocus,
+              })}
+        </p>
+      )}
       <form
         className="inline-form"
         onSubmit={(e) => {
@@ -204,14 +255,17 @@ function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
 
 function FocusSentenceRow({
   sentence,
+  items,
   onChanged,
 }: {
   sentence: FocusSentence;
+  items: Item[];
   onChanged: () => void;
 }) {
   const t = useT();
   const { id, text } = sentence;
   const [editing, setEditing] = useState(false);
+  const [showItems, setShowItems] = useState(false);
   const [draft, setDraft] = useState(text);
   const [translations, setTranslations] = useState(sentence.translations ?? {});
   const save = useMutation({
@@ -257,22 +311,64 @@ function FocusSentenceRow({
     );
   }
   return (
-    <li className="sentence">
-      <span>{loc(text, sentence.translations, 'text')}</span>
-      <span className="actions">
-        <IconButton
-          icon="edit"
-          label={t('Fokussatz bearbeiten')}
-          onClick={() => setEditing(true)}
-        />
-        <IconButton
-          icon="delete"
-          label={t('Fokussatz löschen')}
-          onClick={() => {
-            if (confirm(t('Fokussatz wirklich löschen?'))) remove.mutate();
-          }}
-        />
-      </span>
+    <li>
+      <div className="sentence">
+        <span>{loc(text, sentence.translations, 'text')}</span>
+        <span className="actions">
+          <IconButton
+            icon="edit"
+            label={t('Fokussatz bearbeiten')}
+            onClick={() => setEditing(true)}
+          />
+          <IconButton
+            icon="delete"
+            label={t('Fokussatz löschen')}
+            onClick={() => {
+              if (
+                confirm(
+                  items.length > 0
+                    ? t('Fokussatz wirklich löschen? {n} Fragen verlieren damit ihren Fokussatz.', {
+                        n: items.length,
+                      })
+                    : t('Fokussatz wirklich löschen?'),
+                )
+              )
+                remove.mutate();
+            }}
+          />
+        </span>
+      </div>
+      <button
+        type="button"
+        className="focus-items-toggle"
+        aria-expanded={showItems}
+        disabled={items.length === 0}
+        onClick={() => setShowItems((v) => !v)}
+      >
+        {items.length === 0
+          ? t('Keine Fragen')
+          : items.length === 1
+            ? t('1 Frage')
+            : t('{n} Fragen', { n: items.length })}
+      </button>
+      {showItems && (
+        <ul className="focus-items">
+          {[...items]
+            .sort(
+              (a, b) =>
+                a.perspective.localeCompare(b.perspective) || a.itemType.localeCompare(b.itemType),
+            )
+            .map((item) => (
+              <li key={item.id}>
+                <span className={`badge persp-${item.perspective}`}>
+                  {t(PERSPECTIVE_LABELS[item.perspective])}
+                </span>
+                <span className="badge">{t(ITEM_TYPE_LABELS[item.itemType])}</span>
+                <span className="focus-item-text">{loc(item.text, item.translations, 'text')}</span>
+              </li>
+            ))}
+        </ul>
+      )}
     </li>
   );
 }

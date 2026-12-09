@@ -45,6 +45,10 @@ Die Anwendung gibt es auf Deutsch, Französisch und Italienisch. Angemeldete Ben
 
 Neue Oberflächentexte werden auf Deutsch mit `t('…')` geschrieben und in `packages/shared/src/i18n/fr.ts` und `it.ts` übersetzt; `npm test -w @kb/shared` meldet fehlende Einträge.
 
+## Fragen und Fokussätze
+
+Jede Frage zielt auf einen Fokussatz eines Unternehmenswerts, dem sie zugeordnet ist. Die Fragenliste zeigt den Fokussatz je Frage und lässt danach filtern; auf der Seite „Unternehmenswerte“ klappt jeder Fokussatz die Fragen auf, die auf ihm beruhen. Den Fokussatz zu ändern legt keine neue Fragenversion an.
+
 ## Unternehmungen, Benutzer und Rollen
 
 Das Wertebarometer ist mandantenfähig. Werte, Fragen und Kampagnen gehören jeweils einer **Unternehmung**; jede Unternehmung sieht nur ihre eigenen Daten. Benutzer melden sich über den Anmeldedienst (aktuell Neon Auth) an und haben je Unternehmung eine oder mehrere Rollen:

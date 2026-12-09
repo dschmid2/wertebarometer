@@ -521,4 +521,20 @@ export const IT: Record<string, string> = {
   Übersicht: 'Panoramica',
   '← Alle Kampagnen': '← Tutte le campagne',
   '← Zur Kampagne': '← Alla campagna',
+  'Ohne Fokussatz': 'Senza frase chiave',
+  'Kein Fokussatz zugeordnet': 'Nessuna frase chiave assegnata',
+  '– kein Fokussatz –': '– nessuna frase chiave –',
+  'Der Fokussatz, auf den die Frage zielt. Zur Wahl stehen die Fokussätze der zugeordneten Werte.':
+    'La frase chiave a cui mira la domanda. Sono disponibili le frasi chiave dei valori assegnati.',
+  'Der Fokussatz muss zu einem Unternehmenswert gehören, dem die Frage mit mehr als 0 % zugeordnet ist.':
+    'La frase chiave deve appartenere a un valore aziendale a cui la domanda è assegnata con più dello 0 %.',
+  'Bitte einen gültigen Fokussatz wählen.': 'Selezionare una frase chiave valida.',
+  '1 Frage zu diesem Wert ist noch keinem Fokussatz zugeordnet.':
+    '1 domanda relativa a questo valore non è ancora assegnata a una frase chiave.',
+  '{n} Fragen zu diesem Wert sind noch keinem Fokussatz zugeordnet.':
+    '{n} domande relative a questo valore non sono ancora assegnate a una frase chiave.',
+  'Fokussatz wirklich löschen? {n} Fragen verlieren damit ihren Fokussatz.':
+    'Eliminare davvero la frase chiave? {n} domande perderanno così la loro frase chiave.',
+  'Keine Fragen': 'Nessuna domanda',
+  '1 Frage': '1 domanda',
 };
