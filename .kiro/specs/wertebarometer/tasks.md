@@ -192,7 +192,7 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
 
 - [ ] 16. Nacharbeiten nach dem Wechsel zu Neon
   - [x] 16.1 Aufgeräumt: Neon-Anmeldeeinstellungen gelten für alle Vorschauen; Neon Auth ohne `localhost`, ohne Google und ohne Selbstregistrierung
-  - [ ] 16.2 Nach rund zwei Wochen Bewährung (ab 24.11.2026): Wertebarometer-Tabellen im Schema `public` des Supabase-Projekts entfernen sowie die Supabase-Variablen in Vercel (`SUPABASE_*`, `VITE_SUPABASE_*`). Nicht anfassen: Schema `stimmung`, die `sb_*`-Funktionen und die Konten in Supabase Auth (gehören zu „stimmung“)
+  - [x] 16.2 Supabase aufgeräumt (Dezember 2026): Wertebarometer-Tabellen vorher als Archiv nach Neon kopiert (Schema `supabase_archiv`, Zeilenzahlen und Prüfsummen identisch), danach die 18 Tabellen und die `kb_*`-Funktionen im Schema `public` von Supabase entfernt. Unberührt: Schema `stimmung`, `sb_*`-Funktionen, Konten in Supabase Auth. Die Variablen `SUPABASE_*`/`VITE_SUPABASE_*` in Vercel werden im Dashboard entfernt
   - [ ] 16.3 Optional: eigene Neon-Branches für Vorschauen, damit Vorschauen nicht auf die Produktionsdaten schreiben
 
 - [x] 17. Auftritt und Beschreibung
