@@ -27,6 +27,7 @@ import {
   scalePct,
 } from './evaluationUi';
 import { firstError } from './ValuesPage';
+import { intlLocale, t, tx, useT } from '../i18n';
 
 interface EvaluationResponse {
   campaign: {
@@ -42,28 +43,31 @@ interface EvaluationResponse {
 
 /** Auswertung einer Kampagne auf Ebene der Werte und Perspektiven (Anforderung 10). */
 export function EvaluationPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const q = useQuery({
     queryKey: ['evaluation', id],
     queryFn: () => apiFetch<EvaluationResponse>(`/admin/campaigns/${id}/evaluation`),
   });
-  if (q.isLoading) return <p className="muted">Laden …</p>;
+  if (q.isLoading) return <p className="muted">{t('Laden …')}</p>;
   if (q.error || !q.data) return <p className="error">{firstError(q.error)}</p>;
   const { campaign: c, evaluation: ev } = q.data;
 
   return (
     <section className="evaluation">
       <p className="small">
-        <Link to={`/admin/kampagnen/${c.id}`}>← Zur Kampagne</Link> ·{' '}
-        <Link to="/admin/auswertung">Alle Auswertungen</Link>
+        <Link to={`/admin/kampagnen/${c.id}`}>{t('← Zur Kampagne')}</Link> ·{' '}
+        <Link to="/admin/auswertung">{t('Alle Auswertungen')}</Link>
       </p>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Auswertung</span>
+          <span className="eyebrow">{t('Auswertung')}</span>
           <h1>{c.title}</h1>
           <p className="muted">
             {formatDate(c.startDate)} – {formatDate(c.endDate)} ·{' '}
-            <span className={`badge campaign-${c.status}`}>{CAMPAIGN_STATUS_LABELS[c.status]}</span>
+            <span className={`badge campaign-${c.status}`}>
+              {t(CAMPAIGN_STATUS_LABELS[c.status])}
+            </span>
           </p>
         </div>
       </div>
@@ -73,24 +77,30 @@ export function EvaluationPage() {
 }
 
 function EvaluationBody({ ev }: { ev: CampaignEvaluation }) {
+  const t = useT();
   switch (ev.state) {
     case 'ENTWURF':
       return (
         <p className="empty">
-          Die Kampagne ist noch ein Entwurf. Eine Auswertung ist erst nach der Aktivierung
-          verfügbar.
+          {t(
+            'Die Kampagne ist noch ein Entwurf. Eine Auswertung ist erst nach der Aktivierung verfügbar.',
+          )}
         </p>
       );
     case 'KEINE_ANTWORTEN':
-      return <p className="empty">Es liegen noch keine Antworten vor.</p>;
+      return <p className="empty">{t('Es liegen noch keine Antworten vor.')}</p>;
     case 'UNTER_SCHWELLE':
       return (
         <div className="empty">
-          <h2>Noch zu wenige Antworten</h2>
+          <h2>{t('Noch zu wenige Antworten')}</h2>
           <p>
-            Abgegeben: <strong>{ev.totalParticipations}</strong> · Anonymitätsschwelle:{' '}
-            <strong>{ev.threshold}</strong>. Zum Schutz der Anonymität ist die Auswertung erst ab
-            Erreichen der Schwelle verfügbar.
+            {tx(
+              'Abgegeben: {total} · Anonymitätsschwelle: {threshold}. Zum Schutz der Anonymität ist die Auswertung erst ab Erreichen der Schwelle verfügbar.',
+              {
+                total: <strong>{ev.totalParticipations}</strong>,
+                threshold: <strong>{ev.threshold}</strong>,
+              },
+            )}
           </p>
         </div>
       );
@@ -100,19 +110,29 @@ function EvaluationBody({ ev }: { ev: CampaignEvaluation }) {
     <>
       {ev.provisional ? (
         <p className="info">
-          <strong>Vorläufige Zwischenauswertung.</strong> Einbezogen sind{' '}
-          {ev.includedParticipations} von {ev.totalParticipations} abgegebenen Antworten – die
-          Auswertung wächst in Schritten der Anonymitätsschwelle ({ev.threshold}), damit einzelne
-          Antworten nicht erkennbar werden.
+          <strong>{t('Vorläufige Zwischenauswertung.')}</strong>{' '}
+          {t(
+            'Einbezogen sind {included} von {total} abgegebenen Antworten – die Auswertung wächst in Schritten der Anonymitätsschwelle ({threshold}), damit einzelne Antworten nicht erkennbar werden.',
+            {
+              included: ev.includedParticipations,
+              total: ev.totalParticipations,
+              threshold: ev.threshold,
+            },
+          )}
         </p>
       ) : (
         <p className="info">
-          <strong>Endauswertung</strong> mit {ev.includedParticipations} Antworten ·
-          Anonymitätsschwelle {ev.threshold}
+          <strong>{t('Endauswertung')}</strong>{' '}
+          {t('mit {n} Antworten · Anonymitätsschwelle {threshold}', {
+            n: ev.includedParticipations,
+            threshold: ev.threshold,
+          })}
         </p>
       )}
       {ev.noData ? (
-        <p className="empty">Keine Daten: Keine Bewertung trägt zu einem Unternehmenswert bei.</p>
+        <p className="empty">
+          {t('Keine Daten: Keine Bewertung trägt zu einem Unternehmenswert bei.')}
+        </p>
       ) : (
         <>
           <Overview values={ev.values} />
@@ -122,17 +142,19 @@ function EvaluationBody({ ev }: { ev: CampaignEvaluation }) {
         </>
       )}
       <div className="panel">
-        <h2>Deaktivierte Fragen</h2>
+        <h2>{t('Deaktivierte Fragen')}</h2>
         {ev.deactivatedItems.length === 0 ? (
-          <p className="muted">In dieser Kampagne wurden keine Fragen deaktiviert.</p>
+          <p className="muted">{t('In dieser Kampagne wurden keine Fragen deaktiviert.')}</p>
         ) : (
           <ul className="pool-list">
             {ev.deactivatedItems.map((d) => (
               <li key={d.snapshotItemId}>
                 <span className="pool-text">{d.text}</span>
                 <span className="muted small">
-                  deaktiviert am {new Date(d.deactivatedAt).toLocaleString('de-CH')} ·{' '}
-                  {d.excludedRatings} Bewertungen ausgeschlossen
+                  {t('deaktiviert am {date} · {n} Bewertungen ausgeschlossen', {
+                    date: new Date(d.deactivatedAt).toLocaleString(intlLocale()),
+                    n: d.excludedRatings,
+                  })}
                 </span>
               </li>
             ))}
@@ -145,29 +167,35 @@ function EvaluationBody({ ev }: { ev: CampaignEvaluation }) {
 
 const shownScore = (cell: PerspectiveCell) => (cell.shown ? cell.istScore : null);
 const hiddenText = (cell: PerspectiveCell) =>
-  cell.shown ? '' : cell.reason === 'ZU_WENIGE_ANTWORTEN' ? 'zu wenige Antworten' : 'keine Daten';
+  cell.shown
+    ? ''
+    : cell.reason === 'ZU_WENIGE_ANTWORTEN'
+      ? t('zu wenige Antworten')
+      : t('keine Daten');
 
 /** Übersicht aller Werte: drei Perspektiven je Wert auf der gemeinsamen Skala 1–5 (10.18). */
 function Overview({ values }: { values: ValueEvaluation[] }) {
+  const t = useT();
   return (
     <div className="panel">
       <div className="panel-head">
-        <h2>Alle Werte im Überblick</h2>
+        <h2>{t('Alle Werte im Überblick')}</h2>
         <PerspectiveLegend />
       </div>
       <p className="muted small">
-        Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert
-        nach der Selbsteinschätzung.
+        {t(
+          'Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.',
+        )}
       </p>
-      <div className="dotplot" role="img" aria-label="Ist-Scores aller Werte je Perspektive">
+      <div className="dotplot" role="img" aria-label={t('Ist-Scores aller Werte je Perspektive')}>
         {values.map((v) => (
           <div className="dotplot-row" key={v.valueId}>
             <a className="dotplot-label" href={`#wert-${v.valueId}`}>
               {v.name}
             </a>
             <div className="dotplot-track">
-              {[1, 2, 3, 4, 5].map((t) => (
-                <span key={t} className="dotplot-grid" style={{ left: `${scalePct(t)}%` }} />
+              {[1, 2, 3, 4, 5].map((tick) => (
+                <span key={tick} className="dotplot-grid" style={{ left: `${scalePct(tick)}%` }} />
               ))}
               {PERSPECTIVES.map((p) => {
                 const s = shownScore(v.perspectives[p]);
@@ -178,7 +206,7 @@ function Overview({ values }: { values: ValueEvaluation[] }) {
                     className="dotplot-mark"
                     style={{ left: `${scalePct(s)}%` }}
                     tabIndex={0}
-                    data-tip={`${v.name} · ${PERSPECTIVE_LABELS[p]}: ${fmt(s)}`}
+                    data-tip={`${v.name} · ${t(PERSPECTIVE_LABELS[p])}: ${fmt(s)}`}
                   >
                     <PerspectiveIcon perspective={p} size={16} />
                   </span>
@@ -193,14 +221,14 @@ function Overview({ values }: { values: ValueEvaluation[] }) {
         </div>
       </div>
       <details className="table-alt">
-        <summary>Als Tabelle anzeigen</summary>
+        <summary>{t('Als Tabelle anzeigen')}</summary>
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Wert</th>
+              <th scope="col">{t('Wert')}</th>
               {PERSPECTIVES.map((p) => (
                 <th scope="col" key={p}>
-                  {PERSPECTIVE_LABELS[p]}
+                  {t(PERSPECTIVE_LABELS[p])}
                 </th>
               ))}
             </tr>
@@ -230,6 +258,7 @@ const GAP_LABELS: [keyof PerspectiveGaps, string][] = [
 
 /** Detail je Wert: Kennzahlen und Verteilung der drei Perspektiven, Differenzen, Kommentare. */
 function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshold: number }) {
+  const t = useT();
   // Gleiche y-Skala für die drei Verteilungen eines Werts (10.16)
   const maxShare = Math.max(
     5,
@@ -248,28 +277,28 @@ function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshol
           <PerspectiveTile key={p} perspective={p} cell={v.perspectives[p]} yMax={yMax} />
         ))}
       </div>
-      <div className="gaps" aria-label="Perspektivdifferenzen">
-        <span className="muted small">Differenzen</span>
+      <div className="gaps" aria-label={t('Perspektivdifferenzen')}>
+        <span className="muted small">{t('Differenzen')}</span>
         {GAP_LABELS.map(([key, label]) => {
           const g = v.gaps[key];
           const strong = g !== null && Math.abs(g) >= PERSPECTIVE_GAP_HIGHLIGHT;
           return (
             <span key={key} className={`gap-chip${strong ? ' gap-strong' : ''}`}>
-              {label}: <strong>{g === null ? '–' : fmtSigned(g)}</strong>
-              {strong && <span className="sr-only"> (deutliche Differenz)</span>}
+              {t(label)}: <strong>{g === null ? '–' : fmtSigned(g)}</strong>
+              {strong && <span className="sr-only"> {t('(deutliche Differenz)')}</span>}
             </span>
           );
         })}
       </div>
       <details className="table-alt">
-        <summary>Kennzahlen als Tabelle</summary>
+        <summary>{t('Kennzahlen als Tabelle')}</summary>
         <DistributionTable value={v} />
       </details>
       {v.comments.shown ? (
         <details className="comments">
-          <summary>Kommentare ({v.comments.items.length})</summary>
+          <summary>{t('Kommentare ({n})', { n: v.comments.items.length })}</summary>
           {v.comments.items.length === 0 ? (
-            <p className="muted small">Keine Kommentare.</p>
+            <p className="muted small">{t('Keine Kommentare.')}</p>
           ) : (
             <ul className="comment-list">
               {v.comments.items.map((c, i) => (
@@ -277,9 +306,11 @@ function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshol
                   <p className="comment-text">{c.text}</p>
                   <p className="comment-context">
                     <PerspectiveIcon perspective={c.perspective} size={12} />
-                    <span>{PERSPECTIVE_LABELS[c.perspective]}</span>
+                    <span>{t(PERSPECTIVE_LABELS[c.perspective])}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="comment-question">zu: {c.itemText}</span>
+                    <span className="comment-question">
+                      {t('zu: {text}', { text: c.itemText })}
+                    </span>
                   </p>
                 </li>
               ))}
@@ -287,7 +318,9 @@ function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshol
           )}
         </details>
       ) : (
-        <p className="muted small">Kommentare: zu wenige Antworten (Schwelle {threshold}).</p>
+        <p className="muted small">
+          {t('Kommentare: zu wenige Antworten (Schwelle {n}).', { n: threshold })}
+        </p>
       )}
     </article>
   );
@@ -306,15 +339,21 @@ function PerspectiveTile({
     <div className="persp-tile">
       <div className="persp-tile-head">
         <PerspectiveIcon perspective={p} />
-        <span>{PERSPECTIVE_LABELS[p]}</span>
+        <span>{t(PERSPECTIVE_LABELS[p])}</span>
       </div>
       {cell.shown ? (
         <>
           <div className="persp-score">{fmt(cell.istScore)}</div>
           <p className="muted small">
-            {cell.ratingCount} Bewertungen · {cell.contributors} Personen
+            {t('{ratings} Bewertungen · {people} Personen', {
+              ratings: cell.ratingCount,
+              people: cell.contributors,
+            })}
             <br />
-            Median {fmt(cell.distribution.median)} · Streuung {fmt(cell.distribution.stdDev)}
+            {t('Median {median} · Streuung {sd}', {
+              median: fmt(cell.distribution.median),
+              sd: fmt(cell.distribution.stdDev),
+            })}
           </p>
           <DistributionChart perspective={p} cell={cell} yMax={yMax} />
         </>
@@ -356,6 +395,7 @@ function DistributionChart({
   cell: Extract<PerspectiveCell, { shown: true }>;
   yMax: number;
 }) {
+  const t = useT();
   const data = histogramShares(cell.distribution);
   return (
     <div className="dist-chart" aria-hidden="true">
@@ -380,7 +420,7 @@ function DistributionChart({
             type="number"
             domain={[1, 5]}
             ticks={CLASS_EDGES}
-            tickFormatter={(t: number) => fmtTick(t)}
+            tickFormatter={(v: number) => fmtTick(v)}
             tick={{ fontSize: 10, fill: 'rgba(21,20,43,0.6)' }}
             tickLine={false}
             axisLine={{ stroke: 'rgba(21,20,43,0.2)' }}
@@ -405,8 +445,8 @@ function DistributionChart({
                     {fmt(d.from)}–{fmt(d.to)}
                   </strong>
                   <br />
-                  {d.count} {d.count === 1 ? 'Person' : 'Personen'} ·{' '}
-                  {d.share.toLocaleString('de-CH')} %
+                  {d.count} {d.count === 1 ? t('Person') : t('Personen')} ·{' '}
+                  {d.share.toLocaleString(intlLocale())} %
                 </div>
               );
             }}
@@ -423,19 +463,20 @@ function DistributionChart({
   );
 }
 
-const fmtTick = (t: number) => (Number.isInteger(t) ? String(t) : t.toLocaleString('de-CH'));
+const fmtTick = (v: number) => (Number.isInteger(v) ? String(v) : v.toLocaleString(intlLocale()));
 
 function DistributionTable({ value: v }: { value: ValueEvaluation }) {
+  const t = useT();
   return (
     <table className="data-table">
       <thead>
         <tr>
-          <th scope="col">Perspektive</th>
-          <th scope="col">Ist-Score</th>
-          <th scope="col">Bewertungen</th>
-          <th scope="col">Personen</th>
-          <th scope="col">Median</th>
-          <th scope="col">Streuung</th>
+          <th scope="col">{t('Perspektive')}</th>
+          <th scope="col">{t('Ist-Score')}</th>
+          <th scope="col">{t('Bewertungen')}</th>
+          <th scope="col">{t('Personen')}</th>
+          <th scope="col">{t('Median')}</th>
+          <th scope="col">{t('Streuung')}</th>
           {DISTRIBUTION_CLASS_LABELS.map((l) => (
             <th scope="col" key={l}>
               {l}
@@ -448,7 +489,7 @@ function DistributionTable({ value: v }: { value: ValueEvaluation }) {
           const c = v.perspectives[p];
           return (
             <tr key={p}>
-              <th scope="row">{PERSPECTIVE_LABELS[p]}</th>
+              <th scope="row">{t(PERSPECTIVE_LABELS[p])}</th>
               {c.shown ? (
                 <>
                   <td>{fmt(c.istScore)}</td>

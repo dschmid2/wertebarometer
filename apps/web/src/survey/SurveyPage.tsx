@@ -1,14 +1,17 @@
-import { ITEM_TYPE_LABELS, type ItemType, type Perspective } from '@kb/shared';
+import { ITEM_TYPE_LABELS, type ItemType, type Perspective, type Translations } from '@kb/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { Wordmark } from '../BrandMark';
 import { ApiError, apiFetch } from '../lib/api';
+import { loc, t, tx, useT } from '../i18n';
+import { LanguageSwitch } from '../LanguageSwitch';
 
 interface SurveyItem {
   id: string;
   text: string;
   itemType: ItemType;
   perspective: Perspective;
+  translations?: Translations<'text'>;
 }
 
 type OpenResult =
@@ -109,6 +112,7 @@ function clearDraft(campaignId: string) {
 
 /** Anonyme Teilnahme über den öffentlichen Kampagnen-Link (Anforderung 7 und 8). */
 export function SurveyPage() {
+  const t = useT();
   const { linkToken = '' } = useParams();
   const [view, setView] = useState<View>({ kind: 'loading' });
   const code = useMemo(() => participantCode(), []);
@@ -130,7 +134,7 @@ export function SurveyPage() {
       } else setView({ kind: r.state === 'UNAVAILABLE' ? 'unavailable' : 'already' });
     } catch (e) {
       if (e instanceof ApiError && e.code === 'INVALID_LINK') setView({ kind: 'invalid' });
-      else setView({ kind: 'error', message: 'Die Umfrage konnte nicht geladen werden.' });
+      else setView({ kind: 'error', message: t('Die Umfrage konnte nicht geladen werden.') });
     }
   }, [linkToken, code]);
 
@@ -142,29 +146,35 @@ export function SurveyPage() {
     <div className="survey">
       <header className="survey-header">
         <Wordmark />
+        <LanguageSwitch />
       </header>
       <main className="survey-main">
-        {view.kind === 'loading' && <p className="muted">Umfrage wird geladen …</p>}
+        {view.kind === 'loading' && <p className="muted">{t('Umfrage wird geladen …')}</p>}
         {view.kind === 'invalid' && (
-          <Notice title="Ungültiger Link">
-            Dieser Umfrage-Link ist ungültig oder wurde ersetzt. Bitte verwenden Sie den aktuellen
-            Link, den Sie erhalten haben.
+          <Notice title={t('Ungültiger Link')}>
+            {t(
+              'Dieser Umfrage-Link ist ungültig oder wurde ersetzt. Bitte verwenden Sie den aktuellen Link, den Sie erhalten haben.',
+            )}
           </Notice>
         )}
         {view.kind === 'unavailable' && (
-          <Notice title="Umfrage nicht verfügbar">Die Umfrage ist derzeit nicht verfügbar.</Notice>
+          <Notice title={t('Umfrage nicht verfügbar')}>
+            {t('Die Umfrage ist derzeit nicht verfügbar.')}
+          </Notice>
         )}
         {view.kind === 'already' && (
-          <Notice title="Bereits teilgenommen">
-            Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank für Ihre Antworten!
+          <Notice title={t('Bereits teilgenommen')}>
+            {t('Sie haben an dieser Umfrage bereits teilgenommen. Vielen Dank für Ihre Antworten!')}
           </Notice>
         )}
         {view.kind === 'done' && (
-          <Notice title="Vielen Dank!">
-            Ihre Antworten wurden anonym gespeichert. Sie können dieses Fenster jetzt schliessen.
+          <Notice title={t('Vielen Dank!')}>
+            {t(
+              'Ihre Antworten wurden anonym gespeichert. Sie können dieses Fenster jetzt schliessen.',
+            )}
           </Notice>
         )}
-        {view.kind === 'error' && <Notice title="Fehler">{view.message}</Notice>}
+        {view.kind === 'error' && <Notice title={t('Fehler')}>{view.message}</Notice>}
         {view.kind === 'survey' && (
           <SurveyForm
             token={linkToken}
@@ -213,6 +223,7 @@ function SurveyForm({
   onState: (s: 'UNAVAILABLE' | 'ALREADY_PARTICIPATED') => void;
   onReload: () => Promise<void>;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState<Draft>(() => loadDraft(campaignId));
   const [missing, setMissing] = useState<Set<string>>(new Set());
   const [invalid, setInvalid] = useState<Set<string>>(new Set());
@@ -251,7 +262,9 @@ function SurveyForm({
     if (notRated.size > 0) {
       setMissing(notRated);
       setError(
-        `Bitte bewerten Sie noch ${notRated.size === 1 ? 'eine Frage' : `${notRated.size} Fragen`}.`,
+        notRated.size === 1
+          ? t('Bitte bewerten Sie noch eine Frage.')
+          : t('Bitte bewerten Sie noch {n} Fragen.', { n: notRated.size }),
       );
       focusFirst(notRated);
       return;
@@ -290,14 +303,18 @@ function SurveyForm({
             .filter((x): x is string => !!x),
         );
         setInvalid(ids);
-        setError('Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.');
+        setError(
+          t('Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.'),
+        );
         focusFirst(ids);
       } else if (err instanceof ApiError && err.code === 'SESSION_MISSING') {
         await onReload();
       } else if (err instanceof ApiError && err.code === 'INVALID_LINK') {
-        setError('Dieser Umfrage-Link ist nicht mehr gültig. Ihre Eingaben bleiben gespeichert.');
+        setError(
+          t('Dieser Umfrage-Link ist nicht mehr gültig. Ihre Eingaben bleiben gespeichert.'),
+        );
       } else {
-        setError('Die Antworten konnten nicht gesendet werden. Bitte versuchen Sie es erneut.');
+        setError(t('Die Antworten konnten nicht gesendet werden. Bitte versuchen Sie es erneut.'));
       }
     } finally {
       setBusy(false);
@@ -307,29 +324,40 @@ function SurveyForm({
   return (
     <form onSubmit={submit} noValidate>
       <section className="survey-intro">
-        <span className="eyebrow">Umfrage</span>
+        <span className="eyebrow">{t('Umfrage')}</span>
         <h1>{title}</h1>
         <p>
-          Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala
-          von <strong>1 – trifft gar nicht zu</strong> bis <strong>5 – trifft voll zu</strong>.
-          Zwischenwerte sind möglich.
+          {tx(
+            'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich.',
+            {
+              low: <strong>{t('1 – trifft gar nicht zu')}</strong>,
+              high: <strong>{t('5 – trifft voll zu')}</strong>,
+            },
+          )}
         </p>
         <p className="survey-selection">
           {items.length < poolSize ? (
             <>
-              Sie erhalten eine <strong>zufällige Auswahl von {items.length}</strong> der {poolSize}{' '}
-              verfügbaren Fragen – ausgewogen über alle Werte und Perspektiven. Andere Teilnehmende
-              erhalten eine andere Auswahl.
+              {tx(
+                'Sie erhalten eine {selection} der {pool} verfügbaren Fragen – ausgewogen über alle Werte und Perspektiven. Andere Teilnehmende erhalten eine andere Auswahl.',
+                {
+                  selection: <strong>{t('zufällige Auswahl von {n}', { n: items.length })}</strong>,
+                  pool: poolSize,
+                },
+              )}
             </>
           ) : (
             <>
-              Sie beantworten alle <strong>{items.length} Fragen</strong> dieser Umfrage.
+              {tx('Sie beantworten alle {n} dieser Umfrage.', {
+                n: <strong>{t('{n} Fragen', { n: items.length })}</strong>,
+              })}
             </>
           )}
         </p>
         <p className="muted small">
-          Die Umfrage ist anonym: Es werden weder Name noch E-Mail- oder IP-Adresse gespeichert. Ihr
-          Zwischenstand bleibt nur in diesem Browser, bis Sie absenden.
+          {t(
+            'Die Umfrage ist anonym: Es werden weder Name noch E-Mail- oder IP-Adresse gespeichert. Ihr Zwischenstand bleibt nur in diesem Browser, bis Sie absenden.',
+          )}
         </p>
       </section>
 
@@ -338,7 +366,7 @@ function SurveyForm({
           <span style={{ width: `${(rated / items.length) * 100}%` }} />
         </div>
         <span className="small">
-          {rated} von {items.length} bewertet
+          {t('{rated} von {total} bewertet', { rated, total: items.length })}
         </span>
       </div>
 
@@ -354,12 +382,12 @@ function SurveyForm({
             <div className="survey-item-head">
               <span className="survey-item-no">{idx + 1}</span>
               <span className={`badge persp-${item.perspective}`}>
-                {PERSPECTIVE_CONTEXT[item.perspective]}
+                {t(PERSPECTIVE_CONTEXT[item.perspective])}
               </span>
-              <span className="badge">{ITEM_TYPE_LABELS[item.itemType]}</span>
+              <span className="badge">{t(ITEM_TYPE_LABELS[item.itemType])}</span>
             </div>
             <p className="survey-item-text" id={`q-${item.id}`}>
-              {item.text}
+              {loc(item.text, item.translations, 'text')}
             </p>
             <RatingSlider
               labelledBy={`q-${item.id}`}
@@ -367,14 +395,14 @@ function SurveyForm({
               onChange={(v) => setRating(item.id, v)}
             />
             {missing.has(item.id) && (
-              <p className="field-error">Bitte bewerten Sie diese Aussage.</p>
+              <p className="field-error">{t('Bitte bewerten Sie diese Aussage.')}</p>
             )}
             {invalid.has(item.id) && (
-              <p className="field-error">Zulässig sind Werte von 1,00 bis 5,00.</p>
+              <p className="field-error">{t('Zulässig sind Werte von 1,00 bis 5,00.')}</p>
             )}
             <CommentField
               value={draft.comments[item.id] ?? ''}
-              onChange={(t) => setComment(item.id, t)}
+              onChange={(text) => setComment(item.id, text)}
             />
           </li>
         ))}
@@ -387,9 +415,9 @@ function SurveyForm({
           </p>
         )}
         <button type="submit" disabled={busy}>
-          {busy ? 'Senden …' : 'Antworten absenden'}
+          {busy ? t('Senden …') : t('Antworten absenden')}
         </button>
-        <p className="muted small">Nach dem Absenden sind keine Änderungen mehr möglich.</p>
+        <p className="muted small">{t('Nach dem Absenden sind keine Änderungen mehr möglich.')}</p>
       </div>
     </form>
   );
@@ -409,6 +437,7 @@ function RatingSlider({
   onChange: (v: number) => void;
   labelledBy: string;
 }) {
+  const t = useT();
   const touched = value !== undefined;
   const commit = (raw: string) => onChange(Math.round(Number(raw) * 100) / 100);
   return (
@@ -421,7 +450,7 @@ function RatingSlider({
           step={0.01}
           value={value ?? 3}
           aria-labelledby={labelledBy}
-          aria-valuetext={touched ? value!.toFixed(2) : 'noch nicht bewertet'}
+          aria-valuetext={touched ? value!.toFixed(2) : t('noch nicht bewertet')}
           onChange={(e) => commit(e.target.value)}
           // Ein Klick genau auf die Mitte löst kein change-Ereignis aus – trotzdem als Bewertung zählen
           onPointerUp={(e) => !touched && commit(e.currentTarget.value)}
@@ -432,8 +461,8 @@ function RatingSlider({
         </output>
       </div>
       <div className="rating-scale" aria-hidden="true">
-        <span>1 · trifft gar nicht zu</span>
-        <span>5 · trifft voll zu</span>
+        <span>{t('1 · trifft gar nicht zu')}</span>
+        <span>{t('5 · trifft voll zu')}</span>
       </div>
     </div>
   );
@@ -441,17 +470,18 @@ function RatingSlider({
 
 /** Optionaler Kommentar bis 1000 Zeichen mit Hinweis zur Anonymität (8.3). */
 function CommentField({ value, onChange }: { value: string; onChange: (t: string) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(value !== '');
   if (!open) {
     return (
       <button type="button" className="link-button" onClick={() => setOpen(true)}>
-        + Kommentar hinzufügen (optional)
+        {t('+ Kommentar hinzufügen (optional)')}
       </button>
     );
   }
   return (
     <label className="survey-comment">
-      Kommentar (optional)
+      {t('Kommentar (optional)')}
       <textarea
         value={value}
         maxLength={1000}
@@ -459,7 +489,7 @@ function CommentField({ value, onChange }: { value: string; onChange: (t: string
         onChange={(e) => onChange(e.target.value)}
       />
       <span className="muted small">
-        Bitte keine Namen oder Angaben, an denen Sie oder andere Personen erkennbar sind. ·{' '}
+        {t('Bitte keine Namen oder Angaben, an denen Sie oder andere Personen erkennbar sind.')} ·{' '}
         {value.length}/1000
       </span>
     </label>

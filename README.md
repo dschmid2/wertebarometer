@@ -12,7 +12,7 @@ Spezifikation: `.kiro/specs/wertebarometer/` (Anforderungen, Design, Umsetzungsp
 | `apps/api` | Express-Backend; auf Vercel als Function unter `/api` (`api/index.ts`) |
 | `packages/shared` | Gemeinsame Typen, Zod-Schemata und Fachlogik (Ist-Score, Verteilung, Anonymitätsschwelle) |
 | `db/migrations` | Datenbankschema als SQL-Migrationen (reines PostgreSQL) |
-| `docs/wertebarometer.md` | Beschreibung von Zweck und Ablauf; erscheint in der App unter „So funktioniert's“ (`/so-funktionierts`) und dient als Vorlage für kulturarchitekt.ch |
+| `docs/wertebarometer.md` | Beschreibung von Zweck und Ablauf; erscheint in der App unter „So funktioniert's“ (`/so-funktionierts`) und dient als Vorlage für kulturarchitekt.ch; Fassungen `wertebarometer.fr.md` und `wertebarometer.it.md` |
 
 ## Lokale Entwicklung
 
@@ -38,6 +38,12 @@ Die Integrationstests des Backends (`apps/api/test`) laufen gegen eine echte Pos
 ```bash
 TEST_DATABASE_URL=postgres://postgres@localhost:5432/kb_it npm test -w @kb/api
 ```
+
+## Sprachen
+
+Die Anwendung gibt es auf Deutsch, Französisch und Italienisch. Angemeldete Benutzer wählen die Sprache unter „Profil und Passwort“; auf Anmeldeseite, Umfrage und „So funktioniert's“ gibt es einen Umschalter DE/FR/IT. Werte, Fokussätze und Fragen haben unter „Übersetzungen“ eigene Felder für Französisch und Italienisch; leere Felder zeigen den deutschen Text. Eine reine Übersetzungsänderung legt keine neue Fragenversion an.
+
+Neue Oberflächentexte werden auf Deutsch mit `t('…')` geschrieben und in `packages/shared/src/i18n/fr.ts` und `it.ts` übersetzt; `npm test -w @kb/shared` meldet fehlende Einträge.
 
 ## Unternehmungen, Benutzer und Rollen
 

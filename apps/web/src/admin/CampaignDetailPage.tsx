@@ -15,6 +15,7 @@ import { ApiError, apiFetch } from '../lib/api';
 import { formatDate } from './CampaignsPage';
 import type { CampaignDetail, Item, Value } from './types';
 import { FieldError, firstError } from './ValuesPage';
+import { intlLocale, loc, t, useT } from '../i18n';
 
 interface AssignmentLike {
   valueId: string;
@@ -31,13 +32,14 @@ interface PoolEntry {
 
 /** Detailseite einer Kampagne: Einstellungen, Pool, Abdeckung, Aktivierung (Anforderung 6). */
 export function CampaignDetailPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const campaign = useQuery({
     queryKey: ['campaign', id],
     queryFn: () => apiFetch<CampaignDetail>(`/admin/campaigns/${id}`),
   });
 
-  if (campaign.isLoading) return <p className="muted">Laden …</p>;
+  if (campaign.isLoading) return <p className="muted">{t('Laden …')}</p>;
   if (campaign.error || !campaign.data) {
     return <p className="error">{firstError(campaign.error)}</p>;
   }
@@ -47,20 +49,22 @@ export function CampaignDetailPage() {
   return (
     <section>
       <p className="small">
-        <Link to="/admin/kampagnen">← Alle Kampagnen</Link>
+        <Link to="/admin/kampagnen">{t('← Alle Kampagnen')}</Link>
       </p>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Kampagne</span>
+          <span className="eyebrow">{t('Kampagne')}</span>
           <h1>{c.title}</h1>
           <p className="muted">
             {formatDate(c.startDate)} – {formatDate(c.endDate)} ·{' '}
-            <span className={`badge campaign-${c.status}`}>{CAMPAIGN_STATUS_LABELS[c.status]}</span>
+            <span className={`badge campaign-${c.status}`}>
+              {t(CAMPAIGN_STATUS_LABELS[c.status])}
+            </span>
           </p>
         </div>
         {!draft && (
           <Link className="button" to={`/admin/kampagnen/${c.id}/auswertung`}>
-            {c.status === 'AKTIV' ? 'Zwischenauswertung' : 'Auswertung'}
+            {c.status === 'AKTIV' ? t('Zwischenauswertung') : t('Auswertung')}
           </Link>
         )}
         {draft && <DeleteDraft campaign={c} />}
@@ -83,9 +87,10 @@ function DeleteDraft({ campaign }: { campaign: CampaignDetail }) {
   return (
     <IconButton
       icon="delete"
-      label="Entwurf löschen"
+      label={t('Entwurf löschen')}
       onClick={() => {
-        if (confirm(`Entwurf „${campaign.title}" wirklich löschen?`)) remove.mutate();
+        if (confirm(t('Entwurf „{title}" wirklich löschen?', { title: campaign.title })))
+          remove.mutate();
       }}
     />
   );
@@ -130,6 +135,7 @@ function DraftEditor({ campaign }: { campaign: CampaignDetail }) {
 }
 
 function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSize: number }) {
+  const t = useT();
   const qc = useQueryClient();
   const [title, setTitle] = useState(campaign.title);
   const [startDate, setStartDate] = useState(campaign.startDate);
@@ -165,26 +171,26 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
 
   return (
     <form className="form panel" onSubmit={submit} onChange={() => setSaved(false)}>
-      <h2>Einstellungen</h2>
+      <h2>{t('Einstellungen')}</h2>
       <label>
-        Titel
+        {t('Titel')}
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
         <FieldError errors={err?.fieldErrors.title} />
       </label>
       <div className="row">
         <label>
-          Startdatum
+          {t('Startdatum')}
           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </label>
         <label>
-          Enddatum
+          {t('Enddatum')}
           <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
           <FieldError errors={err?.fieldErrors.endDate} />
         </label>
       </div>
       <div className="row">
         <label>
-          Fragen je Person
+          {t('Fragen je Person')}
           <input
             type="number"
             min={1}
@@ -193,13 +199,15 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
             onChange={(e) => setPerPerson(e.target.value)}
           />
           <span className="hint">
-            Jede Person erhält zufällig so viele Fragen aus dem Pool (1 bis {poolSize || '…'}).
-            Empfehlung: 25–35, rund 10 Minuten.
+            {t(
+              'Jede Person erhält zufällig so viele Fragen aus dem Pool (1 bis {max}). Empfehlung: 25–35, rund 10 Minuten.',
+              { max: poolSize || '…' },
+            )}
           </span>
           <FieldError errors={err?.fieldErrors.itemsPerParticipant} />
         </label>
         <label>
-          Anonymitätsschwelle
+          {t('Anonymitätsschwelle')}
           <input
             type="number"
             min={3}
@@ -208,16 +216,16 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
             onChange={(e) => setThreshold(e.target.value)}
           />
           <span className="hint">
-            Ergebnisse erscheinen erst ab so vielen Antworten (3–100, Vorgabe 5).
+            {t('Ergebnisse erscheinen erst ab so vielen Antworten (3–100, Vorgabe 5).')}
           </span>
           <FieldError errors={err?.fieldErrors.anonymityThreshold} />
         </label>
       </div>
       {err && Object.keys(err.fieldErrors).length === 0 && <p className="error">{err.message}</p>}
-      {saved && <p className="info">Einstellungen gespeichert.</p>}
+      {saved && <p className="info">{t('Einstellungen gespeichert.')}</p>}
       <div className="actions">
         <button type="submit" disabled={save.isPending}>
-          Einstellungen speichern
+          {t('Einstellungen speichern')}
         </button>
       </div>
     </form>
@@ -226,6 +234,7 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
 
 /** Wie viele Fragen des Pools je Wert und Perspektive vorkommen (Gewichtung > 0 %). */
 function Coverage({ entries }: { entries: PoolEntry[] }) {
+  const t = useT();
   const values = new Map<string, string>();
   for (const e of entries)
     for (const a of e.assignments) if (a.weight > 0) values.set(a.valueId, a.valueName);
@@ -238,21 +247,22 @@ function Coverage({ entries }: { entries: PoolEntry[] }) {
 
   return (
     <div className="panel coverage">
-      <h2>Abdeckung des Pools</h2>
+      <h2>{t('Abdeckung des Pools')}</h2>
       <p className="muted small">
-        Anzahl Fragen je Unternehmenswert und Perspektive. Rot markierte Nullen bedeuten, dass zu
-        dieser Kombination keine Ergebnisse entstehen können.
+        {t(
+          'Anzahl Fragen je Unternehmenswert und Perspektive. Rot markierte Nullen bedeuten, dass zu dieser Kombination keine Ergebnisse entstehen können.',
+        )}
       </p>
       {rows.length === 0 ? (
-        <p className="muted">Noch keine Fragen ausgewählt.</p>
+        <p className="muted">{t('Noch keine Fragen ausgewählt.')}</p>
       ) : (
         <table className="coverage-table">
           <thead>
             <tr>
-              <th>Unternehmenswert</th>
+              <th>{t('Unternehmenswert')}</th>
               {PERSPECTIVES.map((p) => (
                 <th key={p}>
-                  <span className={`badge persp-${p}`}>{PERSPECTIVE_LABELS[p]}</span>
+                  <span className={`badge persp-${p}`}>{t(PERSPECTIVE_LABELS[p])}</span>
                 </th>
               ))}
             </tr>
@@ -293,6 +303,7 @@ function PoolPicker({
   setSelected: (s: Set<string>) => void;
   dirty: boolean;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const values = useQuery({
     queryKey: ['values'],
@@ -336,44 +347,45 @@ function PoolPicker({
 
   return (
     <div className="panel">
-      <h2>Fragen-Pool</h2>
+      <h2>{t('Fragen-Pool')}</h2>
       <p className="muted small">
-        Nur freigegebene Fragen stehen zur Auswahl. Die Unternehmenswerte der Kampagne ergeben sich
-        aus den gewählten Fragen.
+        {t(
+          'Nur freigegebene Fragen stehen zur Auswahl. Die Unternehmenswerte der Kampagne ergeben sich aus den gewählten Fragen.',
+        )}
       </p>
       <div className="filters">
         <label>
-          Unternehmenswert
+          {t('Unternehmenswert')}
           <select value={valueId} onChange={(e) => setValueId(e.target.value)}>
-            <option value="">Alle</option>
+            <option value="">{t('Alle')}</option>
             {values.data?.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.name}
+                {loc(v.name, v.translations, 'name')}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Perspektive
+          {t('Perspektive')}
           <select
             value={perspective}
             onChange={(e) => setPerspective(e.target.value as Perspective | '')}
           >
-            <option value="">Alle</option>
+            <option value="">{t('Alle')}</option>
             {PERSPECTIVES.map((p) => (
               <option key={p} value={p}>
-                {PERSPECTIVE_LABELS[p]}
+                {t(PERSPECTIVE_LABELS[p])}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Art
+          {t('Art')}
           <select value={itemType} onChange={(e) => setItemType(e.target.value as ItemType | '')}>
-            <option value="">Alle</option>
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {ITEM_TYPE_LABELS[t]}
+            <option value="">{t('Alle')}</option>
+            {ITEM_TYPES.map((ty) => (
+              <option key={ty} value={ty}>
+                {t(ITEM_TYPE_LABELS[ty])}
               </option>
             ))}
           </select>
@@ -382,22 +394,23 @@ function PoolPicker({
       <div className="bulk-row pool-bar">
         <label className="check">
           <input type="checkbox" checked={allShown} onChange={() => setShown(!allShown)} />
-          Alle angezeigten auswählen
+
+          {t('Alle angezeigten auswählen')}
         </label>
         <span className="muted small">
-          {shown.length} angezeigt · {selected.size} im Pool
-          {dirty && ' · nicht gespeichert'}
+          {t('{shown} angezeigt · {pool} im Pool', { shown: shown.length, pool: selected.size })}
+          {dirty && t(' · nicht gespeichert')}
         </span>
         <span className="spacer" />
         <button disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
-          {save.isPending ? 'Speichern …' : 'Pool speichern'}
+          {save.isPending ? t('Speichern …') : t('Pool speichern')}
         </button>
       </div>
       {save.error && <p className="error">{firstError(save.error)}</p>}
-      {loading && <p className="muted">Laden …</p>}
+      {loading && <p className="muted">{t('Laden …')}</p>}
       {!loading && items.length === 0 && (
         <p className="empty">
-          Es gibt noch keine freigegebenen Fragen. Fragen werden unter „Fragen“ freigegeben.
+          {t('Es gibt noch keine freigegebenen Fragen. Fragen werden unter „Fragen“ freigegeben.')}
         </p>
       )}
       <ul className="pool-list">
@@ -406,12 +419,12 @@ function PoolPicker({
             <label className="check">
               <input type="checkbox" checked={selected.has(i.id)} onChange={() => toggle(i.id)} />
               <span>
-                <span className="pool-text">{i.text}</span>
+                <span className="pool-text">{loc(i.text, i.translations, 'text')}</span>
                 <span className="badges">
                   <span className={`badge persp-${i.perspective}`}>
-                    {PERSPECTIVE_LABELS[i.perspective]}
+                    {t(PERSPECTIVE_LABELS[i.perspective])}
                   </span>
-                  <span className="badge">{ITEM_TYPE_LABELS[i.itemType]}</span>
+                  <span className="badge">{t(ITEM_TYPE_LABELS[i.itemType])}</span>
                   <span className="muted small">
                     {i.assignments.map((a) => `${a.valueName} ${a.weight} %`).join(' · ')}
                   </span>
@@ -426,15 +439,16 @@ function PoolPicker({
 }
 
 function Activation({ campaign, dirty }: { campaign: CampaignDetail; dirty: boolean }) {
+  const t = useT();
   const qc = useQueryClient();
   const n = campaign.itemsPerParticipant;
   const checks = [
-    { ok: campaign.poolSize > 0, text: 'Mindestens eine Frage im gespeicherten Pool' },
+    { ok: campaign.poolSize > 0, text: t('Mindestens eine Frage im gespeicherten Pool') },
     {
       ok: n !== null && n >= 1 && n <= campaign.poolSize,
-      text: `Fragen je Person festgelegt (1 bis ${campaign.poolSize || '…'})`,
+      text: t('Fragen je Person festgelegt (1 bis {max})', { max: campaign.poolSize || '…' }),
     },
-    { ok: !dirty, text: 'Alle Änderungen am Pool gespeichert' },
+    { ok: !dirty, text: t('Alle Änderungen am Pool gespeichert') },
   ];
   const ready = checks.every((c) => c.ok);
   const activate = useMutation({
@@ -449,10 +463,11 @@ function Activation({ campaign, dirty }: { campaign: CampaignDetail; dirty: bool
 
   return (
     <div className="panel activation">
-      <h2>Aktivieren</h2>
+      <h2>{t('Aktivieren')}</h2>
       <p className="muted small">
-        Mit der Aktivierung werden Fragen, Gewichtungen und Einstellungen eingefroren. Spätere
-        Änderungen an Fragen wirken erst in neuen Kampagnen.
+        {t(
+          'Mit der Aktivierung werden Fragen, Gewichtungen und Einstellungen eingefroren. Spätere Änderungen an Fragen wirken erst in neuen Kampagnen.',
+        )}
       </p>
       <ul className="checklist">
         {checks.map((c) => (
@@ -467,13 +482,16 @@ function Activation({ campaign, dirty }: { campaign: CampaignDetail; dirty: bool
         onClick={() => {
           if (
             confirm(
-              `Kampagne „${campaign.title}" mit ${campaign.poolSize} Fragen aktivieren? Pool und Einstellungen können danach nicht mehr geändert werden.`,
+              t(
+                'Kampagne „{title}" mit {n} Fragen aktivieren? Pool und Einstellungen können danach nicht mehr geändert werden.',
+                { title: campaign.title, n: campaign.poolSize },
+              ),
             )
           )
             activate.mutate();
         }}
       >
-        Kampagne aktivieren
+        {t('Kampagne aktivieren')}
       </button>
     </div>
   );
@@ -484,6 +502,7 @@ function Activation({ campaign, dirty }: { campaign: CampaignDetail; dirty: bool
 // ---------------------------------------------------------------------------
 
 function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
+  const t = useT();
   const qc = useQueryClient();
   const close = useMutation({
     mutationFn: () =>
@@ -497,28 +516,31 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
   return (
     <>
       <div className="panel">
-        <h2>Übersicht</h2>
+        <h2>{t('Übersicht')}</h2>
         <dl className="facts">
-          <dt>Fragen im Pool</dt>
+          <dt>{t('Fragen im Pool')}</dt>
           <dd>{campaign.poolSize}</dd>
-          <dt>Fragen je Person</dt>
+          <dt>{t('Fragen je Person')}</dt>
           <dd>{campaign.itemsPerParticipant}</dd>
-          <dt>Anonymitätsschwelle</dt>
-          <dd>{campaign.anonymityThreshold} Antworten</dd>
-          <dt>Aktiviert</dt>
-          <dd>{campaign.activatedAt && new Date(campaign.activatedAt).toLocaleString('de-CH')}</dd>
+          <dt>{t('Anonymitätsschwelle')}</dt>
+          <dd>{t('{n} Antworten', { n: campaign.anonymityThreshold })}</dd>
+          <dt>{t('Aktiviert')}</dt>
+          <dd>
+            {campaign.activatedAt && new Date(campaign.activatedAt).toLocaleString(intlLocale())}
+          </dd>
           {campaign.closedAt && (
             <>
-              <dt>Abgeschlossen</dt>
-              <dd>{new Date(campaign.closedAt).toLocaleString('de-CH')}</dd>
+              <dt>{t('Abgeschlossen')}</dt>
+              <dd>{new Date(campaign.closedAt).toLocaleString(intlLocale())}</dd>
             </>
           )}
         </dl>
         {campaign.status === 'AKTIV' && (
           <>
             <p className="info">
-              Die Kampagne läuft. Verteilen Sie den Umfrage-Link unten, zum Beispiel per E-Mail oder
-              im Intranet.
+              {t(
+                'Die Kampagne läuft. Verteilen Sie den Umfrage-Link unten, zum Beispiel per E-Mail oder im Intranet.',
+              )}
             </p>
             {close.error && <p className="error">{firstError(close.error)}</p>}
             <button
@@ -526,13 +548,16 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
               onClick={() => {
                 if (
                   confirm(
-                    `Kampagne „${campaign.title}" abschliessen? Danach werden keine Antworten mehr angenommen.`,
+                    t(
+                      'Kampagne „{title}" abschliessen? Danach werden keine Antworten mehr angenommen.',
+                      { title: campaign.title },
+                    ),
                   )
                 )
                   close.mutate();
               }}
             >
-              Kampagne abschliessen
+              {t('Kampagne abschliessen')}
             </button>
           </>
         )}
@@ -540,16 +565,16 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
       {campaign.status === 'AKTIV' && <SurveyLinkPanel campaignId={campaign.id} />}
       <Coverage entries={campaign.items.filter((i) => !i.deactivatedAt)} />
       <div className="panel">
-        <h2>Eingefrorene Fragen</h2>
+        <h2>{t('Eingefrorene Fragen')}</h2>
         <ul className="pool-list">
           {campaign.items.map((i) => (
             <li key={i.id}>
               <span className="pool-text">{i.text}</span>
               <span className="badges">
                 <span className={`badge persp-${i.perspective}`}>
-                  {PERSPECTIVE_LABELS[i.perspective]}
+                  {t(PERSPECTIVE_LABELS[i.perspective])}
                 </span>
-                <span className="badge">{ITEM_TYPE_LABELS[i.itemType]}</span>
+                <span className="badge">{t(ITEM_TYPE_LABELS[i.itemType])}</span>
                 <span className="muted small">
                   {i.assignments.map((a) => `${a.valueName} ${a.weight} %`).join(' · ')}
                 </span>
@@ -569,6 +594,7 @@ interface CampaignLink {
 
 /** Öffentlicher Umfrage-Link: erzeugen, kopieren, ersetzen (Anforderung 7.2, 7.14–7.16). */
 function SurveyLinkPanel({ campaignId }: { campaignId: string }) {
+  const t = useT();
   const qc = useQueryClient();
   const [copied, setCopied] = useState(false);
   const link = useQuery({
@@ -597,8 +623,8 @@ function SurveyLinkPanel({ campaignId }: { campaignId: string }) {
 
   return (
     <div className="panel">
-      <h2>Umfrage-Link</h2>
-      {link.isLoading && <p className="muted">Laden …</p>}
+      <h2>{t('Umfrage-Link')}</h2>
+      {link.isLoading && <p className="muted">{t('Laden …')}</p>}
       {url ? (
         <>
           <div className="link-row">
@@ -606,16 +632,18 @@ function SurveyLinkPanel({ campaignId }: { campaignId: string }) {
               className="link-field"
               value={url}
               readOnly
-              aria-label="Umfrage-Link"
+              aria-label={t('Umfrage-Link')}
               onFocus={(e) => e.currentTarget.select()}
             />
             <button type="button" onClick={copy}>
-              {copied ? 'Kopiert' : 'Kopieren'}
+              {copied ? t('Kopiert') : t('Kopieren')}
             </button>
           </div>
           <p className="muted small">
-            Erzeugt am {new Date(link.data!.createdAt).toLocaleString('de-CH')}. Wer den Link hat,
-            kann teilnehmen – verteilen Sie ihn nur an den vorgesehenen Personenkreis.
+            {t(
+              'Erzeugt am {date}. Wer den Link hat, kann teilnehmen – verteilen Sie ihn nur an den vorgesehenen Personenkreis.',
+              { date: new Date(link.data!.createdAt).toLocaleString(intlLocale()) },
+            )}
           </p>
           <button
             type="button"
@@ -624,33 +652,34 @@ function SurveyLinkPanel({ campaignId }: { campaignId: string }) {
             onClick={() => {
               if (
                 confirm(
-                  'Neuen Link erzeugen? Der bisherige Link funktioniert danach nicht mehr. Bereits abgegebene Antworten bleiben erhalten, und wer schon teilgenommen hat, kann auch über den neuen Link nicht erneut teilnehmen.',
+                  t(
+                    'Neuen Link erzeugen? Der bisherige Link funktioniert danach nicht mehr. Bereits abgegebene Antworten bleiben erhalten, und wer schon teilgenommen hat, kann auch über den neuen Link nicht erneut teilnehmen.',
+                  ),
                 )
               )
                 create.mutate();
             }}
           >
-            Neuen Link erzeugen
+            {t('Neuen Link erzeugen')}
           </button>
         </>
       ) : (
         !link.isLoading && (
           <>
-            <p className="muted">Für diese Kampagne gibt es noch keinen Umfrage-Link.</p>
+            <p className="muted">{t('Für diese Kampagne gibt es noch keinen Umfrage-Link.')}</p>
             <button type="button" disabled={create.isPending} onClick={() => create.mutate()}>
-              Link erzeugen
+              {t('Link erzeugen')}
             </button>
           </>
         )
       )}
       {create.error && <p className="error">{firstError(create.error)}</p>}
       <details className="table-alt">
-        <summary>Wie zuverlässig ist der Schutz vor Mehrfachteilnahme?</summary>
+        <summary>{t('Wie zuverlässig ist der Schutz vor Mehrfachteilnahme?')}</summary>
         <p className="small">
-          Der Browser merkt sich die Teilnahme (gespeicherter Code und Cookie). Das ist ein
-          Best-Effort-Schutz: Mit einem privaten Fenster, einem anderen Browser oder Gerät oder nach
-          dem Löschen der Browserdaten ist eine erneute Teilnahme möglich. Gespeichert wird nur ein
-          anonymer Hash, nie Name, E-Mail- oder IP-Adresse.
+          {t(
+            'Der Browser merkt sich die Teilnahme (gespeicherter Code und Cookie). Das ist ein Best-Effort-Schutz: Mit einem privaten Fenster, einem anderen Browser oder Gerät oder nach dem Löschen der Browserdaten ist eine erneute Teilnahme möglich. Gespeichert wird nur ein anonymer Hash, nie Name, E-Mail- oder IP-Adresse.',
+          )}
         </p>
       </details>
     </div>

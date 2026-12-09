@@ -30,6 +30,7 @@ import {
 } from './evaluationUi';
 import type { CampaignSummary } from './types';
 import { firstError } from './ValuesPage';
+import { t, useT } from '../i18n';
 
 const ARROWS: Record<TrendDirection, { sign: string; label: string }> = {
   STEIGT: { sign: '↑', label: 'gestiegen' },
@@ -39,6 +40,7 @@ const ARROWS: Record<TrendDirection, { sign: string; label: string }> = {
 
 /** Einstieg in die Auswertung: Kampagnen und Entwicklung der Werte (Anforderung 10.4, 10.5). */
 export function TrendsPage() {
+  const t = useT();
   const campaigns = useQuery({
     queryKey: ['campaigns'],
     queryFn: () => apiFetch<CampaignSummary[]>('/admin/campaigns'),
@@ -53,20 +55,21 @@ export function TrendsPage() {
     <section className="evaluation">
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Reporting</span>
-          <h1>Auswertung</h1>
+          <span className="eyebrow">{t('Reporting')}</span>
+          <h1>{t('Auswertung')}</h1>
           <p className="muted">
-            Ergebnisse je Unternehmenswert und Perspektive. Einzelne Fragen werden nicht
-            ausgewertet; Zahlen erscheinen erst ab der Anonymitätsschwelle.
+            {t(
+              'Ergebnisse je Unternehmenswert und Perspektive. Einzelne Fragen werden nicht ausgewertet; Zahlen erscheinen erst ab der Anonymitätsschwelle.',
+            )}
           </p>
         </div>
       </div>
 
       <div className="panel">
-        <h2>Kampagnen</h2>
-        {campaigns.isLoading && <p className="muted">Laden …</p>}
+        <h2>{t('Kampagnen')}</h2>
+        {campaigns.isLoading && <p className="muted">{t('Laden …')}</p>}
         {campaigns.data && evaluable.length === 0 && (
-          <p className="muted">Noch keine aktivierte Kampagne.</p>
+          <p className="muted">{t('Noch keine aktivierte Kampagne.')}</p>
         )}
         <ul className="pool-list">
           {evaluable.map((c) => (
@@ -79,7 +82,9 @@ export function TrendsPage() {
                   {formatDate(c.startDate)} – {formatDate(c.endDate)}
                 </span>
                 <span className={`badge campaign-${c.status}`}>
-                  {c.status === 'AKTIV' ? 'Zwischenauswertung' : CAMPAIGN_STATUS_LABELS[c.status]}
+                  {c.status === 'AKTIV'
+                    ? t('Zwischenauswertung')
+                    : t(CAMPAIGN_STATUS_LABELS[c.status])}
                 </span>
               </span>
             </li>
@@ -88,19 +93,19 @@ export function TrendsPage() {
       </div>
 
       <div className="panel-head">
-        <h2>Entwicklung der Werte</h2>
+        <h2>{t('Entwicklung der Werte')}</h2>
         <PerspectiveLegend />
       </div>
       <p className="muted small">
-        Ist-Score je Perspektive über die abgeschlossenen Kampagnen; die Achse ist auf den Bereich
-        der Werte vergrössert. Lücken bedeuten: in dieser Kampagne zu wenige Antworten für die
-        Perspektive.
+        {t(
+          'Ist-Score je Perspektive über die abgeschlossenen Kampagnen; die Achse ist auf den Bereich der Werte vergrössert. Lücken bedeuten: in dieser Kampagne zu wenige Antworten für die Perspektive.',
+        )}
       </p>
-      {trends.isLoading && <p className="muted">Laden …</p>}
+      {trends.isLoading && <p className="muted">{t('Laden …')}</p>}
       {trends.error && <p className="error">{firstError(trends.error)}</p>}
       {trends.data && trends.data.campaigns.length === 0 && (
         <p className="empty">
-          Noch keine abgeschlossene Kampagne – der Verlauf erscheint ab der ersten.
+          {t('Noch keine abgeschlossene Kampagne – der Verlauf erscheint ab der ersten.')}
         </p>
       )}
       {trends.data && trends.data.campaigns.length > 0 && (
@@ -121,6 +126,7 @@ function TrendCard({
   value: ValueTrend;
   campaigns: TrendResult['campaigns'];
 }) {
+  const t = useT();
   const data = campaigns.map((c, i) => {
     const row: Record<string, unknown> = {
       name: c.title.replace(/^(Kultur|Werte)barometer\s+/, ''),
@@ -135,7 +141,7 @@ function TrendCard({
   const yMin = Math.max(1, Math.floor((Math.min(...scores, 5) - 0.25) * 2) / 2);
   const yMax = Math.min(5, Math.ceil((Math.max(...scores, 1) + 0.25) * 2) / 2);
   const yTicks: number[] = [];
-  for (let t = yMin; t <= yMax + 1e-9; t += 0.5) yTicks.push(t);
+  for (let y = yMin; y <= yMax + 1e-9; y += 0.5) yTicks.push(y);
   const latest = (p: Perspective): TrendPoint | null => {
     for (let i = v.points.length - 1; i >= 0; i--) if (v.points[i]![p]) return v.points[i]![p];
     return null;
@@ -150,15 +156,15 @@ function TrendCard({
           return (
             <li key={p}>
               <PerspectiveIcon perspective={p} />
-              <span className="muted small">{PERSPECTIVE_LABELS[p]}</span>
+              <span className="muted small">{t(PERSPECTIVE_LABELS[p])}</span>
               <strong>{pt ? fmt(pt.istScore) : '–'}</strong>
               {pt?.direction && (
                 <span
                   className={`trend-dir dir-${pt.direction}`}
-                  title={ARROWS[pt.direction].label}
+                  title={t(ARROWS[pt.direction].label)}
                 >
                   {ARROWS[pt.direction].sign}
-                  <span className="sr-only"> {ARROWS[pt.direction].label}</span>
+                  <span className="sr-only"> {t(ARROWS[pt.direction].label)}</span>
                 </span>
               )}
             </li>
@@ -179,7 +185,7 @@ function TrendCard({
             <YAxis
               domain={[yMin, yMax]}
               ticks={yTicks}
-              tickFormatter={(t: number) => fmt(t)}
+              tickFormatter={(v: number) => fmt(v)}
               tick={{ fontSize: 11, fill: 'rgba(21,20,43,0.6)' }}
               axisLine={false}
               tickLine={false}
@@ -194,7 +200,8 @@ function TrendCard({
                       const val = payload.find((e) => e.dataKey === p)?.value as number | null;
                       return (
                         <div key={p}>
-                          {PERSPECTIVE_LABELS[p]}: {val == null ? 'zu wenige Antworten' : fmt(val)}
+                          {t(PERSPECTIVE_LABELS[p])}:{' '}
+                          {val == null ? t('zu wenige Antworten') : fmt(val)}
                         </div>
                       );
                     })}
@@ -226,11 +233,11 @@ function TrendCard({
         </ResponsiveContainer>
       </div>
       <details className="table-alt">
-        <summary>Als Tabelle (mit Streuung)</summary>
+        <summary>{t('Als Tabelle (mit Streuung)')}</summary>
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Perspektive</th>
+              <th scope="col">{t('Perspektive')}</th>
               {campaigns.map((c) => (
                 <th scope="col" key={c.id}>
                   {c.title}
@@ -241,7 +248,7 @@ function TrendCard({
           <tbody>
             {PERSPECTIVES.map((p) => (
               <tr key={p}>
-                <th scope="row">{PERSPECTIVE_LABELS[p]}</th>
+                <th scope="row">{t(PERSPECTIVE_LABELS[p])}</th>
                 {v.points.map((pt, i) => {
                   const cell = pt[p];
                   return (
@@ -252,12 +259,12 @@ function TrendCard({
                           {cell.direction && (
                             <span className={`trend-dir dir-${cell.direction}`}>
                               {ARROWS[cell.direction].sign}
-                              <span className="sr-only"> {ARROWS[cell.direction].label}</span>
+                              <span className="sr-only"> {t(ARROWS[cell.direction].label)}</span>
                             </span>
                           )}
                         </>
                       ) : (
-                        <span className="muted">zu wenige Antworten</span>
+                        <span className="muted">{t('zu wenige Antworten')}</span>
                       )}
                     </td>
                   );

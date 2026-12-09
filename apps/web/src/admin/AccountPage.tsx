@@ -1,22 +1,34 @@
-import { PASSWORD_MAX, PASSWORD_MIN, validatePasswordChange } from '@kb/shared';
+import {
+  LOCALES,
+  LOCALE_LABELS,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  validatePasswordChange,
+  type Locale,
+} from '@kb/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { BrandMark } from '../BrandMark';
 import { auth, type AuthErrorCode, type AuthResult, type PasswordLinkType } from '../lib/auth';
 import { useAuth } from './auth';
+import { t, useLocale, useT } from '../i18n';
+import { apiFetch } from '../lib/api';
 
 /** Übersetzt die vereinheitlichten Fehlercodes des Anmeldedienstes in verständliche Meldungen. */
 function authMessage(code: AuthErrorCode): string {
   switch (code) {
     case 'weak_password':
-      return 'Das Passwort ist zu schwach. Verwenden Sie ein längeres Passwort mit Buchstaben, Ziffern und Sonderzeichen.';
+      return t(
+        'Das Passwort ist zu schwach. Verwenden Sie ein längeres Passwort mit Buchstaben, Ziffern und Sonderzeichen.',
+      );
     case 'same_password':
-      return 'Das neue Passwort muss sich vom bisherigen unterscheiden.';
+      return t('Das neue Passwort muss sich vom bisherigen unterscheiden.');
     case 'rate_limited':
-      return 'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.';
+      return t('Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.');
     case 'link_invalid':
-      return 'Der Link ist abgelaufen oder ungültig. Bitte fordern Sie einen neuen an.';
+      return t('Der Link ist abgelaufen oder ungültig. Bitte fordern Sie einen neuen an.');
     default:
-      return 'Das Passwort konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.';
+      return t('Das Passwort konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.');
   }
 }
 
@@ -37,6 +49,7 @@ function PasswordForm({
   onSubmit: (current: string, next: string) => Promise<AuthResult>;
   onDone: () => void;
 }) {
+  const t = useT();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -55,7 +68,7 @@ function PasswordForm({
       const res = await onSubmit(current, next);
       if (!res.ok) {
         if (withCurrent && res.code === 'invalid_credentials') {
-          setErrors({ current: 'Das aktuelle Passwort ist falsch.' });
+          setErrors({ current: t('Das aktuelle Passwort ist falsch.') });
         } else {
           setMessage(authMessage(res.code));
         }
@@ -76,7 +89,7 @@ function PasswordForm({
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       {withCurrent && (
         <label>
-          Aktuelles Passwort
+          {t('Aktuelles Passwort')}
           <input
             type="password"
             autoComplete="current-password"
@@ -84,11 +97,11 @@ function PasswordForm({
             onChange={(e) => setCurrent(e.target.value)}
             aria-invalid={!!errors.current}
           />
-          {errors.current && <span className="field-error">{errors.current}</span>}
+          {errors.current && <span className="field-error">{t(errors.current)}</span>}
         </label>
       )}
       <label>
-        Neues Passwort ({PASSWORD_MIN}–{PASSWORD_MAX} Zeichen)
+        {t('Neues Passwort ({min}–{max} Zeichen)', { min: PASSWORD_MIN, max: PASSWORD_MAX })}
         <input
           type="password"
           autoComplete="new-password"
@@ -96,10 +109,10 @@ function PasswordForm({
           onChange={(e) => setNext(e.target.value)}
           aria-invalid={!!errors.next}
         />
-        {errors.next && <span className="field-error">{errors.next}</span>}
+        {errors.next && <span className="field-error">{t(errors.next)}</span>}
       </label>
       <label>
-        Neues Passwort wiederholen
+        {t('Neues Passwort wiederholen')}
         <input
           type="password"
           autoComplete="new-password"
@@ -107,7 +120,7 @@ function PasswordForm({
           onChange={(e) => setRepeat(e.target.value)}
           aria-invalid={!!errors.repeat}
         />
-        {errors.repeat && <span className="field-error">{errors.repeat}</span>}
+        {errors.repeat && <span className="field-error">{t(errors.repeat)}</span>}
       </label>
       {message && (
         <p className="error" role="alert">
@@ -116,15 +129,58 @@ function PasswordForm({
       )}
       <div className="actions">
         <button type="submit" disabled={busy}>
-          {busy ? 'Speichern …' : submitLabel}
+          {busy ? t('Speichern …') : submitLabel}
         </button>
       </div>
     </form>
   );
 }
 
-/** Konto: Passwort ändern (Anforderung 1.7, 1.8). */
+/** Sprache der Oberfläche, im Profil gespeichert (13.2). */
+function LanguageSetting() {
+  const t = useT();
+  const qc = useQueryClient();
+  const { locale, setLocale } = useLocale();
+  const [error, setError] = useState<string | null>(null);
+  const change = async (next: Locale) => {
+    setError(null);
+    const previous = locale;
+    setLocale(next);
+    try {
+      await apiFetch('/admin/me/settings', { method: 'PUT', body: { locale: next } });
+      await qc.invalidateQueries({ queryKey: ['me'] });
+    } catch (e) {
+      setLocale(previous);
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <div className="form panel narrow-form">
+      <label>
+        {t('Sprache')}
+        <select value={locale} onChange={(e) => void change(e.target.value as Locale)}>
+          {LOCALES.map((l) => (
+            <option key={l} value={l} lang={l}>
+              {LOCALE_LABELS[l]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="muted small">
+        {t('Gilt für die Administration auf allen Geräten, auf denen Sie angemeldet sind.')}
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Profil: Sprache (13.2) und Passwort ändern (Anforderung 1.7, 1.8). */
 export function AccountPage() {
+  const t = useT();
   const { session } = useAuth();
   const email = session?.user.email ?? '';
   const [done, setDone] = useState(false);
@@ -133,22 +189,25 @@ export function AccountPage() {
     <section>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Konto</span>
-          <h1>Passwort ändern</h1>
+          <span className="eyebrow">{t('Konto')}</span>
+          <h1>{t('Profil')}</h1>
           <p className="muted">
-            Angemeldet als <strong>{email}</strong>
+            {t('Angemeldet als')} <strong>{email}</strong>
           </p>
         </div>
       </div>
+      <h2>{t('Sprache')}</h2>
+      <LanguageSetting />
+      <h2>{t('Passwort ändern')}</h2>
       {done && (
         <p className="success" role="status">
-          Ihr Passwort wurde geändert. Andere angemeldete Geräte wurden abgemeldet.
+          {t('Ihr Passwort wurde geändert. Andere angemeldete Geräte wurden abgemeldet.')}
         </p>
       )}
       <PasswordForm
         email={email}
         withCurrent
-        submitLabel="Passwort ändern"
+        submitLabel={t('Passwort ändern')}
         onSubmit={(current, next) => {
           setDone(false);
           return auth!.changePassword(current, next);
@@ -164,21 +223,22 @@ export function AccountPage() {
  * Bereichen angezeigt; je nach Anbieter mit oder ohne bestehende Sitzung.
  */
 export function SetPasswordPage({ type, onDone }: { type: PasswordLinkType; onDone: () => void }) {
+  const t = useT();
   const { session } = useAuth();
   return (
     <main className="page narrow">
       <BrandMark size={40} />
-      <span className="eyebrow">Konto</span>
-      <h1>{type === 'invite' ? 'Willkommen' : 'Neues Passwort'}</h1>
+      <span className="eyebrow">{t('Konto')}</span>
+      <h1>{type === 'invite' ? t('Willkommen') : t('Neues Passwort')}</h1>
       <p className="info">
         {type === 'invite'
-          ? 'Legen Sie ein Passwort fest, damit Sie sich künftig anmelden können.'
-          : 'Legen Sie ein neues Passwort fest.'}
+          ? t('Legen Sie ein Passwort fest, damit Sie sich künftig anmelden können.')
+          : t('Legen Sie ein neues Passwort fest.')}
       </p>
       <PasswordForm
         email={session?.user.email ?? ''}
         withCurrent={false}
-        submitLabel="Passwort festlegen"
+        submitLabel={t('Passwort festlegen')}
         onSubmit={(_current, next) => auth!.setPasswordFromLink(next)}
         onDone={onDone}
       />

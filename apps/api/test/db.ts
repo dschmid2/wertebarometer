@@ -47,6 +47,6 @@ export async function truncateAll(sql: Sql): Promise<void> {
     truncate answer_item, participation, survey_session, participant_marker, campaign_link,
              snapshot_assignment, snapshot_item, campaign_pool_item, campaign,
              value_assignment, item, item_family, focus_sentence, value,
-             organization_member, organization, platform_admin cascade;
+             organization_member, organization, platform_admin, user_setting cascade;
     set session_replication_role = origin;`);
 }

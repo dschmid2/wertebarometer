@@ -4,7 +4,9 @@ import {
   memberRolesSchema,
   organizationInputSchema,
   ROLES,
+  type Locale,
   type Role,
+  userSettingsSchema,
 } from '@kb/shared';
 import { Router } from 'express';
 import { orgId, requirePlatformAdmin, requireRole, type Identity } from '../auth/guard.js';
@@ -21,6 +23,8 @@ export interface MeDto {
   email: string | null;
   platformAdmin: boolean;
   organizations: { id: string; name: string; roles: Role[] }[];
+  /** Gespeicherte Sprache der Oberfläche; `null`, solange keine gewählt wurde (13.2). */
+  locale: Locale | null;
 }
 
 /** Eigene Identität mit allen Unternehmungen und Rollen; Plattform-Admins sehen alle Unternehmungen. */
@@ -34,12 +38,28 @@ export async function getMe(sql: Sql, user: Identity): Promise<MeDto> {
         from organization_member m join organization o on o.id = m.organization_id
         where m.user_id = ${user.userId}
         order by o.name`;
+  const [setting] = await sql<{ locale: Locale }[]>`
+    select locale from user_setting where user_id = ${user.userId}`;
   return {
     userId: user.userId,
     email: user.email,
     platformAdmin: user.platformAdmin,
     organizations,
+    locale: setting?.locale ?? null,
   };
+}
+
+/** Speichert die Sprache der Oberfläche des angemeldeten Benutzers (13.2). */
+export async function saveUserSettings(
+  sql: Sql,
+  user: Identity,
+  body: unknown,
+): Promise<{ locale: Locale }> {
+  const { locale } = userSettingsSchema.parse(body);
+  await sql`
+    insert into user_setting (user_id, locale) values (${user.userId}, ${locale})
+    on conflict (user_id) do update set locale = excluded.locale, updated_at = now()`;
+  return { locale };
 }
 
 // ---------------------------------------------------------------------------
@@ -215,6 +235,9 @@ export function accountRouter(sql: () => Sql): Router {
   const r = Router();
   r.get('/me', async (req, res) => {
     res.json(await getMe(sql(), req.user!));
+  });
+  r.put('/me/settings', async (req, res) => {
+    res.json(await saveUserSettings(sql(), req.user!, req.body));
   });
   r.get('/organizations', requirePlatformAdmin, async (_req, res) => {
     res.json(await listOrganizations(sql()));

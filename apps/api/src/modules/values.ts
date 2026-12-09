@@ -1,5 +1,5 @@
 /** Unternehmenswerte und Fokussätze (Anforderung 2), jeweils innerhalb einer Unternehmung (12). */
-import { focusSentenceInputSchema, valueInputSchema } from '@kb/shared';
+import { focusSentenceInputSchema, valueInputSchema, type Translations } from '@kb/shared';
 import { Router } from 'express';
 import { orgId, requireRole } from '../auth/guard.js';
 import type { Sql, Tx } from '../db/client.js';
@@ -9,20 +9,22 @@ export interface FocusSentenceDto {
   id: string;
   text: string;
   position: number;
+  translations: Translations<'text'>;
 }
 
 export interface ValueDto {
   id: string;
   name: string;
   description: string;
+  translations: Translations<'name' | 'description'>;
   focusSentences: FocusSentenceDto[];
 }
 
 export async function listValues(sql: Sql | Tx, org: string): Promise<ValueDto[]> {
-  const values = await sql<{ id: string; name: string; description: string }[]>`
-    select id, name, description from value where organization_id = ${org} order by name`;
+  const values = await sql<Omit<ValueDto, 'focusSentences'>[]>`
+    select id, name, description, translations from value where organization_id = ${org} order by name`;
   const sentences = await sql<(FocusSentenceDto & { valueId: string })[]>`
-    select f.id, f.value_id as "valueId", f.text, f.position
+    select f.id, f.value_id as "valueId", f.text, f.position, f.translations
     from focus_sentence f join value v on v.id = f.value_id
     where v.organization_id = ${org}
     order by f.position, f.created_at`;
@@ -30,7 +32,7 @@ export async function listValues(sql: Sql | Tx, org: string): Promise<ValueDto[]
     ...v,
     focusSentences: sentences
       .filter((s) => s.valueId === v.id)
-      .map(({ id, text, position }) => ({ id, text, position })),
+      .map(({ id, text, position, translations }) => ({ id, text, position, translations })),
   }));
 }
 
@@ -51,11 +53,11 @@ function duplicateName(err: unknown): AppError | null {
 }
 
 export async function createValue(sql: Sql, org: string, input: unknown): Promise<ValueDto> {
-  const { name, description } = valueInputSchema.parse(input);
+  const { name, description, translations } = valueInputSchema.parse(input);
   try {
     const [row] = await sql<{ id: string }[]>`
-      insert into value (organization_id, name, description)
-      values (${org}, ${name}, ${description}) returning id`;
+      insert into value (organization_id, name, description, translations)
+      values (${org}, ${name}, ${description}, ${sql.json(translations ?? {})}) returning id`;
     return getValue(sql, org, row!.id);
   } catch (err) {
     throw duplicateName(err) ?? err;
@@ -69,10 +71,11 @@ export async function updateValue(
   id: string,
   input: unknown,
 ): Promise<ValueDto> {
-  const { name, description } = valueInputSchema.parse(input);
+  const { name, description, translations } = valueInputSchema.parse(input);
   try {
     const rows = await sql`
-      update value set name = ${name}, description = ${description}
+      update value set name = ${name}, description = ${description},
+                       translations = coalesce(${translations ? sql.json(translations) : null}::jsonb, translations)
       where id = ${id} and organization_id = ${org} returning id`;
     if (rows.length === 0) throw notFound('Der Unternehmenswert');
     return getValue(sql, org, id);
@@ -130,13 +133,13 @@ export async function addFocusSentence(
   valueId: string,
   input: unknown,
 ): Promise<ValueDto> {
-  const { text } = focusSentenceInputSchema.parse(input);
+  const { text, translations } = focusSentenceInputSchema.parse(input);
   const [exists] =
     await sql`select 1 from value where id = ${valueId} and organization_id = ${org}`;
   if (!exists) throw notFound('Der Unternehmenswert');
   await sql`
-    insert into focus_sentence (value_id, text, position)
-    values (${valueId}, ${text}, (select coalesce(max(position), 0) + 1 from focus_sentence where value_id = ${valueId}))`;
+    insert into focus_sentence (value_id, text, translations, position)
+    values (${valueId}, ${text}, ${sql.json(translations ?? {})}, (select coalesce(max(position), 0) + 1 from focus_sentence where value_id = ${valueId}))`;
   return getValue(sql, org, valueId);
 }
 
@@ -146,9 +149,10 @@ export async function updateFocusSentence(
   id: string,
   input: unknown,
 ): Promise<ValueDto> {
-  const { text } = focusSentenceInputSchema.parse(input);
+  const { text, translations } = focusSentenceInputSchema.parse(input);
   const [row] = await sql<{ valueId: string }[]>`
-    update focus_sentence f set text = ${text}
+    update focus_sentence f set text = ${text},
+      translations = coalesce(${translations ? sql.json(translations) : null}::jsonb, f.translations)
     from value v
     where f.id = ${id} and v.id = f.value_id and v.organization_id = ${org}
     returning f.value_id as "valueId"`;

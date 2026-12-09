@@ -199,6 +199,12 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 17.1 Schriftzug mit Untertitel „by kulturarchitekt.ch“ (Administration, Anmeldung, Umfrage)
   - [x] 17.2 Seite „So funktioniert's“ zu Zweck und Ablauf: öffentlich unter `/so-funktionierts` (Link auf der Anmeldeseite) und als Menüpunkt in der Administration. Einzige Quelle ist `docs/wertebarometer.md`; derselbe Text dient als Werkzeugbeschreibung auf kulturarchitekt.ch
 
+- [x] 18. Mehrsprachigkeit Deutsch, Französisch, Italienisch (Anforderung 13)
+  - [x] 18.1 Migration `20261209120000_translations`: Spalte `translations` (jsonb) für `value`, `focus_sentence` und `item`; Tabelle `user_setting` für die Sprache je Konto
+  - [x] 18.2 Backend: Sprache aus `X-Locale` (sonst `Accept-Language`), übersetzte Fehlermeldungen, Übersetzungen lesen und schreiben, reine Übersetzungsänderung eines Items ohne neue Version, Sprache im Profil (`PUT /api/admin/me/settings`), lokalisierte Kampagnen-, Auswertungs- und Verlaufsansichten
+  - [x] 18.3 Oberfläche: alle Texte über `t()` mit Katalogen `packages/shared/src/i18n/{fr,it}.ts` (Deutsch ist Schlüssel), Sprachwahl im Profil sowie auf Anmeldung, Umfrage und „So funktioniert's“, Eingabefelder für FR/IT bei Werten, Fokussätzen und Fragen, `docs/wertebarometer.{fr,it}.md`; Test prüft, dass jeder Oberflächentext in beiden Katalogen steht
+  - [ ] 18.4 Produktionsdaten übersetzen (Werte, Fokussätze, Fragen) nach der Migration auf Neon
+
 ## Nach dem Prototyp
 
 Diese Anforderungen sind im Design beschrieben, aber nicht Teil des ersten Prototyps:

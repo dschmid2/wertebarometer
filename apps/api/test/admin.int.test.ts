@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { translate } from '@kb/shared';
 import { createApp } from '../src/app.js';
 import type { Sql } from '../src/db/client.js';
 import { createTestDb, TEST_DATABASE_URL, truncateAll } from './db.js';
@@ -135,6 +136,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
           { id: ORG_A, name: 'Alpha AG', roles: ['ADMIN', 'WERTE', 'KAMPAGNEN'] },
           { id: ORG_B, name: 'Beta AG', roles: ['WERTE'] },
         ],
+        locale: null,
       });
     });
   });
@@ -794,6 +796,114 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       expect((await as('kampagnen').get(`/api/admin/campaigns/${c.id}/evaluation`)).status).toBe(
         200,
       );
+    });
+  });
+
+  describe('Mehrsprachigkeit (Anforderung 13)', () => {
+    it('speichert die Sprache im Profil (13.2)', async () => {
+      expect((await api().put('/api/admin/me/settings', { locale: 'it' })).body).toEqual({
+        locale: 'it',
+      });
+      expect((await api().get('/api/admin/me')).body.locale).toBe('it');
+      await api().put('/api/admin/me/settings', { locale: 'fr' });
+      expect((await api().get('/api/admin/me')).body.locale).toBe('fr');
+      expect((await api().put('/api/admin/me/settings', { locale: 'en' })).status).toBe(422);
+    });
+
+    it('speichert Übersetzungen von Werten und Fokussätzen und behält sie ohne Angabe (13.4)', async () => {
+      const created = await api().post('/api/admin/values', {
+        name: 'Vertrauen',
+        description: 'Wir verlassen uns aufeinander.',
+        translations: { fr: { name: 'Confiance', description: '' }, it: { name: ' Fiducia ' } },
+      });
+      expect(created.body.translations).toEqual({
+        fr: { name: 'Confiance' },
+        it: { name: 'Fiducia' },
+      });
+      const id = created.body.id as string;
+      // Ohne Übersetzungsfeld bleiben die Übersetzungen erhalten
+      const renamed = await api().put(`/api/admin/values/${id}`, {
+        name: 'Vertrauen leben',
+        description: '',
+      });
+      expect(renamed.body.translations.it).toEqual({ name: 'Fiducia' });
+      const withSentence = await api().post(`/api/admin/values/${id}/focus-sentences`, {
+        text: 'Wir halten Wort.',
+        translations: { it: { text: 'Manteniamo la parola.' } },
+      });
+      expect(withSentence.body.focusSentences[0].translations).toEqual({
+        it: { text: 'Manteniamo la parola.' },
+      });
+    });
+
+    it('ändert bei reinen Übersetzungen weder Version noch Freigabe (13.6)', async () => {
+      const v = await value('Vertrauen');
+      const i = await item(v);
+      await api().post(`/api/admin/items/${i.id}/approve`);
+      await markUsed(i.id);
+      const res = await api().put(`/api/admin/items/${i.id}`, {
+        text: 'Ich halte zugesagte Termine ein',
+        itemType: 'FRAGE',
+        perspective: 'SELBST',
+        assignments: [{ valueId: v, weight: 80 }],
+        translations: { fr: { text: 'Je respecte les délais convenus' } },
+      });
+      expect(res.body).toMatchObject({
+        id: i.id,
+        versionNumber: 1,
+        status: 'FREIGEGEBEN',
+        newVersion: false,
+        translations: { fr: { text: 'Je respecte les délais convenus' } },
+      });
+      // Eine inhaltliche Änderung erzeugt weiterhin eine neue Version, mit den Übersetzungen
+      const changed = await api().put(`/api/admin/items/${i.id}`, {
+        text: 'Ich halte Termine verlässlich ein',
+        itemType: 'FRAGE',
+        perspective: 'SELBST',
+        assignments: [{ valueId: v, weight: 80 }],
+      });
+      expect(changed.body).toMatchObject({
+        versionNumber: 2,
+        newVersion: true,
+        translations: { fr: { text: 'Je respecte les délais convenus' } },
+      });
+    });
+
+    it('liefert Kampagne und Auswertung in der Sprache der Anfrage (13.7)', async () => {
+      const v = await value('Vertrauen');
+      await api().put(`/api/admin/values/${v}`, {
+        name: 'Vertrauen',
+        description: '',
+        translations: { it: { name: 'Fiducia' } },
+      });
+      const i = await item(v, { translations: { it: { text: 'Rispetto le scadenze' } } });
+      await api().post(`/api/admin/items/${i.id}/approve`);
+      const c = (
+        await api().post('/api/admin/campaigns', {
+          title: 'Herbst 2026',
+          startDate: '2026-12-01',
+          endDate: '2026-12-20',
+        })
+      ).body as { id: string };
+      await api().put(`/api/admin/campaigns/${c.id}/pool`, { itemIds: [i.id] });
+      await api().post(`/api/admin/campaigns/${c.id}/activate`);
+      const it_ = await api().get(`/api/admin/campaigns/${c.id}`).set('X-Locale', 'it');
+      expect(it_.body.items[0].text).toBe('Rispetto le scadenze');
+      expect(it_.body.items[0].assignments[0].valueName).toBe('Fiducia');
+      const de = await api().get(`/api/admin/campaigns/${c.id}`);
+      expect(de.body.items[0].text).toBe('Ich halte zugesagte Termine ein');
+      // Ohne französische Übersetzung bleibt der deutsche Text
+      const fr = await api().get(`/api/admin/campaigns/${c.id}`).set('X-Locale', 'fr');
+      expect(fr.body.items[0].assignments[0].valueName).toBe('Vertrauen');
+    });
+
+    it('übersetzt Fehlermeldungen in die Sprache der Anfrage (13.3)', async () => {
+      const res = await api()
+        .post('/api/admin/values', { name: ' ', description: '' })
+        .set('X-Locale', 'it');
+      expect(res.status).toBe(422);
+      expect(res.body.message).toBe(translate('it', 'Die Eingabe ist ungültig.'));
+      expect(res.body.fieldErrors.name[0]).toBe(translate('it', 'Bitte einen Namen angeben.'));
     });
   });
 });

@@ -5,6 +5,8 @@
  * Server nicht.
  */
 import {
+  DEFAULT_LOCALE,
+  type Locale,
   applyAnonymityThreshold,
   buildValueTrends,
   computeCampaignResult,
@@ -16,6 +18,7 @@ import {
   type TrendResult,
 } from '@kb/shared';
 import { Router } from 'express';
+import { localeOf } from '../http/locale.js';
 import { orgId, requireRole } from '../auth/guard.js';
 import type { Sql } from '../db/client.js';
 import { notFound } from '../http/errors.js';
@@ -53,8 +56,11 @@ async function loadHeads(sql: Sql, org: string, filter: { id?: string; closedOnl
     order by c.end_date, c.start_date`;
 }
 
-/** Lädt Snapshot und Antworten einer Kampagne und berechnet das Anzeigemodell. */
-async function evaluate(sql: Sql, head: CampaignHead): Promise<CampaignEvaluation> {
+/**
+ * Lädt Snapshot und Antworten einer Kampagne und berechnet das Anzeigemodell. Namen der Werte
+ * und Fragetexte erscheinen in der gewünschten Sprache, sonst deutsch wie im Snapshot (13).
+ */
+async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<CampaignEvaluation> {
   if (head.status === 'ENTWURF') return { state: 'ENTWURF' };
 
   const items = await sql<
@@ -66,14 +72,19 @@ async function evaluate(sql: Sql, head: CampaignHead): Promise<CampaignEvaluatio
       assignments: { valueId: string; valueName: string; weight: number }[];
     }[]
   >`
-    select si.id, si.perspective, si.deactivated_at as "deactivatedAt", si.text,
+    select si.id, si.perspective, si.deactivated_at as "deactivatedAt",
+           coalesce(nullif(i.translations -> ${locale} ->> 'text', ''), si.text) as text,
            coalesce(json_agg(json_build_object(
-             'valueId', sa.value_id, 'valueName', sa.value_name_at_snapshot, 'weight', sa.weight
+             'valueId', sa.value_id,
+             'valueName', coalesce(nullif(v.translations -> ${locale} ->> 'name', ''), sa.value_name_at_snapshot),
+             'weight', sa.weight
            )) filter (where sa.id is not null), '[]') as assignments
     from snapshot_item si
+    join item i on i.id = si.item_version_id
     left join snapshot_assignment sa on sa.snapshot_item_id = si.id
+    left join value v on v.id = sa.value_id
     where si.campaign_id = ${head.id}
-    group by si.id`;
+    group by si.id, i.id`;
 
   const answers = await sql<
     {
@@ -142,19 +153,25 @@ export async function getCampaignEvaluation(
   sql: Sql,
   org: string,
   id: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<CampaignEvaluationDto> {
   const [head] = await loadHeads(sql, org, { id });
   if (!head) throw notFound('Die Kampagne');
-  return { campaign: head, evaluation: await evaluate(sql, head) };
+  return { campaign: head, evaluation: await evaluate(sql, head, locale) };
 }
 
 /** Verlauf aller Werte über die abgeschlossenen Kampagnen der Unternehmung (10.4, 10.15). */
-export async function getValueTrends(sql: Sql, org: string): Promise<TrendResult> {
+export async function getValueTrends(
+  sql: Sql,
+  org: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<TrendResult> {
   const heads = await loadHeads(sql, org, { closedOnly: true });
   const evaluated = [];
-  for (const h of heads) evaluated.push({ ...h, evaluation: await evaluate(sql, h) });
+  for (const h of heads) evaluated.push({ ...h, evaluation: await evaluate(sql, h, locale) });
   const current = await sql<{ id: string; name: string }[]>`
-    select id, name from value where organization_id = ${org}`;
+    select id, coalesce(nullif(translations -> ${locale} ->> 'name', ''), name) as name
+    from value where organization_id = ${org}`;
   return buildValueTrends(evaluated, new Map(current.map((v) => [v.id, v.name])));
 }
 
@@ -162,10 +179,10 @@ export function evaluationRouter(sql: () => Sql): Router {
   const r = Router();
   const role = requireRole('KAMPAGNEN');
   r.get('/campaigns/:id/evaluation', role, async (req, res) => {
-    res.json(await getCampaignEvaluation(sql(), orgId(req), String(req.params.id)));
+    res.json(await getCampaignEvaluation(sql(), orgId(req), String(req.params.id), localeOf(req)));
   });
   r.get('/evaluation/trends', role, async (req, res) => {
-    res.json(await getValueTrends(sql(), orgId(req)));
+    res.json(await getValueTrends(sql(), orgId(req), localeOf(req)));
   });
   return r;
 }

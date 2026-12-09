@@ -5,9 +5,11 @@ import { ApiError, apiFetch } from '../lib/api';
 import type { Organization } from './types';
 import { FieldError, firstError } from './ValuesPage';
 import { useWorkspace } from './workspace';
+import { t, useT } from '../i18n';
 
 /** Unternehmungen anlegen und umbenennen – nur für Plattform-Administratoren (Anforderung 12). */
 export function OrganizationsPage() {
+  const t = useT();
   const { selectOrg, org } = useWorkspace();
   const qc = useQueryClient();
   const list = useQuery({
@@ -36,32 +38,33 @@ export function OrganizationsPage() {
     <section>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Plattform</span>
-          <h1>Unternehmungen</h1>
+          <span className="eyebrow">{t('Plattform')}</span>
+          <h1>{t('Unternehmungen')}</h1>
           <p className="muted">
-            Jede Unternehmung hat eigene Werte, Fragen, Kampagnen und Benutzer. Als
-            Plattform-Administrator haben Sie in allen Unternehmungen alle Rollen.
+            {t(
+              'Jede Unternehmung hat eigene Werte, Fragen, Kampagnen und Benutzer. Als Plattform-Administrator haben Sie in allen Unternehmungen alle Rollen.',
+            )}
           </p>
         </div>
       </div>
       <form className="form panel" onSubmit={submit}>
-        <h2>Neue Unternehmung</h2>
+        <h2>{t('Neue Unternehmung')}</h2>
         <div className="inline-form">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name der Unternehmung"
+            placeholder={t('Name der Unternehmung')}
             maxLength={200}
-            aria-label="Name der Unternehmung"
+            aria-label={t('Name der Unternehmung')}
           />
           <button type="submit" disabled={create.isPending}>
-            Anlegen
+            {t('Anlegen')}
           </button>
         </div>
         <FieldError errors={err?.fieldErrors.name} />
       </form>
-      {list.isLoading && <p className="muted">Laden …</p>}
-      {list.data?.length === 0 && <p className="empty">Noch keine Unternehmung angelegt.</p>}
+      {list.isLoading && <p className="muted">{t('Laden …')}</p>}
+      {list.data?.length === 0 && <p className="empty">{t('Noch keine Unternehmung angelegt.')}</p>}
       <div className="cards">
         {list.data?.map((o) => (
           <OrganizationCard
@@ -85,6 +88,7 @@ function OrganizationCard({
   active: boolean;
   onSelect: () => void;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(organization.name);
@@ -116,19 +120,20 @@ function OrganizationCard({
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={200}
-              aria-label="Neuer Name"
+              aria-label={t('Neuer Name')}
             />
-            <button type="submit">Speichern</button>
+            <button type="submit">{t('Speichern')}</button>
             <button type="button" className="secondary" onClick={() => setEditing(false)}>
-              Abbrechen
+              {t('Abbrechen')}
             </button>
           </form>
         ) : (
           <div>
             <h2>{organization.name}</h2>
             <span className="muted small">
-              {organization.memberCount} {organization.memberCount === 1 ? 'Benutzer' : 'Benutzer'}
-              {active && ' · aktive Unternehmung'}
+              {organization.memberCount}{' '}
+              {organization.memberCount === 1 ? t('Benutzer') : t('Benutzer')}
+              {active && t(' · aktive Unternehmung')}
             </span>
           </div>
         )}
@@ -136,12 +141,12 @@ function OrganizationCard({
           <div className="actions">
             {!active && (
               <button className="secondary small" onClick={onSelect}>
-                Wechseln
+                {t('Wechseln')}
               </button>
             )}
             <IconButton
               icon="edit"
-              label={`${organization.name} umbenennen`}
+              label={t('{name} umbenennen', { name: organization.name })}
               onClick={() => setEditing(true)}
             />
           </div>
