@@ -5,9 +5,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../lib/api';
 import type { CampaignDetail, CampaignSummary } from './types';
 import { FieldError } from './ValuesPage';
+import { intlLocale, t, useT } from '../i18n';
 
 export const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('de-CH', {
+  new Date(`${iso}T00:00:00`).toLocaleDateString(intlLocale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -15,6 +16,7 @@ export const formatDate = (iso: string) =>
 
 /** Kampagnen der aktiven Unternehmung (Anforderung 6). */
 export function CampaignsPage() {
+  const t = useT();
   const [creating, setCreating] = useState(false);
   const campaigns = useQuery({
     queryKey: ['campaigns'],
@@ -25,19 +27,20 @@ export function CampaignsPage() {
     <section>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Erhebung</span>
-          <h1>Kampagnen</h1>
+          <span className="eyebrow">{t('Erhebung')}</span>
+          <h1>{t('Kampagnen')}</h1>
           <p className="muted">
-            Eine Kampagne ist ein Erhebungsfenster mit einem Set freigegebener Fragen. Mit der
-            Aktivierung wird der Fragen-Pool eingefroren, damit die Ergebnisse vergleichbar bleiben.
+            {t(
+              'Eine Kampagne ist ein Erhebungsfenster mit einem Set freigegebener Fragen. Mit der Aktivierung wird der Fragen-Pool eingefroren, damit die Ergebnisse vergleichbar bleiben.',
+            )}
           </p>
         </div>
-        <button onClick={() => setCreating(true)}>Neue Kampagne</button>
+        <button onClick={() => setCreating(true)}>{t('Neue Kampagne')}</button>
       </div>
       {creating && <NewCampaignForm onDone={() => setCreating(false)} />}
-      {campaigns.isLoading && <p className="muted">Laden …</p>}
+      {campaigns.isLoading && <p className="muted">{t('Laden …')}</p>}
       {campaigns.data?.length === 0 && !creating && (
-        <p className="empty">Noch keine Kampagne angelegt.</p>
+        <p className="empty">{t('Noch keine Kampagne angelegt.')}</p>
       )}
       <div className="cards">
         {campaigns.data?.map((c) => (
@@ -50,13 +53,13 @@ export function CampaignsPage() {
                 </p>
               </div>
               <span className={`badge campaign-${c.status}`}>
-                {CAMPAIGN_STATUS_LABELS[c.status]}
+                {t(CAMPAIGN_STATUS_LABELS[c.status])}
               </span>
             </div>
             <p className="muted small">
-              {c.poolSize} {c.poolSize === 1 ? 'Frage' : 'Fragen'} im Pool
-              {c.itemsPerParticipant ? ` · ${c.itemsPerParticipant} je Person` : ''} ·
-              Anonymitätsschwelle {c.anonymityThreshold}
+              {c.poolSize === 1 ? t('1 Frage im Pool') : t('{n} Fragen im Pool', { n: c.poolSize })}
+              {c.itemsPerParticipant ? t(' · {n} je Person', { n: c.itemsPerParticipant }) : ''}
+              {t(' · Anonymitätsschwelle {n}', { n: c.anonymityThreshold })}
             </p>
           </Link>
         ))}
@@ -66,6 +69,7 @@ export function CampaignsPage() {
 }
 
 function NewCampaignForm({ onDone }: { onDone: () => void }) {
+  const t = useT();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
@@ -92,20 +96,20 @@ function NewCampaignForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form className="form panel" onSubmit={submit}>
-      <h2>Neue Kampagne</h2>
+      <h2>{t('Neue Kampagne')}</h2>
       <label>
-        Titel (1–200 Zeichen)
+        {t('Titel (1–200 Zeichen)')}
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
         <FieldError errors={err?.fieldErrors.title} />
       </label>
       <div className="row">
         <label>
-          Startdatum
+          {t('Startdatum')}
           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           <FieldError errors={err?.fieldErrors.startDate} />
         </label>
         <label>
-          Enddatum
+          {t('Enddatum')}
           <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
           <FieldError errors={err?.fieldErrors.endDate} />
         </label>
@@ -113,10 +117,10 @@ function NewCampaignForm({ onDone }: { onDone: () => void }) {
       {err && Object.keys(err.fieldErrors).length === 0 && <p className="error">{err.message}</p>}
       <div className="actions">
         <button type="submit" disabled={create.isPending}>
-          Anlegen
+          {t('Anlegen')}
         </button>
         <button type="button" className="secondary" onClick={onDone}>
-          Abbrechen
+          {t('Abbrechen')}
         </button>
       </div>
     </form>

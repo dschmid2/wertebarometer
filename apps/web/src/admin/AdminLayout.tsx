@@ -1,8 +1,9 @@
 import type { Role } from '@kb/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Wordmark } from '../BrandMark';
+import { useLocale, useT } from '../i18n';
 import { HowItWorksArticle } from '../info/HowItWorks';
 import { apiFetch } from '../lib/api';
 import { auth } from '../lib/auth';
@@ -31,10 +32,11 @@ export function AdminLayout() {
 
 /** Ohne gültige Sitzung wird nur die Anmeldeseite angezeigt (1.4). */
 function AdminGate() {
+  const t = useT();
   const { session, loading } = useAuth();
   // Einladungs- oder Wiederherstellungslink: zuerst ein Passwort festlegen (1.9).
   const [link, setLink] = useState(() => auth?.pendingPasswordLink() ?? null);
-  if (loading) return <p className="page muted">Laden …</p>;
+  if (loading) return <p className="page muted">{t('Laden …')}</p>;
   if (link) {
     return (
       <SetPasswordPage
@@ -57,14 +59,21 @@ function AdminGate() {
 
 /** Lädt Identität, Unternehmungen und Rollen; bei 401 wird abgemeldet. */
 function MeLoader() {
+  const t = useT();
+  const { setLocale } = useLocale();
   const { session } = useAuth();
   const me = useQuery({
     queryKey: ['me', session?.user.id],
     queryFn: () => apiFetch<Me>('/admin/me'),
   });
-  if (me.isLoading) return <p className="page muted">Laden …</p>;
+  // Im Profil gespeicherte Sprache übernehmen (13.2)
+  const savedLocale = me.data?.locale ?? null;
+  useEffect(() => {
+    if (savedLocale) setLocale(savedLocale);
+  }, [savedLocale, setLocale]);
+  if (me.isLoading) return <p className="page muted">{t('Laden …')}</p>;
   if (me.error || !me.data) {
-    return <p className="page error">{(me.error as Error)?.message ?? 'Fehler beim Laden.'}</p>;
+    return <p className="page error">{(me.error as Error)?.message ?? t('Fehler beim Laden.')}</p>;
   }
   return (
     <WorkspaceProvider me={me.data}>
@@ -75,14 +84,16 @@ function MeLoader() {
 
 /** Zeigt eine Seite nur mit passender Rolle (12); sonst einen Hinweis. */
 function Guard({ roles, children }: { roles: Role[]; children: ReactNode }) {
+  const t = useT();
   const { hasRole } = useWorkspace();
   if (!hasRole(...roles)) {
-    return <p className="empty">Für diesen Bereich fehlt Ihnen die nötige Rolle.</p>;
+    return <p className="empty">{t('Für diesen Bereich fehlt Ihnen die nötige Rolle.')}</p>;
   }
   return <>{children}</>;
 }
 
 function AdminShell() {
+  const t = useT();
   const { me, org, selectOrg, hasRole } = useWorkspace();
   const location = useLocation();
   const onAccount = location.pathname.startsWith('/admin/konto');
@@ -103,16 +114,16 @@ function AdminShell() {
         <NavLink
           to="/admin"
           className="wordmark"
-          aria-label="Wertebarometer – Startseite der Administration"
+          aria-label={t('Wertebarometer – Startseite der Administration')}
         >
           <Wordmark />
         </NavLink>
         <nav>
-          {hasRole('WERTE') && <NavLink to="/admin/werte">Werte</NavLink>}
-          {hasRole('WERTE') && <NavLink to="/admin/fragen">Fragen</NavLink>}
-          {hasRole('KAMPAGNEN') && <NavLink to="/admin/kampagnen">Kampagnen</NavLink>}
-          {hasRole('KAMPAGNEN') && <NavLink to="/admin/auswertung">Auswertung</NavLink>}
-          <NavLink to="/admin/so-funktionierts">So funktioniert's</NavLink>
+          {hasRole('WERTE') && <NavLink to="/admin/werte">{t('Werte')}</NavLink>}
+          {hasRole('WERTE') && <NavLink to="/admin/fragen">{t('Fragen')}</NavLink>}
+          {hasRole('KAMPAGNEN') && <NavLink to="/admin/kampagnen">{t('Kampagnen')}</NavLink>}
+          {hasRole('KAMPAGNEN') && <NavLink to="/admin/auswertung">{t('Auswertung')}</NavLink>}
+          <NavLink to="/admin/so-funktionierts">{t("So funktioniert's")}</NavLink>
         </nav>
         <span className="spacer" />
         {me.organizations.length > 1 ? (
@@ -120,7 +131,7 @@ function AdminShell() {
             className="org-select"
             value={org?.id ?? ''}
             onChange={(e) => selectOrg(e.target.value)}
-            aria-label="Aktive Unternehmung"
+            aria-label={t('Aktive Unternehmung')}
           >
             {me.organizations.map((o) => (
               <option key={o.id} value={o.id}>
@@ -140,10 +151,11 @@ function AdminShell() {
           <HowItWorksArticle />
         ) : !org && !me.platformAdmin ? (
           <div className="empty">
-            <h2>Noch keiner Unternehmung zugeordnet</h2>
+            <h2>{t('Noch keiner Unternehmung zugeordnet')}</h2>
             <p>
-              Ihr Konto ist angemeldet, aber noch keiner Unternehmung zugeordnet. Bitten Sie eine
-              Person mit der Rolle „Benutzer-Administration“, Sie hinzuzufügen.
+              {t(
+                'Ihr Konto ist angemeldet, aber noch keiner Unternehmung zugeordnet. Bitten Sie eine Person mit der Rolle „Benutzer-Administration“, Sie hinzuzufügen.',
+              )}
             </p>
           </div>
         ) : (
@@ -180,7 +192,7 @@ function AdminShell() {
                 me.platformAdmin ? (
                   <OrganizationsPage />
                 ) : (
-                  <p className="empty">Nur für Plattform-Administratoren.</p>
+                  <p className="empty">{t('Nur für Plattform-Administratoren.')}</p>
                 )
               }
             />
@@ -216,7 +228,7 @@ function AdminShell() {
                 </Guard>
               }
             />
-            <Route path="*" element={<p className="muted">Seite nicht gefunden.</p>} />
+            <Route path="*" element={<p className="muted">{t('Seite nicht gefunden.')}</p>} />
           </Routes>
         )}
       </main>

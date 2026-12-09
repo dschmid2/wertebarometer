@@ -7,12 +7,14 @@ import {
   type ItemStatus,
   type ItemType,
   type Perspective,
+  type Translations,
 } from '@kb/shared';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Sql, Tx } from '../db/client.js';
 import { orgId, requireRole } from '../auth/guard.js';
 import { AppError, notFound } from '../http/errors.js';
+import { currentLocale } from '../http/locale.js';
 
 export interface ItemAssignmentDto {
   valueId: string;
@@ -32,6 +34,7 @@ export interface ItemDto {
   origin: ItemOrigin;
   used: boolean;
   assignments: ItemAssignmentDto[];
+  translations: Translations<'text'>;
   updatedAt: string;
 }
 
@@ -47,6 +50,7 @@ interface ItemRow {
   origin: ItemOrigin;
   usedAt: Date | null;
   updatedAt: Date;
+  translations: Translations<'text'>;
 }
 
 async function loadItems(
@@ -56,14 +60,16 @@ async function loadItems(
 ): Promise<ItemDto[]> {
   const rows = await sql<ItemRow[]>`
     select id, family_id as "familyId", version_number as "versionNumber", predecessor_id as "predecessorId",
-           text, item_type as "itemType", perspective, status, origin, used_at as "usedAt", updated_at as "updatedAt"
+           text, item_type as "itemType", perspective, status, origin, used_at as "usedAt", updated_at as "updatedAt",
+           translations
     from item
     where organization_id = ${org}
     ${ids ? sql`and id = any(${ids as string[]}::uuid[])` : sql``}
     order by created_at desc`;
   if (rows.length === 0) return [];
   const assignments = await sql<(ItemAssignmentDto & { itemId: string })[]>`
-    select va.item_id as "itemId", va.value_id as "valueId", v.name as "valueName", va.weight
+    select va.item_id as "itemId", va.value_id as "valueId",
+           coalesce(nullif(v.translations -> ${currentLocale()} ->> 'name', ''), v.name) as "valueName", va.weight
     from value_assignment va join value v on v.id = va.value_id
     where va.item_id = any(${rows.map((r) => r.id)}::uuid[])
     order by va.weight desc, v.name`;
@@ -78,6 +84,7 @@ async function loadItems(
     status: r.status,
     origin: r.origin,
     used: r.usedAt !== null,
+    translations: r.translations,
     updatedAt: r.updatedAt.toISOString(),
     assignments: assignments
       .filter((a) => a.itemId === r.id)
@@ -145,8 +152,9 @@ export async function createItemInTx(
   await assertValuesExist(tx, org, input);
   const [family] = await tx<{ id: string }[]>`insert into item_family default values returning id`;
   const [item] = await tx<{ id: string }[]>`
-    insert into item (organization_id, family_id, version_number, text, item_type, perspective, status, origin)
-    values (${org}, ${family!.id}, 1, ${input.text}, ${input.itemType}, ${input.perspective}, 'ZUR_PRUEFUNG', ${origin})
+    insert into item (organization_id, family_id, version_number, text, item_type, perspective, status, origin, translations)
+    values (${org}, ${family!.id}, 1, ${input.text}, ${input.itemType}, ${input.perspective}, 'ZUR_PRUEFUNG', ${origin},
+            ${tx.json(input.translations ?? {})})
     returning id`;
   await insertAssignments(tx, item!.id, input);
   return item!.id;
@@ -175,8 +183,10 @@ export async function createNewVersionInTx(
   origin?: ItemOrigin,
 ): Promise<string> {
   await assertValuesExist(tx, org, input);
-  const [pred] = await tx<{ familyId: string; origin: ItemOrigin }[]>`
-    select family_id as "familyId", origin from item
+  const [pred] = await tx<
+    { familyId: string; origin: ItemOrigin; translations: Translations<'text'> }[]
+  >`
+    select family_id as "familyId", origin, translations from item
     where id = ${predecessorId} and organization_id = ${org}`;
   if (!pred) throw notFound('Die Frage');
   await tx`select id from item_family where id = ${pred.familyId} for update`;
@@ -184,17 +194,34 @@ export async function createNewVersionInTx(
     select coalesce(max(version_number), 0) + 1 as next from item where family_id = ${pred.familyId}`;
   const next = maxRow!.next;
   const [item] = await tx<{ id: string }[]>`
-    insert into item (organization_id, family_id, version_number, predecessor_id, text, item_type, perspective, status, origin)
+    insert into item (organization_id, family_id, version_number, predecessor_id, text, item_type, perspective, status, origin, translations)
     values (${org}, ${pred.familyId}, ${next}, ${predecessorId}, ${input.text}, ${input.itemType}, ${input.perspective},
-            'ZUR_PRUEFUNG', ${origin ?? pred.origin})
+            'ZUR_PRUEFUNG', ${origin ?? pred.origin}, ${tx.json(input.translations ?? pred.translations)})
     returning id`;
   await insertAssignments(tx, item!.id, input);
   return item!.id;
 }
 
+/** Gleicher Inhalt (Text, Art, Perspektive, Zuordnungen) – Übersetzungen zählen nicht dazu. */
+function sameContent(item: ItemDto, input: ItemInput): boolean {
+  const key = (a: { valueId: string; weight: number }[]) =>
+    a
+      .map((x) => `${x.valueId}:${Number(x.weight)}`)
+      .sort()
+      .join(',');
+  return (
+    item.text === input.text &&
+    item.itemType === input.itemType &&
+    item.perspective === input.perspective &&
+    key(item.assignments) === key(input.assignments)
+  );
+}
+
 /**
  * Bearbeiten (5.11, 5.15, 5.18, 5.21): nicht verwendet → in place und Status „zur Prüfung";
- * verwendet → neue Version. Liefert die gespeicherte (ggf. neue) Version.
+ * verwendet → neue Version. Ändern sich nur die Übersetzungen (13.6), werden sie direkt
+ * gespeichert – ohne neue Version und ohne erneute Freigabe. Liefert die gespeicherte
+ * (ggf. neue) Version.
  */
 export async function updateItem(
   sql: Sql,
@@ -204,16 +231,23 @@ export async function updateItem(
 ): Promise<ItemDto & { newVersion: boolean }> {
   const input = itemInputSchema.parse(body);
   const result = await sql.begin(async (tx) => {
-    const [current] = await tx<{ usedAt: Date | null }[]>`
-      select used_at as "usedAt" from item where id = ${id} and organization_id = ${org} for update`;
+    await tx`select id from item where id = ${id} and organization_id = ${org} for update`;
+    const [current] = await loadItems(tx, org, [id]);
     if (!current) throw notFound('Die Frage');
-    if (current.usedAt !== null) {
+    if (sameContent(current, input)) {
+      if (input.translations) {
+        await tx`update item set translations = ${tx.json(input.translations)} where id = ${id}`;
+      }
+      return { id, newVersion: false };
+    }
+    if (current.used) {
       return { id: await createNewVersionInTx(tx, org, id, input), newVersion: true };
     }
     await assertValuesExist(tx, org, input);
     await tx`
       update item set text = ${input.text}, item_type = ${input.itemType}, perspective = ${input.perspective},
-                      status = 'ZUR_PRUEFUNG'
+                      status = 'ZUR_PRUEFUNG',
+                      translations = coalesce(${input.translations ? tx.json(input.translations) : null}::jsonb, translations)
       where id = ${id}`;
     await tx`delete from value_assignment where item_id = ${id}`;
     await insertAssignments(tx, id, input);

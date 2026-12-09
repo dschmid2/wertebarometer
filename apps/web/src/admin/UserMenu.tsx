@@ -3,9 +3,11 @@ import { NavLink } from 'react-router-dom';
 import { Avatar } from '../Avatar';
 import { useAuth } from './auth';
 import { useWorkspace } from './workspace';
+import { t, useT } from '../i18n';
 
 /** Benutzermenü: Avatar mit Untermenü für Benutzer, Unternehmungen (je nach Berechtigung) und Abmelden. */
 export function UserMenu() {
+  const t = useT();
   const { signOut, session } = useAuth();
   const { me, hasRole } = useWorkspace();
   const email = me.email ?? session?.user.email ?? null;
@@ -38,7 +40,7 @@ export function UserMenu() {
         className="user-menu-button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Benutzermenü für ${email ?? 'Ihr Konto'}`}
+        aria-label={t('Benutzermenü für {who}', { who: email ?? t('Ihr Konto') })}
         onClick={() => setOpen((o) => !o)}
       >
         <Avatar email={email} size={34} />
@@ -52,21 +54,23 @@ export function UserMenu() {
             <Avatar email={email} size={40} />
             <div>
               <strong>{email}</strong>
-              {me.platformAdmin && <span className="muted small">Plattform-Administrator</span>}
+              {me.platformAdmin && (
+                <span className="muted small">{t('Plattform-Administrator')}</span>
+              )}
             </div>
           </div>
           {hasRole('ADMIN') && (
             <NavLink to="/admin/benutzer" role="menuitem" onClick={close}>
-              Benutzer
+              {t('Benutzer')}
             </NavLink>
           )}
           {me.platformAdmin && (
             <NavLink to="/admin/unternehmungen" role="menuitem" onClick={close}>
-              Unternehmungen
+              {t('Unternehmungen')}
             </NavLink>
           )}
           <NavLink to="/admin/konto" role="menuitem" onClick={close}>
-            Passwort ändern
+            {t('Profil und Passwort')}
           </NavLink>
           <button
             type="button"
@@ -77,7 +81,7 @@ export function UserMenu() {
               void signOut();
             }}
           >
-            Abmelden
+            {t('Abmelden')}
           </button>
         </div>
       )}

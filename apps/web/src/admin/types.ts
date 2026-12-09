@@ -4,19 +4,23 @@ import type {
   ItemStatus,
   ItemType,
   Perspective,
+  Locale,
   Role,
+  Translations,
 } from '@kb/shared';
 
 export interface FocusSentence {
   id: string;
   text: string;
   position: number;
+  translations: Translations<'text'>;
 }
 
 export interface Value {
   id: string;
   name: string;
   description: string;
+  translations: Translations<'name' | 'description'>;
   focusSentences: FocusSentence[];
 }
 
@@ -32,6 +36,7 @@ export interface Item {
   origin: ItemOrigin;
   used: boolean;
   assignments: { valueId: string; valueName: string; weight: number }[];
+  translations: Translations<'text'>;
   updatedAt: string;
 }
 
@@ -40,6 +45,8 @@ export interface Me {
   email: string | null;
   platformAdmin: boolean;
   organizations: { id: string; name: string; roles: Role[] }[];
+  /** Im Profil gespeicherte Sprache (13.2). */
+  locale: Locale | null;
 }
 
 export interface Member {

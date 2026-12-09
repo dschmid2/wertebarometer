@@ -12,6 +12,7 @@ import { Router } from 'express';
 import { orgId, requireRole } from '../auth/guard.js';
 import type { Sql, Tx } from '../db/client.js';
 import { AppError, notFound } from '../http/errors.js';
+import { currentLocale } from '../http/locale.js';
 
 export interface CampaignSummaryDto {
   id: string;
@@ -95,17 +96,22 @@ export async function getCampaign(
 ): Promise<CampaignDetailDto> {
   const [row] = await loadCampaigns(sql, org, id);
   if (!row) throw notFound('Die Kampagne');
+  // Texte und Namen in der Sprache der Anfrage, sonst deutsch (13)
+  const locale = currentLocale();
   let items: CampaignItemDto[];
   if (row.status === 'ENTWURF') {
     const rows = await sql<Omit<CampaignItemDto, 'assignments'>[]>`
-      select i.id, i.id as "itemVersionId", i.text, i.item_type as "itemType", i.perspective,
+      select i.id, i.id as "itemVersionId",
+             coalesce(nullif(i.translations -> ${locale} ->> 'text', ''), i.text) as text,
+             i.item_type as "itemType", i.perspective,
              null::text as "deactivatedAt"
       from campaign_pool_item p join item i on i.id = p.item_id
       where p.campaign_id = ${id} order by i.created_at`;
     const assignments = await sql<
       { itemId: string; valueId: string; valueName: string; weight: number }[]
     >`
-      select va.item_id as "itemId", va.value_id as "valueId", v.name as "valueName", va.weight
+      select va.item_id as "itemId", va.value_id as "valueId",
+             coalesce(nullif(v.translations -> ${locale} ->> 'name', ''), v.name) as "valueName", va.weight
       from campaign_pool_item p
       join value_assignment va on va.item_id = p.item_id
       join value v on v.id = va.value_id
@@ -121,15 +127,19 @@ export async function getCampaign(
     const rows = await sql<
       (Omit<CampaignItemDto, 'assignments' | 'deactivatedAt'> & { deactivatedAt: Date | null })[]
     >`
-      select s.id, s.item_version_id as "itemVersionId", s.text, s.item_type as "itemType", s.perspective,
-             s.deactivated_at as "deactivatedAt"
-      from snapshot_item s where s.campaign_id = ${id} order by s.id`;
+      select s.id, s.item_version_id as "itemVersionId",
+             coalesce(nullif(i.translations -> ${locale} ->> 'text', ''), s.text) as text,
+             s.item_type as "itemType", s.perspective, s.deactivated_at as "deactivatedAt"
+      from snapshot_item s join item i on i.id = s.item_version_id
+      where s.campaign_id = ${id} order by s.id`;
     const assignments = await sql<
       { itemId: string; valueId: string; valueName: string; weight: number }[]
     >`
       select sa.snapshot_item_id as "itemId", sa.value_id as "valueId",
-             sa.value_name_at_snapshot as "valueName", sa.weight
+             coalesce(nullif(v.translations -> ${locale} ->> 'name', ''), sa.value_name_at_snapshot) as "valueName",
+             sa.weight
       from snapshot_assignment sa join snapshot_item s on s.id = sa.snapshot_item_id
+      join value v on v.id = sa.value_id
       where s.campaign_id = ${id}
       order by sa.weight desc, sa.value_name_at_snapshot`;
     items = rows.map((r) => ({

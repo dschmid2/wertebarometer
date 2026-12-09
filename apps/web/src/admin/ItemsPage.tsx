@@ -15,9 +15,12 @@ import { IconButton } from '../Icons';
 import { ApiError, apiFetch } from '../lib/api';
 import type { Item, Value } from './types';
 import { FieldError, firstError } from './ValuesPage';
+import { loc, t, tMessage, useT } from '../i18n';
+import { TranslationFields } from './TranslationFields';
 
 /** Fragen (fachlich: Items) verwalten, Freigabe-Workflow und Versionen (Anforderung 5). */
 export function ItemsPage() {
+  const t = useT();
   const [valueId, setValueId] = useState('');
   const [status, setStatus] = useState<ItemStatus | ''>('');
   const [perspective, setPerspective] = useState<Perspective | ''>('');
@@ -59,63 +62,65 @@ export function ItemsPage() {
     <section>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Umfrage</span>
-          <h1>Fragen</h1>
+          <span className="eyebrow">{t('Umfrage')}</span>
+          <h1>{t('Fragen')}</h1>
           <p className="muted">
-            Aussagen und Szenarien aus der Sicht Selbst, Team oder Führung – gewichtet den
-            Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet
-            werden.
+            {t(
+              'Aussagen und Szenarien aus der Sicht Selbst, Team oder Führung – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.',
+            )}
           </p>
         </div>
         <button onClick={() => setEditing('new')} disabled={!values.data?.length}>
-          Neue Frage
+          {t('Neue Frage')}
         </button>
       </div>
-      {values.data?.length === 0 && <p className="empty">Legen Sie zuerst Unternehmenswerte an.</p>}
+      {values.data?.length === 0 && (
+        <p className="empty">{t('Legen Sie zuerst Unternehmenswerte an.')}</p>
+      )}
       <div className="filters">
         <label>
-          Unternehmenswert
+          {t('Unternehmenswert')}
           <select value={valueId} onChange={(e) => setValueId(e.target.value)}>
-            <option value="">Alle</option>
+            <option value="">{t('Alle')}</option>
             {values.data?.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.name}
+                {loc(v.name, v.translations, 'name')}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Perspektive
+          {t('Perspektive')}
           <select
             value={perspective}
             onChange={(e) => setPerspective(e.target.value as Perspective | '')}
           >
-            <option value="">Alle</option>
+            <option value="">{t('Alle')}</option>
             {PERSPECTIVES.map((p) => (
               <option key={p} value={p}>
-                {PERSPECTIVE_LABELS[p]}
+                {t(PERSPECTIVE_LABELS[p])}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Art
+          {t('Art')}
           <select value={itemType} onChange={(e) => setItemType(e.target.value as ItemType | '')}>
-            <option value="">Alle</option>
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {ITEM_TYPE_LABELS[t]}
+            <option value="">{t('Alle')}</option>
+            {ITEM_TYPES.map((ty) => (
+              <option key={ty} value={ty}>
+                {t(ITEM_TYPE_LABELS[ty])}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Status
+          {t('Status')}
           <select value={status} onChange={(e) => setStatus(e.target.value as ItemStatus | '')}>
-            <option value="">Alle</option>
+            <option value="">{t('Alle')}</option>
             {ITEM_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {ITEM_STATUS_LABELS[s]}
+                {t(ITEM_STATUS_LABELS[s])}
               </option>
             ))}
           </select>
@@ -131,8 +136,8 @@ export function ItemsPage() {
           onDone={() => setEditing(null)}
         />
       )}
-      {items.isLoading && <p className="muted">Laden …</p>}
-      {items.data && shown.length === 0 && <p className="empty">Keine Fragen gefunden.</p>}
+      {items.isLoading && <p className="muted">{t('Laden …')}</p>}
+      {items.data && shown.length === 0 && <p className="empty">{t('Keine Fragen gefunden.')}</p>}
       <div className="cards">
         {shown.map((item) => (
           <ItemCard
@@ -163,6 +168,7 @@ function BulkApproveBar({
   selected: Set<string>;
   setSelected: (s: Set<string>) => void;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const [result, setResult] = useState<BulkResult | null>(null);
   const selectable = shown.filter((i) => i.status !== 'FREIGEGEBEN');
@@ -193,11 +199,15 @@ function BulkApproveBar({
               setSelected(allSelected ? new Set() : new Set(selectable.map((i) => i.id)))
             }
           />
-          Alle angezeigten auswählen
+
+          {t('Alle angezeigten auswählen')}
         </label>
         <span className="muted small">
-          {shown.length} {shown.length === 1 ? 'Frage' : 'Fragen'} angezeigt, davon{' '}
-          {selectable.length} noch nicht freigegeben · {selected.size} ausgewählt
+          {t('{shown} angezeigt, davon {open} noch nicht freigegeben · {selected} ausgewählt', {
+            shown: shown.length,
+            open: selectable.length,
+            selected: selected.size,
+          })}
         </span>
         <span className="spacer" />
         <button
@@ -205,7 +215,14 @@ function BulkApproveBar({
           onClick={() => {
             if (
               confirm(
-                `${selected.size} ${selected.size === 1 ? 'Frage' : 'Fragen'} freigeben? Freigegebene Fragen können in Kampagnen verwendet werden.`,
+                selected.size === 1
+                  ? t(
+                      '1 Frage freigeben? Freigegebene Fragen können in Kampagnen verwendet werden.',
+                    )
+                  : t(
+                      '{n} Fragen freigeben? Freigegebene Fragen können in Kampagnen verwendet werden.',
+                      { n: selected.size },
+                    ),
               )
             ) {
               setResult(null);
@@ -213,24 +230,27 @@ function BulkApproveBar({
             }
           }}
         >
-          {approve.isPending ? 'Freigeben …' : `Auswahl freigeben (${selected.size})`}
+          {approve.isPending
+            ? t('Freigeben …')
+            : t('Auswahl freigeben ({n})', { n: selected.size })}
         </button>
       </div>
       {approve.error && <p className="error">{firstError(approve.error)}</p>}
       {result && (
         <div className="info" role="status">
           <strong>
-            {result.approved.length} {result.approved.length === 1 ? 'Frage' : 'Fragen'}{' '}
-            freigegeben.
+            {result.approved.length === 1
+              ? t('1 Frage freigegeben.')
+              : t('{n} Fragen freigegeben.', { n: result.approved.length })}
           </strong>
           {result.skipped.length > 0 && (
             <>
               {' '}
-              {result.skipped.length} übersprungen:
+              {t('{n} übersprungen:', { n: result.skipped.length })}
               <ul>
                 {result.skipped.map((s) => (
                   <li key={s.id}>
-                    „{textOf(s.id)}“ – {s.reason}
+                    „{textOf(s.id)}“ – {tMessage(s.reason)}
                   </li>
                 ))}
               </ul>
@@ -253,6 +273,7 @@ function ItemCard({
   selected: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['items'] });
   const action = useMutation({
@@ -273,55 +294,57 @@ function ItemCard({
               className="card-check"
               checked={selected}
               onChange={onToggle}
-              aria-label={`Frage für Sammelfreigabe auswählen: ${item.text}`}
+              aria-label={t('Frage für Sammelfreigabe auswählen: {text}', { text: item.text })}
             />
           )}
-          <span className={`badge status-${item.status}`}>{ITEM_STATUS_LABELS[item.status]}</span>
-          <span className={`badge persp-${item.perspective}`}>
-            {PERSPECTIVE_LABELS[item.perspective]}
+          <span className={`badge status-${item.status}`}>
+            {t(ITEM_STATUS_LABELS[item.status])}
           </span>
-          <span className="badge">{ITEM_TYPE_LABELS[item.itemType]}</span>
-          <span className="badge muted">Version {item.versionNumber}</span>
+          <span className={`badge persp-${item.perspective}`}>
+            {t(PERSPECTIVE_LABELS[item.perspective])}
+          </span>
+          <span className="badge">{t(ITEM_TYPE_LABELS[item.itemType])}</span>
+          <span className="badge muted">{t('Version {n}', { n: item.versionNumber })}</span>
           {item.used && (
             <span
               className="badge muted"
-              title="In einer aktivierten Kampagne verwendet, unveränderlich"
+              title={t('In einer aktivierten Kampagne verwendet, unveränderlich')}
             >
-              verwendet
+              {t('verwendet')}
             </span>
           )}
         </div>
         <div className="actions">
           {item.status !== 'FREIGEGEBEN' && (
             <button className="small" onClick={() => action.mutate('approve')}>
-              Freigeben
+              {t('Freigeben')}
             </button>
           )}
           {item.status === 'FREIGEGEBEN' && (
             <button className="secondary small" onClick={() => action.mutate('deactivate')}>
-              Deaktivieren
+              {t('Deaktivieren')}
             </button>
           )}
           <IconButton
             icon="edit"
-            label={item.used ? 'Neue Version anlegen' : 'Frage bearbeiten'}
+            label={item.used ? t('Neue Version anlegen') : t('Frage bearbeiten')}
             onClick={onEdit}
           />
           {!item.used && (
             <IconButton
               icon="delete"
-              label="Frage löschen"
+              label={t('Frage löschen')}
               onClick={() => {
-                if (confirm('Frage wirklich löschen?')) action.mutate('delete');
+                if (confirm(t('Frage wirklich löschen?'))) action.mutate('delete');
               }}
             />
           )}
         </div>
       </header>
-      <p className="item-text">{item.text}</p>
+      <p className="item-text">{loc(item.text, item.translations, 'text')}</p>
       <p className="muted small">
         {item.assignments.map((a) => `${a.valueName} ${a.weight} %`).join(' · ') ||
-          'Keine Werte-Zuordnung'}
+          t('Keine Werte-Zuordnung')}
       </p>
       {action.error && <p className="error">{firstError(action.error)}</p>}
     </article>
@@ -342,8 +365,10 @@ function ItemForm({
   values: Value[];
   onDone: () => void;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const [text, setText] = useState(item?.text ?? '');
+  const [translations, setTranslations] = useState(item?.translations ?? {});
   const [itemType, setItemType] = useState<ItemType>(item?.itemType ?? 'FRAGE');
   const [perspective, setPerspective] = useState<Perspective>(item?.perspective ?? 'SELBST');
   const [assignments, setAssignments] = useState<AssignmentDraft[]>(
@@ -357,6 +382,7 @@ function ItemForm({
     mutationFn: () => {
       const body = {
         text,
+        translations,
         itemType,
         perspective,
         assignments: assignments.map((a) => ({ valueId: a.valueId, weight: Number(a.weight) })),
@@ -372,7 +398,10 @@ function ItemForm({
       void qc.invalidateQueries({ queryKey: ['items'] });
       if ('newVersion' in saved && saved.newVersion) {
         setNotice(
-          `Gespeichert als neue Version ${saved.versionNumber} im Status „zur Prüfung". Die verwendete Version bleibt unverändert.`,
+          t(
+            'Gespeichert als neue Version {n} im Status „zur Prüfung". Die verwendete Version bleibt unverändert.',
+            { n: saved.versionNumber },
+          ),
         );
         setTimeout(onDone, 2500);
       } else onDone();
@@ -389,52 +418,60 @@ function ItemForm({
 
   return (
     <form className="form panel" onSubmit={submit}>
-      <h2>{item ? (item.used ? 'Neue Version anlegen' : 'Frage bearbeiten') : 'Neue Frage'}</h2>
+      <h2>
+        {item ? (item.used ? t('Neue Version anlegen') : t('Frage bearbeiten')) : t('Neue Frage')}
+      </h2>
       {item?.used && (
         <p className="info">
-          Diese Version der Frage wurde in einer Kampagne verwendet und ist unveränderlich. Beim
-          Speichern entsteht eine neue Version im Status „zur Prüfung".
+          {t(
+            'Diese Version der Frage wurde in einer Kampagne verwendet und ist unveränderlich. Beim Speichern entsteht eine neue Version im Status „zur Prüfung".',
+          )}
         </p>
       )}
       <label>
-        Fragetext (1–500 Zeichen)
+        {t('Fragetext (1–500 Zeichen)')}
         <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={500} rows={3} />
         <FieldError errors={err?.fieldErrors.text} />
       </label>
+      <TranslationFields
+        fields={[{ key: 'text', label: 'Fragetext', maxLength: 500, multiline: true }]}
+        value={translations}
+        onChange={setTranslations}
+      />
       <div className="row">
         <label>
-          Perspektive
+          {t('Perspektive')}
           <select
             value={perspective}
             onChange={(e) => setPerspective(e.target.value as Perspective)}
           >
             {PERSPECTIVES.map((p) => (
               <option key={p} value={p}>
-                {PERSPECTIVE_LABELS[p]}
+                {t(PERSPECTIVE_LABELS[p])}
               </option>
             ))}
           </select>
-          <span className="hint">Die Formulierung sollte die Perspektive ausdrücken.</span>
+          <span className="hint">{t('Die Formulierung sollte die Perspektive ausdrücken.')}</span>
         </label>
         <label>
-          Art
+          {t('Art')}
           <select value={itemType} onChange={(e) => setItemType(e.target.value as ItemType)}>
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {ITEM_TYPE_LABELS[t]}
+            {ITEM_TYPES.map((ty) => (
+              <option key={ty} value={ty}>
+                {t(ITEM_TYPE_LABELS[ty])}
               </option>
             ))}
           </select>
         </label>
       </div>
       <fieldset>
-        <legend>Werte-Zuordnungen (Gewichtung 0–100 %, mindestens eine &gt; 0 %)</legend>
+        <legend>{t('Werte-Zuordnungen (Gewichtung 0–100 %, mindestens eine > 0 %)')}</legend>
         {assignments.map((a, i) => (
           <div className="inline-form" key={i}>
             <select value={a.valueId} onChange={(e) => update(i, { valueId: e.target.value })}>
               {values.map((v) => (
                 <option key={v.id} value={v.id}>
-                  {v.name}
+                  {loc(v.name, v.translations, 'name')}
                 </option>
               ))}
             </select>
@@ -445,12 +482,12 @@ function ItemForm({
               step={1}
               value={a.weight}
               onChange={(e) => update(i, { weight: e.target.value })}
-              aria-label="Gewichtung in Prozent"
+              aria-label={t('Gewichtung in Prozent')}
             />
             <span>%</span>
             <IconButton
               icon="delete"
-              label="Zuordnung entfernen"
+              label={t('Zuordnung entfernen')}
               onClick={() => setAssignments((l) => l.filter((_, idx) => idx !== i))}
             />
           </div>
@@ -469,7 +506,7 @@ function ItemForm({
             ])
           }
         >
-          + Zuordnung hinzufügen
+          {t('+ Zuordnung hinzufügen')}
         </button>
         <FieldError
           errors={
@@ -482,10 +519,10 @@ function ItemForm({
       {notice && <p className="info">{notice}</p>}
       <div className="actions">
         <button type="submit" disabled={save.isPending}>
-          Speichern
+          {t('Speichern')}
         </button>
         <button type="button" className="secondary" onClick={onDone}>
-          Abbrechen
+          {t('Abbrechen')}
         </button>
       </div>
     </form>

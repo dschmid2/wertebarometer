@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './admin/AdminLayout';
 import { InfoPage } from './info/HowItWorks';
+import { useT } from './i18n';
 import { SurveyPage } from './survey/SurveyPage';
 
 /**
@@ -13,7 +14,12 @@ export function App() {
       <Route path="/admin/*" element={<AdminLayout />} />
       <Route path="/umfrage/:linkToken" element={<SurveyPage />} />
       <Route path="/so-funktionierts" element={<InfoPage />} />
-      <Route path="*" element={<p className="page">Seite nicht gefunden.</p>} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
+}
+
+function NotFound() {
+  const t = useT();
+  return <p className="page">{t('Seite nicht gefunden.')}</p>;
 }

@@ -1,5 +1,7 @@
 import type { ErrorRequestHandler } from 'express';
+import { translateMessage } from '@kb/shared';
 import { ZodError } from 'zod';
+import { localeOf } from './locale.js';
 
 /** Fachlicher Fehler mit stabilem Code für das Frontend. */
 export class AppError extends Error {
@@ -47,25 +49,38 @@ function fromPostgres(err: {
   return null;
 }
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  // Meldungen stehen im Code auf Deutsch und werden in die Sprache der Anfrage übersetzt (13).
+  const locale = localeOf(req);
+  const tr = (m: string) => translateMessage(locale, m);
   if (err instanceof ZodError) {
     const fieldErrors: Record<string, string[]> = {};
     for (const issue of err.issues) {
       const key = issue.path.join('.') || '_';
-      (fieldErrors[key] ??= []).push(issue.message);
+      (fieldErrors[key] ??= []).push(tr(issue.message));
     }
-    res.status(422).json({ code: 'VALIDATION', message: 'Die Eingabe ist ungültig.', fieldErrors });
+    res
+      .status(422)
+      .json({ code: 'VALIDATION', message: tr('Die Eingabe ist ungültig.'), fieldErrors });
     return;
   }
   const appError = err instanceof AppError ? err : fromPostgres(err ?? {});
   if (appError) {
     res.status(appError.status).json({
       code: appError.code,
-      message: appError.message,
-      ...(appError.fieldErrors ? { fieldErrors: appError.fieldErrors } : {}),
+      message: tr(appError.message),
+      ...(appError.fieldErrors
+        ? {
+            fieldErrors: Object.fromEntries(
+              Object.entries(appError.fieldErrors).map(([k, v]) => [k, v.map(tr)]),
+            ),
+          }
+        : {}),
     });
     return;
   }
   console.error(err);
-  res.status(500).json({ code: 'INTERNAL', message: 'Ein unerwarteter Fehler ist aufgetreten.' });
+  res
+    .status(500)
+    .json({ code: 'INTERNAL', message: tr('Ein unerwarteter Fehler ist aufgetreten.') });
 };

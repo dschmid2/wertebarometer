@@ -1,5 +1,6 @@
 /** Gemeinsame Bausteine der Auswertung: Perspektivfarben, Formen, Zahlenformat, Skala 1–5. */
 import { PERSPECTIVE_LABELS, PERSPECTIVES, type Perspective } from '@kb/shared';
+import { intlLocale, t, useT } from '../i18n';
 
 /** Markenfarben der Perspektiven (identisch mit --persp-* in styles.css). */
 export const PERSPECTIVE_COLORS: Record<Perspective, string> = {
@@ -16,7 +17,7 @@ export const PERSPECTIVE_SHAPES: Record<Perspective, 'circle' | 'square' | 'diam
 };
 
 export const fmt = (n: number) =>
-  n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const fmtSigned = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
 
@@ -76,12 +77,13 @@ export function PerspectiveIcon({
 }
 
 export function PerspectiveLegend() {
+  const t = useT();
   return (
-    <ul className="eval-legend" aria-label="Legende der Perspektiven">
+    <ul className="eval-legend" aria-label={t('Legende der Perspektiven')}>
       {PERSPECTIVES.map((p) => (
         <li key={p}>
           <PerspectiveIcon perspective={p} />
-          {PERSPECTIVE_LABELS[p]}
+          {t(PERSPECTIVE_LABELS[p])}
         </li>
       ))}
     </ul>
@@ -92,9 +94,9 @@ export function PerspectiveLegend() {
 export function ScaleAxis() {
   return (
     <div className="scale-axis" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((t) => (
-        <span key={t} style={{ left: `${scalePct(t)}%` }}>
-          {t}
+      {[1, 2, 3, 4, 5].map((tick) => (
+        <span key={tick} style={{ left: `${scalePct(tick)}%` }}>
+          {tick}
         </span>
       ))}
     </div>

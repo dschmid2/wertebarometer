@@ -8,6 +8,7 @@ import {
   RATING_MIN,
   ROLES,
 } from './domain.js';
+import { LOCALES, translationsSchema } from './i18n.js';
 
 /** Text, der nicht leer und nicht nur aus Leerzeichen bestehen darf. */
 const nonBlank = (max: number, emptyMsg: string, lengthMsg: string) =>
@@ -27,6 +28,7 @@ export const valueInputSchema = z.object({
     'Der Name darf höchstens 100 Zeichen lang sein.',
   ),
   description: z.string().max(1000, 'Die Beschreibung darf höchstens 1.000 Zeichen lang sein.'),
+  translations: translationsSchema({ name: 100, description: 1000 }),
 });
 export type ValueInput = z.infer<typeof valueInputSchema>;
 
@@ -36,6 +38,7 @@ export const focusSentenceInputSchema = z.object({
     'Der Fokussatz muss 1 bis 500 Zeichen lang sein.',
     'Der Fokussatz muss 1 bis 500 Zeichen lang sein.',
   ),
+  translations: translationsSchema({ text: 500 }),
 });
 export type FocusSentenceInput = z.infer<typeof focusSentenceInputSchema>;
 
@@ -59,6 +62,9 @@ const perspectiveSchema = z.enum(
   'Bitte genau eine Perspektive (Selbst, Team oder Führung) wählen.',
 );
 
+/** Übersetzungen des Fragetexts (Anforderung 13). */
+const itemTranslationsSchema = translationsSchema({ text: 500 });
+
 const MIN_ONE_POSITIVE =
   'Die Frage muss mindestens einem Unternehmenswert mit einer Gewichtung größer als 0 % zugeordnet sein.';
 
@@ -69,6 +75,7 @@ export const itemInputSchema = z
     itemType: itemTypeSchema,
     perspective: perspectiveSchema,
     assignments: z.array(z.object({ valueId: z.uuid(), weight: weightSchema })),
+    translations: itemTranslationsSchema,
   })
   .superRefine((item, ctx) => {
     if (!item.assignments.some((a) => a.weight > 0)) {
@@ -91,6 +98,7 @@ export const externalItemSchema = z
     text: itemTextSchema,
     itemType: itemTypeSchema,
     perspective: perspectiveSchema,
+    translations: itemTranslationsSchema,
     assignments: z.array(
       z.strictObject({
         valueName: z.string().min(1, 'Der Name des Unternehmenswerts fehlt.'),
@@ -235,3 +243,9 @@ export type CampaignSettings = z.infer<typeof campaignSettingsSchema>;
 export const campaignPoolSchema = z.object({
   itemIds: z.array(z.uuid('Ungültige Frage.')).max(2000, 'Höchstens 2.000 Fragen pro Kampagne.'),
 });
+
+/** Persönliche Einstellungen (13.2): Sprache der Oberfläche. */
+export const userSettingsSchema = z.object({
+  locale: z.enum(LOCALES, 'Bitte eine gültige Sprache wählen.'),
+});
+export type UserSettings = z.infer<typeof userSettingsSchema>;

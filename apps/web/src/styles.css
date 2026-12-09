@@ -1594,3 +1594,80 @@ button.link-button:hover:not(:disabled) {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Sprachwahl (Anforderung 13) ---------- */
+.survey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.login-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.lang-switch button {
+  background: transparent;
+  color: var(--ka-white);
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  min-height: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: none;
+}
+.lang-switch button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.lang-switch button.active {
+  background: var(--ka-lime);
+  color: var(--ka-ink);
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--ka-lime);
+  outline-offset: 2px;
+}
+
+/* ---------- Übersetzungsfelder ---------- */
+.translations {
+  border: 1px solid var(--ka-ink-12);
+  border-radius: var(--radius-field);
+  padding: 8px 12px;
+  margin: 4px 0 12px;
+}
+.translations summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.translation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.translation-grid fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.translation-grid legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.sentence + li .translations,
+li .translations {
+  margin-top: 8px;
+}

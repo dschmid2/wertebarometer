@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { setActiveOrganizationId } from '../lib/api';
 import type { Me } from './types';
+import { t, useT } from '../i18n';
 
 interface Workspace {
   me: Me;

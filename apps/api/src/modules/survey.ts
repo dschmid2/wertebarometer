@@ -11,6 +11,7 @@
 import { randomBytes, randomInt, createHash } from 'node:crypto';
 import {
   answerSubmissionSchema,
+  type Translations,
   drawBalanced,
   round2,
   type ItemType,
@@ -107,6 +108,8 @@ export interface SurveyItemDto {
   text: string;
   itemType: ItemType;
   perspective: Perspective;
+  /** Übersetzungen des Fragetexts (13.8); deutsch ist `text`. */
+  translations: Translations<'text'>;
 }
 
 export type OpenSurveyResult =
@@ -157,11 +160,11 @@ interface PoolItem extends SurveyItemDto {
 
 async function activeItems(sql: Sql | Tx, campaignId: string, only?: string[]) {
   return sql<PoolItem[]>`
-    select si.id, si.text, si.item_type as "itemType", si.perspective,
+    select si.id, si.text, si.item_type as "itemType", si.perspective, i.translations,
            coalesce((select sa.value_id::text from snapshot_assignment sa
                      where sa.snapshot_item_id = si.id
                      order by sa.weight desc, sa.value_id limit 1), '') as "primaryValueId"
-    from snapshot_item si
+    from snapshot_item si join item i on i.id = si.item_version_id
     where si.campaign_id = ${campaignId} and si.deactivated_at is null
       ${only ? sql`and si.id = any(${only}::uuid[])` : sql``}`;
 }
@@ -174,11 +177,12 @@ async function activeCount(sql: Sql | Tx, campaignId: string) {
 }
 
 /** Nur die für Teilnehmende bestimmten Felder ausgeben. */
-const toDto = ({ id, text, itemType, perspective }: PoolItem): SurveyItemDto => ({
+const toDto = ({ id, text, itemType, perspective, translations }: PoolItem): SurveyItemDto => ({
   id,
   text,
   itemType,
   perspective,
+  translations,
 });
 
 export async function openSurvey(

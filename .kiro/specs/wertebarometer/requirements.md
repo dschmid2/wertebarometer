@@ -358,3 +358,17 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 11. WENN ein Benutzer mehreren Unternehmungen zugeordnet ist, DANN SOLL DAS System ihn die aktive Unternehmung wählen lassen und nur Daten und Funktionen der aktiven Unternehmung gemäss seinen Rollen dort anzeigen.
 12. WENN ein angemeldeter Benutzer keiner Unternehmung zugeordnet ist und kein Plattform-Administrator ist, DANN SOLL DAS System einen Hinweis anzeigen, dass das Konto noch keiner Unternehmung zugeordnet ist, und keine Daten anzeigen.
 13. DAS System SOLL Benutzerkonten, Mitgliedschaften und Rollen ohne Verbindung zu Umfrage-Antworten führen; Teilnehmer der Umfrage benötigen kein Konto (Anforderung 8.9 bleibt unberührt).
+
+### Requirement 13: Mehrsprachigkeit (Deutsch, Französisch, Italienisch)
+
+**User Story:** Als Unternehmung in der mehrsprachigen Schweiz möchte ich das Wertebarometer auf Deutsch, Französisch und Italienisch nutzen, damit Administratoren in ihrer Sprache arbeiten und Teilnehmende die Fragen in ihrer Sprache beantworten können.
+
+#### Acceptance Criteria
+
+1. DAS System SOLL die gesamte Oberfläche (Administration, Anmeldung, Umfrage, Seite „So funktioniert's“) sowie die Fehlermeldungen des Servers auf Deutsch, Französisch und Italienisch anbieten; Deutsch ist die Ausgangssprache.
+2. WENN ein angemeldeter Benutzer in seinem Profil eine Sprache wählt, DANN SOLL DAS System die Wahl je Konto speichern und die Administration auf allen Geräten in dieser Sprache anzeigen.
+3. WENN ein Besucher ohne Profil (Anmeldeseite, Umfrage, Seite „So funktioniert's“) die Sprache umschaltet, DANN SOLL DAS System die Seite in dieser Sprache anzeigen und die Wahl im Browser merken; ohne Wahl SOLL DAS System die Sprache des Browsers verwenden, sofern sie unterstützt wird, sonst Deutsch.
+4. DAS System SOLL für Unternehmenswerte (Name, Beschreibung), Fokussätze und Items (Text) optionale französische und italienische Fassungen speichern; fehlt eine Fassung, SOLL DAS System den deutschen Text anzeigen.
+5. WENN ein Benutzer nur die Übersetzungen eines Items ändert, DANN SOLL DAS System weder eine neue Version anlegen noch den Status ändern; Übersetzungen gehören nicht zum unveränderlichen Inhalt einer verwendeten Version (Anforderung 5).
+6. WENN Teilnehmende eine Umfrage in einer anderen Sprache öffnen, DANN SOLL DAS System die Items in dieser Sprache anzeigen; die Antworten werden unabhängig von der Sprache gleich ausgewertet.
+7. DAS System SOLL Auswertung, Verlauf und Kampagnenansicht in der Sprache des Benutzers anzeigen und dazu die aktuellen Übersetzungen der verwendeten Item-Versionen und Unternehmenswerte verwenden; die eingefrorenen deutschen Texte der Kampagne bleiben unverändert.

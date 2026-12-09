@@ -2,10 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { IconButton } from '../Icons';
 import { ApiError, apiFetch } from '../lib/api';
-import type { Value } from './types';
+import type { FocusSentence, Value } from './types';
+import { loc, useT } from '../i18n';
+import { TranslationFields } from './TranslationFields';
 
 /** Unternehmenswerte und Fokussätze (Anforderung 2). */
 export function ValuesPage() {
+  const t = useT();
   const values = useQuery({
     queryKey: ['values'],
     queryFn: () => apiFetch<Value[]>('/admin/values'),
@@ -16,23 +19,24 @@ export function ValuesPage() {
     <section>
       <div className="toolbar">
         <div>
-          <span className="eyebrow">Grundlage</span>
-          <h1>Unternehmenswerte</h1>
+          <span className="eyebrow">{t('Grundlage')}</span>
+          <h1>{t('Unternehmenswerte')}</h1>
           <p className="muted">
-            Name, Beschreibung und Fokussätze beschreiben, wie sich ein gelebter Wert im Daily
-            Business zeigt. Sie sind die Vorgabe für die Fragen der Umfrage.
+            {t(
+              'Name, Beschreibung und Fokussätze beschreiben, wie sich ein gelebter Wert im Daily Business zeigt. Sie sind die Vorgabe für die Fragen der Umfrage.',
+            )}
           </p>
         </div>
-        <button onClick={() => setEditing('new')}>Neuer Wert</button>
+        <button onClick={() => setEditing('new')}>{t('Neuer Wert')}</button>
       </div>
       {editing && (
         <ValueForm value={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />
       )}
-      {values.isLoading && <p className="muted">Laden …</p>}
+      {values.isLoading && <p className="muted">{t('Laden …')}</p>}
       {values.error && <p className="error">{(values.error as Error).message}</p>}
       {values.data?.length === 0 && (
         <p className="empty">
-          Es sind noch keine Unternehmenswerte vorhanden. Legen Sie den ersten Wert an.
+          {t('Es sind noch keine Unternehmenswerte vorhanden. Legen Sie den ersten Wert an.')}
         </p>
       )}
       <div className="cards">
@@ -45,17 +49,22 @@ export function ValuesPage() {
 }
 
 function ValueForm({ value, onDone }: { value: Value | null; onDone: () => void }) {
+  const t = useT();
   const qc = useQueryClient();
   const [name, setName] = useState(value?.name ?? '');
   const [description, setDescription] = useState(value?.description ?? '');
+  const [translations, setTranslations] = useState(value?.translations ?? {});
   const save = useMutation({
     mutationFn: () =>
       value
         ? apiFetch<Value>(`/admin/values/${value.id}`, {
             method: 'PUT',
-            body: { name, description },
+            body: { name, description, translations },
           })
-        : apiFetch<Value>('/admin/values', { method: 'POST', body: { name, description } }),
+        : apiFetch<Value>('/admin/values', {
+            method: 'POST',
+            body: { name, description, translations },
+          }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['values'] });
       onDone();
@@ -70,14 +79,14 @@ function ValueForm({ value, onDone }: { value: Value | null; onDone: () => void 
 
   return (
     <form className="form panel" onSubmit={submit}>
-      <h2>{value ? 'Wert bearbeiten' : 'Neuer Unternehmenswert'}</h2>
+      <h2>{value ? t('Wert bearbeiten') : t('Neuer Unternehmenswert')}</h2>
       <label>
-        Name (1–100 Zeichen)
+        {t('Name (1–100 Zeichen)')}
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         <FieldError errors={err?.fieldErrors.name} />
       </label>
       <label>
-        Beschreibung (bis 1.000 Zeichen)
+        {t('Beschreibung (bis 1.000 Zeichen)')}
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -86,15 +95,23 @@ function ValueForm({ value, onDone }: { value: Value | null; onDone: () => void 
         />
         <FieldError errors={err?.fieldErrors.description} />
       </label>
+      <TranslationFields
+        fields={[
+          { key: 'name', label: 'Name', maxLength: 100 },
+          { key: 'description', label: 'Beschreibung', maxLength: 1000, multiline: true },
+        ]}
+        value={translations}
+        onChange={setTranslations}
+      />
       {err && !err.fieldErrors.name && !err.fieldErrors.description && (
         <p className="error">{err.message}</p>
       )}
       <div className="actions">
         <button type="submit" disabled={save.isPending}>
-          Speichern
+          {t('Speichern')}
         </button>
         <button type="button" className="secondary" onClick={onDone}>
-          Abbrechen
+          {t('Abbrechen')}
         </button>
       </div>
     </form>
@@ -102,9 +119,14 @@ function ValueForm({ value, onDone }: { value: Value | null; onDone: () => void 
 }
 
 function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
+  const t = useT();
   const qc = useQueryClient();
   const [newSentence, setNewSentence] = useState('');
   const refresh = () => qc.invalidateQueries({ queryKey: ['values'] });
+  const name = loc(value.name, value.translations, 'name');
+  const description = value.description
+    ? loc(value.description, value.translations, 'description')
+    : '';
 
   const remove = useMutation({
     mutationFn: () => apiFetch<void>(`/admin/values/${value.id}`, { method: 'DELETE' }),
@@ -128,33 +150,34 @@ function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
   return (
     <article className="card">
       <header className="card-header">
-        <h2>{value.name}</h2>
+        <h2>{name}</h2>
         <div className="actions">
           <IconButton
             icon="edit"
-            label={`Unternehmenswert „${value.name}" bearbeiten`}
+            label={t('Unternehmenswert „{name}" bearbeiten', { name })}
             onClick={onEdit}
           />
           <IconButton
             icon="delete"
-            label={`Unternehmenswert „${value.name}" löschen`}
+            label={t('Unternehmenswert „{name}" löschen', { name })}
             onClick={() => {
-              if (confirm(`Unternehmenswert „${value.name}" wirklich löschen?`)) remove.mutate();
+              if (confirm(t('Unternehmenswert „{name}" wirklich löschen?', { name })))
+                remove.mutate();
             }}
           />
         </div>
       </header>
-      {value.description && <p>{value.description}</p>}
+      {description && <p>{description}</p>}
       {remove.error && <p className="error">{(remove.error as Error).message}</p>}
-      <h3>Fokussätze</h3>
+      <h3>{t('Fokussätze')}</h3>
       {value.focusSentences.length === 0 && (
         <p className="muted">
-          Noch keine Fokussätze. Ohne Fokussatz ist keine KI-Generierung möglich.
+          {t('Noch keine Fokussätze. Ohne Fokussatz ist keine KI-Generierung möglich.')}
         </p>
       )}
       <ul className="sentences">
         {value.focusSentences.map((s) => (
-          <FocusSentenceRow key={s.id} id={s.id} text={s.text} onChanged={refresh} />
+          <FocusSentenceRow key={s.id} sentence={s} onChanged={refresh} />
         ))}
       </ul>
       <form
@@ -165,13 +188,13 @@ function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
         }}
       >
         <input
-          placeholder="Neuer Fokussatz (1–500 Zeichen)"
+          placeholder={t('Neuer Fokussatz (1–500 Zeichen)')}
           value={newSentence}
           maxLength={500}
           onChange={(e) => setNewSentence(e.target.value)}
         />
         <button type="submit" disabled={addSentence.isPending}>
-          Hinzufügen
+          {t('Hinzufügen')}
         </button>
       </form>
       {addSentence.error && <p className="error">{firstError(addSentence.error)}</p>}
@@ -180,19 +203,23 @@ function ValueCard({ value, onEdit }: { value: Value; onEdit: () => void }) {
 }
 
 function FocusSentenceRow({
-  id,
-  text,
+  sentence,
   onChanged,
 }: {
-  id: string;
-  text: string;
+  sentence: FocusSentence;
   onChanged: () => void;
 }) {
+  const t = useT();
+  const { id, text } = sentence;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text);
+  const [translations, setTranslations] = useState(sentence.translations ?? {});
   const save = useMutation({
     mutationFn: () =>
-      apiFetch(`/admin/focus-sentences/${id}`, { method: 'PUT', body: { text: draft } }),
+      apiFetch(`/admin/focus-sentences/${id}`, {
+        method: 'PUT',
+        body: { text: draft, translations },
+      }),
     onSuccess: () => {
       setEditing(false);
       onChanged();
@@ -214,25 +241,35 @@ function FocusSentenceRow({
           }}
         >
           <input value={draft} maxLength={500} onChange={(e) => setDraft(e.target.value)} />
-          <button type="submit">Speichern</button>
+          <button type="submit">{t('Speichern')}</button>
           <button type="button" className="secondary" onClick={() => setEditing(false)}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
         </form>
+        <TranslationFields
+          fields={[{ key: 'text', label: 'Fokussatz', maxLength: 500 }]}
+          value={translations}
+          onChange={setTranslations}
+          open
+        />
         {save.error && <p className="error">{firstError(save.error)}</p>}
       </li>
     );
   }
   return (
     <li className="sentence">
-      <span>{text}</span>
+      <span>{loc(text, sentence.translations, 'text')}</span>
       <span className="actions">
-        <IconButton icon="edit" label="Fokussatz bearbeiten" onClick={() => setEditing(true)} />
+        <IconButton
+          icon="edit"
+          label={t('Fokussatz bearbeiten')}
+          onClick={() => setEditing(true)}
+        />
         <IconButton
           icon="delete"
-          label="Fokussatz löschen"
+          label={t('Fokussatz löschen')}
           onClick={() => {
-            if (confirm('Fokussatz wirklich löschen?')) remove.mutate();
+            if (confirm(t('Fokussatz wirklich löschen?'))) remove.mutate();
           }}
         />
       </span>

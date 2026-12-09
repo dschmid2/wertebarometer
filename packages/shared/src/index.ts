@@ -5,3 +5,4 @@ export * from './scoring.js';
 export * from './evaluation.js';
 export * from './draw.js';
 export * from './password.js';
+export * from './i18n.js';

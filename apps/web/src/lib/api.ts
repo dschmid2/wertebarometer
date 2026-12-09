@@ -1,3 +1,4 @@
+import { currentLocale, t } from '../i18n';
 import { auth } from './auth';
 
 export class ApiError extends Error {
@@ -35,6 +36,8 @@ export async function apiFetch<T>(
   const res = await fetch(`/api${path}`, {
     method: init.method ?? 'GET',
     headers: {
+      // Sprache für übersetzte Daten und Meldungen des Servers (13)
+      'X-Locale': currentLocale(),
       ...(init.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(path.startsWith('/admin') ? await authHeader() : {}),
       ...(path.startsWith('/admin') && activeOrganizationId
@@ -50,7 +53,7 @@ export async function apiFetch<T>(
     throw new ApiError(
       res.status,
       data.code ?? 'ERROR',
-      data.message ?? 'Unbekannter Fehler.',
+      data.message ?? t('Unbekannter Fehler.'),
       data.fieldErrors,
     );
   }

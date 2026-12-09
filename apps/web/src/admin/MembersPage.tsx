@@ -7,9 +7,11 @@ import { ApiError, apiFetch } from '../lib/api';
 import type { Member } from './types';
 import { FieldError, firstError } from './ValuesPage';
 import { useWorkspace } from './workspace';
+import { t, useT } from '../i18n';
 
 /** Benutzer der aktiven Unternehmung und ihre Rollen verwalten (Anforderung 12). */
 export function MembersPage() {
+  const t = useT();
   const { org, me } = useWorkspace();
   const members = useQuery({
     queryKey: ['members'],
@@ -21,25 +23,26 @@ export function MembersPage() {
       <div className="toolbar">
         <div>
           <span className="eyebrow">{org?.name}</span>
-          <h1>Benutzer</h1>
+          <h1>{t('Benutzer')}</h1>
           <p className="muted">
-            Ordnen Sie Personen dieser Unternehmung zu und vergeben Sie Rollen. Eine Person kann
-            mehrere Rollen haben.
+            {t(
+              'Ordnen Sie Personen dieser Unternehmung zu und vergeben Sie Rollen. Eine Person kann mehrere Rollen haben.',
+            )}
           </p>
         </div>
       </div>
       <ul className="role-legend">
         {ROLES.map((r) => (
           <li key={r}>
-            <strong>{ROLE_LABELS[r]}</strong> – {ROLE_DESCRIPTIONS[r]}
+            <strong>{t(ROLE_LABELS[r])}</strong> – {t(ROLE_DESCRIPTIONS[r])}
           </li>
         ))}
       </ul>
       <AddMemberForm />
-      {members.isLoading && <p className="muted">Laden …</p>}
+      {members.isLoading && <p className="muted">{t('Laden …')}</p>}
       {members.error && <p className="error">{firstError(members.error)}</p>}
       {members.data?.length === 0 && (
-        <p className="empty">Dieser Unternehmung ist noch niemand zugeordnet.</p>
+        <p className="empty">{t('Dieser Unternehmung ist noch niemand zugeordnet.')}</p>
       )}
       <div className="cards">
         {members.data?.map((m) => (
@@ -66,7 +69,7 @@ function RoleCheckboxes({ roles, onChange }: { roles: Role[]; onChange: (r: Role
               )
             }
           />
-          {ROLE_LABELS[r]}
+          {t(ROLE_LABELS[r])}
         </label>
       ))}
     </div>
@@ -74,6 +77,7 @@ function RoleCheckboxes({ roles, onChange }: { roles: Role[]; onChange: (r: Role
 }
 
 function AddMemberForm() {
+  const t = useT();
   const qc = useQueryClient();
   const [email, setEmail] = useState('');
   const [roles, setRoles] = useState<Role[]>(['WERTE']);
@@ -87,8 +91,10 @@ function AddMemberForm() {
     onSuccess: (m) => {
       setNotice(
         m.invited
-          ? `${m.email} wurde per E-Mail eingeladen und der Unternehmung zugeordnet.`
-          : `${m.email} wurde der Unternehmung zugeordnet.`,
+          ? t('{email} wurde per E-Mail eingeladen und der Unternehmung zugeordnet.', {
+              email: m.email,
+            })
+          : t('{email} wurde der Unternehmung zugeordnet.', { email: m.email }),
       );
       setEmail('');
       void qc.invalidateQueries({ queryKey: ['members'] });
@@ -104,9 +110,9 @@ function AddMemberForm() {
 
   return (
     <form className="form panel" onSubmit={submit}>
-      <h2>Benutzer hinzufügen</h2>
+      <h2>{t('Benutzer hinzufügen')}</h2>
       <label>
-        E-Mail-Adresse
+        {t('E-Mail-Adresse')}
         <input
           type="email"
           value={email}
@@ -117,7 +123,7 @@ function AddMemberForm() {
         <FieldError errors={err?.fieldErrors.email} />
       </label>
       <fieldset>
-        <legend>Rollen</legend>
+        <legend>{t('Rollen')}</legend>
         <RoleCheckboxes roles={roles} onChange={setRoles} />
         <FieldError errors={err?.fieldErrors.roles} />
       </fieldset>
@@ -128,7 +134,7 @@ function AddMemberForm() {
       {notice && <p className="info">{notice}</p>}
       <div className="actions">
         <button type="submit" disabled={add.isPending || roles.length === 0}>
-          Hinzufügen
+          {t('Hinzufügen')}
         </button>
       </div>
     </form>
@@ -136,6 +142,7 @@ function AddMemberForm() {
 }
 
 function MemberCard({ member, isSelf }: { member: Member; isSelf: boolean }) {
+  const t = useT();
   const qc = useQueryClient();
   const [roles, setRoles] = useState<Role[]>(member.roles);
   const changed = roles.join() !== member.roles.join();
@@ -156,7 +163,7 @@ function MemberCard({ member, isSelf }: { member: Member; isSelf: boolean }) {
           <Avatar email={member.email} size={40} />
           <div>
             <h2>{member.email}</h2>
-            {isSelf && <span className="muted small">Ihr Konto</span>}
+            {isSelf && <span className="muted small">{t('Ihr Konto')}</span>}
           </div>
         </div>
         <div className="actions">
@@ -166,21 +173,25 @@ function MemberCard({ member, isSelf }: { member: Member; isSelf: boolean }) {
               disabled={save.isPending || roles.length === 0}
               onClick={() => save.mutate()}
             >
-              Rollen speichern
+              {t('Rollen speichern')}
             </button>
           )}
           <IconButton
             icon="delete"
-            label={`${member.email} aus der Unternehmung entfernen`}
+            label={t('{email} aus der Unternehmung entfernen', { email: member.email })}
             onClick={() => {
-              if (confirm(`${member.email} wirklich aus der Unternehmung entfernen?`))
+              if (
+                confirm(
+                  t('{email} wirklich aus der Unternehmung entfernen?', { email: member.email }),
+                )
+              )
                 remove.mutate();
             }}
           />
         </div>
       </header>
       <RoleCheckboxes roles={roles} onChange={setRoles} />
-      {roles.length === 0 && <p className="field-error">Mindestens eine Rolle wählen.</p>}
+      {roles.length === 0 && <p className="field-error">{t('Mindestens eine Rolle wählen.')}</p>}
       {(save.error || remove.error) && (
         <p className="error">{firstError(save.error ?? remove.error)}</p>
       )}

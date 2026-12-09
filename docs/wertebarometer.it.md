@@ -1,0 +1,95 @@
+# Come funziona il Wertebarometer
+
+Molte aziende hanno formulato i propri valori – appesi alla parete, nel codice etico, sul sito web. Se questi valori vengano davvero vissuti nella quotidianità, resta però spesso una domanda aperta. Il **Wertebarometer** rende visibile proprio questo: misura quanto i valori aziendali agiscono nel lavoro quotidiano – dal punto di vista di ogni singola persona, del team e della direzione.
+
+## A cosa serve il Wertebarometer
+
+- **Misurare la realtà vissuta.** Invece di chiedere in modo astratto «La fiducia è importante per noi?», i collaboratori rispondono ad affermazioni concrete e a scenari quotidiani. Ne risulta un quadro realistico di come un valore viene vissuto – non di come è inteso.
+- **Confrontare tre prospettive.** Ogni domanda appartiene a una prospettiva: **Me stesso** (come agisco?), **Team** (come vivo il mio team?) e **Direzione** (come vivo la direzione?). Le differenze tra le prospettive sono spesso il risultato più interessante – ad esempio quando tutti si considerano aperti, ma percepiscono il team come chiuso.
+- **Avviare il dialogo invece di dare voti.** I risultati non sono una classifica, ma un punto di partenza per il dialogo: dove siamo forti? Dove aspirazione e realtà divergono? Che cosa vogliamo cambiare concretamente?
+- **Mostrare l'evoluzione nel tempo.** Rilevazioni ripetute mostrano se le misure funzionano e come cambia la cultura.
+- **Consentire risposte sincere.** La partecipazione è completamente anonima. Solo così si ottengono risposte davvero significative.
+
+## Lo svolgimento in sei passi
+
+### 1. Registrare i valori
+
+Per prima cosa vengono registrati i valori aziendali – ciascuno con una breve descrizione e **frasi chiave** facoltative che precisano da che cosa si riconosce il valore nella quotidianità. Queste descrizioni costituiscono la base di tutte le domande.
+
+### 2. Formulare le domande
+
+A partire dai valori nasce un pool di domande: **affermazioni** concrete («Nel mio team gli errori vengono affrontati apertamente») o brevi **scenari** tratti dal lavoro quotidiano. Ogni domanda
+
+- appartiene a una prospettiva (me stesso, team o direzione),
+- è assegnata a uno o più valori – con una **ponderazione** che indica quanto rispecchia il valore in questione,
+- può contenere una breve **indicazione** che aiuta a rispondere,
+- viene **approvata** prima dell'uso.
+
+Un pool di domande più ampio permette di sottoporre a ogni persona solo una selezione – la rilevazione resta breve e copre comunque ampiamente tutti i valori.
+
+### 3. Configurare la campagna
+
+Una campagna è un ciclo di rilevazione concreto. Si stabiliscono
+
+- il **periodo** della rilevazione,
+- quali domande approvate fanno parte del **pool**,
+- quante **domande per persona** vengono estratte,
+- la **soglia di anonimato**: i risultati vengono mostrati solo quando ha partecipato un numero sufficiente di persone.
+
+Con l'attivazione le domande della campagna vengono bloccate. Le modifiche successive al catalogo di domande non falsano così nessuna rilevazione in corso.
+
+### 4. Distribuire il link e partecipare
+
+La campagna riceve un **link al sondaggio**, distribuito via e-mail, chat o intranet – non serve alcun accesso. Chi partecipa
+
+- riceve una **selezione casuale ed equilibrata** dal pool di domande: tutti i valori e le prospettive compaiono il più possibile con la stessa frequenza,
+- valuta ogni affermazione in modo continuo su una **scala da 1 a 5** (da «per niente d'accordo» a «pienamente d'accordo»),
+- può lasciare un **commento** facoltativo su ogni domanda.
+
+Ogni persona può partecipare una volta per campagna. Una rilevazione iniziata può essere proseguita sullo stesso dispositivo.
+
+### 5. Valutare
+
+Non appena viene raggiunta la soglia di anonimato, la valutazione mostra
+
+- il **punteggio effettivo** per valore – complessivo e separato per le tre prospettive,
+- la **distribuzione** delle risposte, per vedere se tutti sono d'accordo o se le opinioni divergono,
+- le **differenze tra le prospettive**; a partire da mezzo gradino della scala (0,50) vengono evidenziate,
+- i **commenti** – con prospettiva e testo della domanda, affinché sia chiaro a che cosa si riferiscono.
+
+Una valutazione intermedia è possibile già durante la campagna in corso.
+
+### 6. Ripetere e seguire l'evoluzione
+
+Se la rilevazione viene ripetuta a intervalli, l'**andamento** mostra come i valori si sviluppano nel corso di più campagne – e se le misure concordate producono effetti.
+
+## Che cosa significano i numeri
+
+Il punteggio effettivo è una media ponderata sulla scala da 1 a 5:
+
+| Punteggio | Lettura                                                |
+| --------- | ------------------------------------------------------ |
+| 4,20–5,00 | Il valore è chiaramente percepibile nella quotidianità. |
+| 3,40–4,19 | Il valore è vissuto in prevalenza.                     |
+| 2,60–3,39 | Quadro misto – merita uno sguardo più attento.         |
+| 1,80–2,59 | Il valore è appena percepibile nella quotidianità.     |
+| 1,00–1,79 | Aspirazione e realtà sono molto distanti.              |
+
+Più del numero assoluto contano di solito le **differenze**: tra le prospettive, tra i valori e nel tempo.
+
+## Anonimato e protezione dei dati
+
+- **Non vengono salvati nomi, indirizzi e-mail o indirizzi IP** dei partecipanti.
+- Per evitare partecipazioni doppie, il dispositivo salva un codice di partecipazione casuale; sul server ne resta solo un valore hash non reversibile.
+- Della partecipazione viene registrata solo la **data**, senza orario – così le risposte non possono essere ricondotte a una persona in base al momento.
+- I risultati compaiono solo a partire dal **numero minimo di partecipanti** stabilito.
+- Quando commentano, i partecipanti vengono invitati a non fornire indicazioni che permettano di risalire alla loro persona.
+- Tutti i dati si trovano in un centro di calcolo nell'**UE (Francoforte)**.
+
+## Ruoli
+
+- **Amministrazione valori:** gestisce valori, frasi chiave e domande.
+- **Amministrazione campagne:** configura le campagne, distribuisce il link e consulta le valutazioni.
+- **Amministrazione utenti:** invita persone nell'azienda e attribuisce i ruoli.
+
+I partecipanti non hanno bisogno di un account – solo del link al sondaggio.

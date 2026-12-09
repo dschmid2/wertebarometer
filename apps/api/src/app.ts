@@ -4,6 +4,7 @@ import { authGuard, orgContext } from './auth/guard.js';
 import { authProviderFromEnv, type AuthProvider } from './auth/provider.js';
 import { db, type Sql } from './db/client.js';
 import { errorHandler } from './http/errors.js';
+import { localeContext } from './http/locale.js';
 import { campaignsRouter } from './modules/campaigns.js';
 import { evaluationRouter } from './modules/evaluation.js';
 import { campaignLinkRouter, surveyRouter } from './modules/survey.js';
@@ -38,6 +39,8 @@ export function createApp(options: AppOptions = {}) {
   });
   app.use(express.json({ limit: '3mb' }));
   app.use(cookieParser());
+  // Nach dem Parser, damit der Kontext beim Lesen des Inhalts nicht verloren geht
+  app.use(localeContext);
 
   app.get('/api/health', async (req, res) => {
     // Mit ?db=1 wird zusätzlich die Datenbankverbindung geprüft (ohne Daten preiszugeben).
