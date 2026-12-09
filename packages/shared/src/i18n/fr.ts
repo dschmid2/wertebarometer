@@ -525,4 +525,20 @@ export const FR: Record<string, string> = {
   Übersicht: 'Aperçu',
   '← Alle Kampagnen': '← Toutes les campagnes',
   '← Zur Kampagne': '← Vers la campagne',
+  'Ohne Fokussatz': 'Sans phrase clé',
+  'Kein Fokussatz zugeordnet': 'Aucune phrase clé attribuée',
+  '– kein Fokussatz –': '– aucune phrase clé –',
+  'Der Fokussatz, auf den die Frage zielt. Zur Wahl stehen die Fokussätze der zugeordneten Werte.':
+    'La phrase clé visée par la question. Seules les phrases clés des valeurs attribuées sont proposées.',
+  'Der Fokussatz muss zu einem Unternehmenswert gehören, dem die Frage mit mehr als 0 % zugeordnet ist.':
+    'La phrase clé doit appartenir à une valeur d’entreprise à laquelle la question est attribuée avec plus de 0 %.',
+  'Bitte einen gültigen Fokussatz wählen.': 'Veuillez choisir une phrase clé valide.',
+  '1 Frage zu diesem Wert ist noch keinem Fokussatz zugeordnet.':
+    '1 question relative à cette valeur n’est encore attribuée à aucune phrase clé.',
+  '{n} Fragen zu diesem Wert sind noch keinem Fokussatz zugeordnet.':
+    '{n} questions relatives à cette valeur ne sont encore attribuées à aucune phrase clé.',
+  'Fokussatz wirklich löschen? {n} Fragen verlieren damit ihren Fokussatz.':
+    'Supprimer vraiment la phrase clé ? {n} questions perdront ainsi leur phrase clé.',
+  'Keine Fragen': 'Aucune question',
+  '1 Frage': '1 question',
 };

@@ -76,6 +76,8 @@ export const itemInputSchema = z
     perspective: perspectiveSchema,
     assignments: z.array(z.object({ valueId: z.uuid(), weight: weightSchema })),
     translations: itemTranslationsSchema,
+    /** Fokussatz, auf den die Frage zielt (14.1); `null` entfernt den Bezug, fehlt das Feld, bleibt er. */
+    focusSentenceId: z.uuid('Bitte einen gültigen Fokussatz wählen.').nullable().optional(),
   })
   .superRefine((item, ctx) => {
     if (!item.assignments.some((a) => a.weight > 0)) {

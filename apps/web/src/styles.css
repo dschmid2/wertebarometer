@@ -1671,3 +1671,83 @@ button.link-button:hover:not(:disabled) {
 li .translations {
   margin-top: 8px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Fokussatz einer Frage (Anforderung 14)                               */
+/* ------------------------------------------------------------------ */
+
+.filters label.filter-wide {
+  flex: 1 1 320px;
+  max-width: 520px;
+}
+.filters label.filter-wide select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.item-focus {
+  font-size: 0.9rem;
+  color: var(--ka-ink-80);
+  border-left: 3px solid var(--ka-lime);
+  padding-left: 10px;
+}
+.item-focus-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ka-ink-60);
+  margin-right: 4px;
+}
+.item-focus-missing {
+  border-left-color: var(--ka-orange);
+  color: var(--ka-ink-60);
+  font-style: italic;
+}
+.focus-items-toggle {
+  margin-top: 6px;
+  padding: 2px 10px;
+  min-height: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  background: var(--ka-light);
+  color: var(--ka-ink-80);
+  border: 1px solid var(--ka-ink-12);
+}
+.focus-items-toggle::after {
+  content: ' ▾';
+}
+.focus-items-toggle[aria-expanded='true']::after {
+  content: ' ▴';
+}
+.focus-items-toggle:disabled::after {
+  content: '';
+}
+.focus-items-toggle:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.sentences li .focus-items {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.sentences li .focus-items li {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--ka-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.sentences li .focus-items li::before {
+  display: none;
+}
+.focus-item-text {
+  flex: 1 1 260px;
+}

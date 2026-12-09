@@ -37,6 +37,8 @@ export interface Item {
   used: boolean;
   assignments: { valueId: string; valueName: string; weight: number }[];
   translations: Translations<'text'>;
+  /** Fokussatz, auf den die Frage zielt (Anforderung 14); Text bereits in der gewählten Sprache. */
+  focusSentence: { id: string; valueId: string; text: string } | null;
   updatedAt: string;
 }
 
