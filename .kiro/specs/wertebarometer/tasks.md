@@ -204,7 +204,7 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 18.2 Backend: Sprache aus `X-Locale` (sonst `Accept-Language`), übersetzte Fehlermeldungen, Übersetzungen lesen und schreiben, reine Übersetzungsänderung eines Items ohne neue Version, Sprache im Profil (`PUT /api/admin/me/settings`), lokalisierte Kampagnen-, Auswertungs- und Verlaufsansichten
   - [x] 18.3 Oberfläche: alle Texte über `t()` mit Katalogen `packages/shared/src/i18n/{fr,it}.ts` (Deutsch ist Schlüssel), Sprachwahl im Profil sowie auf Anmeldung, Umfrage und „So funktioniert's“, Eingabefelder für FR/IT bei Werten, Fokussätzen und Fragen, `docs/wertebarometer.{fr,it}.md`; Test prüft, dass jeder Oberflächentext in beiden Katalogen steht
   - [x] 18.4 Produktionsdaten übersetzen (Werte, Fokussätze, Fragen) nach der Migration auf Neon
-    - Werte und Fokussätze: offizielle ISCeco-Übersetzungen (Version 13.12.2023); alle 480 Fragen FR/IT übersetzt
+    - Werte und Fokussätze: offizielle ISCeco-Übersetzungen (Version 13.12.2023), 4 Werte und 40 Fokussätze; alle 240 Fragen FR/IT übersetzt (in beiden Unternehmungen)
 
 ## Nach dem Prototyp
 
