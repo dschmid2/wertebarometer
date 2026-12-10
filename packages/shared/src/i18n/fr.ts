@@ -544,4 +544,48 @@ export const FR: Record<string, string> = {
   '1 Frage': '1 question',
   'Betrifft mich nicht': 'Ne me concerne pas',
   '{n}× „Betrifft mich nicht“': '{n}× « Ne me concerne pas »',
+  'Erwartete Teilnehmende': 'Participants attendus',
+  'Optional. Grundlage für den Vorschlag zur Poolgrösse.':
+    'Facultatif. Base de la proposition de taille du pool.',
+  'Vorschlag zur Poolgrösse': 'Proposition de taille du pool',
+  'Geben Sie Fragen je Person und erwartete Teilnehmende an, um einen Vorschlag zu erhalten.':
+    'Indiquez le nombre de questions par personne et les participants attendus pour obtenir une proposition.',
+  'Empfohlen: {size} – jede Frage wird im Schnitt von {n} Personen beantwortet.':
+    'Recommandé : {size} – chaque question reçoit en moyenne {n} réponses.',
+  'Mit allen {n} freigegebenen Fragen erreicht jede Frage die Schwelle.':
+    'Avec les {n} questions validées, chaque question atteint le seuil.',
+  'Bei so wenigen Teilnehmenden erreicht keine Poolgrösse {n} Antworten je Frage. Weniger Fragen je Person oder ein Pool so gross wie die Fragen je Person (alle erhalten dieselben Fragen) machen die Ergebnisse vergleichbarer.':
+    'Avec si peu de participants, aucune taille de pool n’atteint {n} réponses par question. Moins de questions par personne ou un pool de la taille des questions par personne (tous reçoivent les mêmes questions) rendent les résultats plus comparables.',
+  'Es gibt noch keine freigegebenen Fragen.': 'Il n’y a pas encore de questions validées.',
+  'Aktueller Pool: {pool} Fragen – im Schnitt {n} Antworten je Frage.':
+    'Pool actuel : {pool} questions – en moyenne {n} réponses par question.',
+  'Ergebnisse erscheinen je Wert und Perspektive. Ein kleinerer Pool macht sie vergleichbarer, weil jede Frage von mehr Personen beantwortet wird; die übrigen Fragen lassen sich in späteren Kampagnen einsetzen.':
+    'Les résultats sont présentés par valeur et par perspective. Un pool plus petit les rend plus comparables, car chaque question est répondue par davantage de personnes ; les autres questions peuvent servir lors de campagnes ultérieures.',
+  'Vorschlag übernehmen ({n} Fragen)': 'Appliquer la proposition ({n} questions)',
+  'Wählt ausgewogen nach Wert, Perspektive, Fokussatz und Art. Danach „Pool speichern“.':
+    'Sélection équilibrée par valeur, perspective, phrase clé et type. Ensuite « Enregistrer le pool ».',
+  'im Schnitt {n} Antworten je Frage': 'en moyenne {n} réponses par question',
+  Zusatzfrage: 'Question supplémentaire',
+  'Zusätzliche Frage, weil Sie bei einer anderen Aussage „Betrifft mich nicht“ gewählt haben.':
+    'Question supplémentaire, car vous avez choisi « Ne me concerne pas » pour une autre affirmation.',
+  'Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.':
+    'Le nombre de participants attendus doit être un nombre entier de 1 à 100 000.',
+  'Sie erhalten dann nach Möglichkeit eine andere Frage dazu.':
+    'Vous recevrez alors si possible une autre question.',
+  'Auswahl der Fragen': 'Sélection des questions',
+  'Alle beantworten alle Fragen des Pools': 'Tous répondent à toutes les questions du pool',
+  'Zufällige Auswahl je Person': 'Sélection aléatoire par personne',
+  'Empfohlen. Alle beantworten dieselben Fragen in zufälliger Reihenfolge – die Ergebnisse sind am besten vergleichbar, auch in kleinen Gruppen.':
+    'Recommandé. Tous répondent aux mêmes questions dans un ordre aléatoire – les résultats sont ainsi les plus comparables, même dans de petits groupes.',
+  'Für grosse Gruppen: Jede Person erhält eine zufällige, ausgewogene Auswahl. So deckt eine Kampagne mehr Fragen ab, ohne länger zu werden.':
+    'Pour les grands groupes : chaque personne reçoit une sélection aléatoire et équilibrée. Une campagne couvre ainsi davantage de questions sans s’allonger.',
+  Fragensatz: 'Jeu de questions',
+  'Jede Person beantwortet alle {n} des Pools.': 'Chaque personne répond aux {n} du pool.',
+  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.':
+    'Recommandation : {n} questions – trois par valeur et perspective, environ 10 minutes.',
+  'Anzahl Fragen': 'Nombre de questions',
+  'Ausgewogen auswählen ({n} Fragen)': 'Sélection équilibrée ({n} questions)',
+  ' · alle beantworten alle': ' · tous répondent à tout',
+  'Bitte eine gültige Auswahl der Fragen wählen.':
+    'Veuillez choisir une sélection de questions valide.',
 };

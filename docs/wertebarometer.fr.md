@@ -33,8 +33,12 @@ Une campagne est une vague d'enquête concrète. On y définit
 
 - la **période** de l'enquête,
 - les questions validées qui font partie du **pool**,
-- le nombre de **questions par personne** tirées au sort,
+- la **répartition des questions** : par défaut, **tous les participants répondent à toutes les questions du pool** ; pour les grands groupes, chaque personne peut recevoir une **sélection aléatoire**,
 - le **seuil d'anonymat** : les résultats ne s'affichent que lorsqu'un nombre suffisant de personnes a participé.
+
+Lorsque tous répondent aux mêmes questions, les résultats sont les plus comparables – entre perspectives, valeurs et campagnes. Le Wertebarometer compose pour cela sur demande un **jeu de questions équilibré**, par exemple trois questions par valeur et perspective (environ 10 minutes).
+
+Avec la **sélection aléatoire**, une campagne couvre davantage de questions, mais chacune est répondue par moins de personnes. Si l'on indique les **participants attendus**, le Wertebarometer propose une taille de pool pour laquelle chaque question reçoit en moyenne au moins autant de réponses que le seuil d'anonymat.
 
 Lors de l'activation, les questions de la campagne sont figées. Les modifications ultérieures du catalogue de questions ne faussent ainsi aucune enquête en cours.
 
@@ -42,9 +46,9 @@ Lors de l'activation, les questions de la campagne sont figées. Les modificatio
 
 La campagne reçoit un **lien de sondage**, diffusé par e-mail, chat ou intranet – aucune connexion n'est nécessaire. Chaque participant
 
-- reçoit une **sélection aléatoire et équilibrée** du pool de questions : toutes les valeurs et perspectives apparaissent aussi souvent que possible,
+- répond aux questions du pool dans un ordre aléatoire – en cas de sélection aléatoire, une **sélection équilibrée** où toutes les valeurs et perspectives apparaissent aussi souvent que possible,
 - évalue chaque affirmation en continu sur une **échelle de 1 à 5** (de « pas du tout d'accord » à « tout à fait d'accord »),
-- peut répondre **« Ne me concerne pas »** lorsqu'une affirmation n'est pas pertinente ou pas applicable à sa situation – elle n'entre alors pas dans le score réel ; l'évaluation indique seulement combien de fois cette réponse a été choisie,
+- peut répondre **« Ne me concerne pas »** lorsqu'une affirmation n'est pas pertinente ou pas applicable à sa situation – elle n'entre alors pas dans le score réel ; l'évaluation indique seulement combien de fois cette réponse a été choisie ; en cas de sélection aléatoire, la personne reçoit alors si possible une **question supplémentaire**,
 - peut laisser un **commentaire** facultatif sur chaque question.
 
 Chaque personne peut participer une fois par campagne. Une enquête commencée peut être poursuivie sur le même appareil.

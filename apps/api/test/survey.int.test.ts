@@ -68,6 +68,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
       ...settings,
       itemsPerParticipant: 3,
       anonymityThreshold: 3,
+      selectionMode: 'ZUFALL',
     });
     await admin.post(`/api/admin/campaigns/${c.id}/activate`);
     return c.id as string;
@@ -216,6 +217,109 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     ).toBe(true);
   });
 
+  it('zieht bei „Betrifft mich nicht“ je Frage einmal eine Ersatzfrage (16.4–16.7)', async () => {
+    const id = await activeCampaign();
+    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const replace = (snapshotItemId: string, code = CODE_A) =>
+      request(app).post(`/api/public/survey/${token}/replace`).send({ code, snapshotItemId });
+    const items = (await open(token)).body.items as { id: string }[];
+    const ids = items.map((i) => i.id);
+
+    const r1 = await replace(ids[0]!);
+    expect(r1.body.state).toBe('OK');
+    expect(r1.body.item.extra).toBe(true);
+    expect(ids).not.toContain(r1.body.item.id);
+    // Dieselbe Frage löst keine zweite Ersatzfrage aus
+    expect((await replace(ids[0]!)).body).toEqual({ state: 'NONE' });
+    // Pool mit 5 Fragen: nach zwei Ersatzfragen ausgeschöpft
+    const r2 = await replace(ids[1]!);
+    expect(r2.body.state).toBe('OK');
+    expect((await replace(ids[2]!)).body).toEqual({ state: 'NONE' });
+    // Ohne eigene Sitzung abgelehnt
+    expect((await replace(r1.body.item.id, CODE_B)).status).toBe(409);
+
+    // Erneutes Öffnen liefert die Ersatzfragen mit Kennzeichen
+    const reopened = (await open(token)).body.items as { id: string; extra?: boolean }[];
+    expect(reopened).toHaveLength(5);
+    expect(reopened.filter((i) => i.extra).map((i) => i.id)).toEqual([
+      r1.body.item.id,
+      r2.body.item.id,
+    ]);
+
+    // Ersatzfragen müssen beantwortet werden
+    const partial = await submit(
+      token,
+      ids.map((sid, k) => ({ snapshotItemId: sid, rating: k < 2 ? null : 4 })),
+    );
+    expect(partial.status).toBe(422);
+    expect(partial.body.fieldErrors.missing.sort()).toEqual(
+      [r1.body.item.id, r2.body.item.id].sort(),
+    );
+    const ok = await submit(
+      token,
+      reopened.map((i, k) => ({ snapshotItemId: i.id, rating: k < 2 ? null : 4 })),
+    );
+    expect(ok.status).toBe(201);
+    const [p] = await sql`select cardinality(drawn_snapshot_item_ids)::int as n from participation`;
+    expect(p!.n).toBe(5);
+    expect((await sql`select count(*)::int as n from survey_session`)[0]!.n).toBe(0);
+  });
+
+  it('Standard: alle beantworten alle Fragen des Pools, ohne Ersatzfragen (6.31)', async () => {
+    const v = (await admin.post('/api/admin/values', { name: 'Mut', description: '' })).body.id;
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const it = await admin.post('/api/admin/items', {
+        text: `Fest ${i + 1}`,
+        itemType: 'FRAGE',
+        perspective: 'SELBST',
+        assignments: [{ valueId: v, weight: 100 }],
+      });
+      await admin.post(`/api/admin/items/${it.body.id}/approve`);
+      ids.push(it.body.id);
+    }
+    const settings = { title: 'Fest', startDate: '2026-12-01', endDate: '2026-12-20' };
+    const c = (await admin.post('/api/admin/campaigns', settings)).body;
+    expect(c.selectionMode).toBe('ALLE');
+    await admin.put(`/api/admin/campaigns/${c.id}/pool`, { itemIds: ids });
+    // Fragen je Person braucht es nicht: die Aktivierung setzt sie auf die Poolgrösse
+    await admin.put(`/api/admin/campaigns/${c.id}`, {
+      ...settings,
+      itemsPerParticipant: null,
+      anonymityThreshold: 3,
+    });
+    const act = await admin.post(`/api/admin/campaigns/${c.id}/activate`);
+    expect(act.status).toBe(200);
+    expect(act.body.itemsPerParticipant).toBe(4);
+    const token = (await admin.post(`/api/admin/campaigns/${c.id}/link`)).body.token;
+    const a = (await open(token)).body;
+    expect(a.items).toHaveLength(4);
+    expect(a.replacements).toBe(false);
+    const b = (await open(token, CODE_B)).body;
+    expect(new Set(b.items.map((i: { id: string }) => i.id))).toEqual(
+      new Set(a.items.map((i: { id: string }) => i.id)),
+    );
+    const replace = await request(app)
+      .post(`/api/public/survey/${token}/replace`)
+      .send({ code: CODE_A, snapshotItemId: a.items[0].id });
+    expect(replace.body).toEqual({ state: 'NONE' });
+  });
+
+  it('speichert die erwarteten Teilnehmenden einer Kampagne (16.1)', async () => {
+    const settings = { title: 'Winter', startDate: '2026-12-01', endDate: '2026-12-20' };
+    const c = (await admin.post('/api/admin/campaigns', settings)).body;
+    const put = (expectedParticipants: unknown) =>
+      admin.put(`/api/admin/campaigns/${c.id}`, {
+        ...settings,
+        itemsPerParticipant: null,
+        anonymityThreshold: 5,
+        expectedParticipants,
+      });
+    expect((await put(12)).body.expectedParticipants).toBe(12);
+    expect((await put(0)).status).toBe(422);
+    expect((await put(null)).body.expectedParticipants).toBeNull();
+  });
+
   it('meldet bei nicht aktiver Kampagne einheitlich „nicht verfügbar" (7.11, 7.12, 8.8)', async () => {
     const id = await activeCampaign();
     const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
@@ -269,6 +373,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
       ...settings,
       itemsPerParticipant: 9,
       anonymityThreshold: 3,
+      selectionMode: 'ZUFALL',
     });
     await admin.post(`/api/admin/campaigns/${c.id}/activate`);
     const token = (await admin.post(`/api/admin/campaigns/${c.id}/link`)).body.token;

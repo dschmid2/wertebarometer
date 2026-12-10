@@ -12,10 +12,22 @@ interface SurveyItem {
   itemType: ItemType;
   perspective: Perspective;
   translations?: Translations<'text'>;
+  /** Ersatzfrage nach „Betrifft mich nicht“ (16.6). */
+  extra?: boolean;
 }
 
+type ReplaceResult =
+  { state: 'OK'; item: SurveyItem } | { state: 'NONE' | 'UNAVAILABLE' | 'ALREADY_PARTICIPATED' };
+
 type OpenResult =
-  | { state: 'OK'; campaignId: string; title: string; items: SurveyItem[]; poolSize: number }
+  | {
+      state: 'OK';
+      campaignId: string;
+      title: string;
+      items: SurveyItem[];
+      poolSize: number;
+      replacements: boolean;
+    }
   | { state: 'UNAVAILABLE' }
   | { state: 'ALREADY_PARTICIPATED' };
 
@@ -28,7 +40,14 @@ type View =
   | { kind: 'already' }
   | { kind: 'done' }
   | { kind: 'error'; message: string }
-  | { kind: 'survey'; campaignId: string; title: string; items: SurveyItem[]; poolSize: number };
+  | {
+      kind: 'survey';
+      campaignId: string;
+      title: string;
+      items: SurveyItem[];
+      poolSize: number;
+      replacements: boolean;
+    };
 
 /** Perspektive als Kontext der Formulierung (8.2). */
 const PERSPECTIVE_CONTEXT: Record<Perspective, string> = {
@@ -131,6 +150,7 @@ export function SurveyPage() {
           title: r.title,
           items: r.items,
           poolSize: r.poolSize,
+          replacements: r.replacements,
         });
       } else setView({ kind: r.state === 'UNAVAILABLE' ? 'unavailable' : 'already' });
     } catch (e) {
@@ -184,6 +204,7 @@ export function SurveyPage() {
             title={view.title}
             items={view.items}
             poolSize={view.poolSize}
+            replacements={view.replacements}
             onDone={() => setView({ kind: 'done' })}
             onState={(s) => setView({ kind: s === 'UNAVAILABLE' ? 'unavailable' : 'already' })}
             onReload={open}
@@ -208,8 +229,9 @@ function SurveyForm({
   code,
   campaignId,
   title,
-  items,
+  items: initialItems,
   poolSize,
+  replacements,
   onDone,
   onState,
   onReload,
@@ -220,11 +242,15 @@ function SurveyForm({
   title: string;
   items: SurveyItem[];
   poolSize: number;
+  replacements: boolean;
   onDone: () => void;
   onState: (s: 'UNAVAILABLE' | 'ALREADY_PARTICIPATED') => void;
   onReload: () => Promise<void>;
 }) {
   const t = useT();
+  const [items, setItems] = useState(initialItems);
+  useEffect(() => setItems(initialItems), [initialItems]);
+  const baseCount = items.filter((i) => !i.extra).length;
   const [draft, setDraft] = useState<Draft>(() => loadDraft(campaignId));
   const [missing, setMissing] = useState<Set<string>>(new Set());
   const [invalid, setInvalid] = useState<Set<string>>(new Set());
@@ -236,7 +262,22 @@ function SurveyForm({
 
   const rated = items.filter((i) => draft.ratings[i.id] !== undefined).length;
 
+  /** Bei „Betrifft mich nicht“ eine Ersatzfrage anhängen (16.4); Fehler ändern nichts an der Antwort. */
+  const requestReplacement = async (id: string) => {
+    try {
+      const r = await apiFetch<ReplaceResult>(`/public/survey/${token}/replace`, {
+        method: 'POST',
+        body: { code, snapshotItemId: id },
+      });
+      if (r.state === 'OK')
+        setItems((list) => (list.some((i) => i.id === r.item.id) ? list : [...list, r.item]));
+    } catch {
+      /* ohne Ersatzfrage weiter */
+    }
+  };
+
   const setRating = (id: string, value: number | null | undefined) => {
+    if (replacements && value === null && draft.ratings[id] !== null) void requestReplacement(id);
     setDraft((d) => {
       const ratings = { ...d.ratings };
       if (value === undefined) delete ratings[id];
@@ -341,14 +382,15 @@ function SurveyForm({
               na: <strong>{t('Betrifft mich nicht')}</strong>,
             },
           )}
+          {replacements && ` ${t('Sie erhalten dann nach Möglichkeit eine andere Frage dazu.')}`}
         </p>
         <p className="survey-selection">
-          {items.length < poolSize ? (
+          {baseCount < poolSize ? (
             <>
               {tx(
                 'Sie erhalten eine {selection} der {pool} verfügbaren Fragen – ausgewogen über alle Werte und Perspektiven. Andere Teilnehmende erhalten eine andere Auswahl.',
                 {
-                  selection: <strong>{t('zufällige Auswahl von {n}', { n: items.length })}</strong>,
+                  selection: <strong>{t('zufällige Auswahl von {n}', { n: baseCount })}</strong>,
                   pool: poolSize,
                 },
               )}
@@ -356,7 +398,7 @@ function SurveyForm({
           ) : (
             <>
               {tx('Sie beantworten alle {n} dieser Umfrage.', {
-                n: <strong>{t('{n} Fragen', { n: items.length })}</strong>,
+                n: <strong>{t('{n} Fragen', { n: baseCount })}</strong>,
               })}
             </>
           )}
@@ -392,7 +434,15 @@ function SurveyForm({
                 {t(PERSPECTIVE_CONTEXT[item.perspective])}
               </span>
               <span className="badge">{t(ITEM_TYPE_LABELS[item.itemType])}</span>
+              {item.extra && <span className="badge badge-extra">{t('Zusatzfrage')}</span>}
             </div>
+            {item.extra && (
+              <p className="muted small survey-extra-note">
+                {t(
+                  'Zusätzliche Frage, weil Sie bei einer anderen Aussage „Betrifft mich nicht“ gewählt haben.',
+                )}
+              </p>
+            )}
             <p className="survey-item-text" id={`q-${item.id}`}>
               {loc(item.text, item.translations, 'text')}
             </p>

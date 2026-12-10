@@ -7,6 +7,7 @@ import {
   RATING_MAX,
   RATING_MIN,
   ROLES,
+  SELECTION_MODES,
 } from './domain.js';
 import { LOCALES, translationsSchema } from './i18n.js';
 
@@ -159,6 +160,13 @@ export const itemsPerParticipantSchema = z
   .int('Die Anzahl Fragen je Teilnehmer muss eine ganze Zahl sein.')
   .min(1, 'Die Anzahl Fragen je Teilnehmer muss mindestens 1 sein.');
 
+/** Erwartete Teilnehmende (16.1): optional, Grundlage des Pool-Vorschlags. */
+export const expectedParticipantsSchema = z
+  .number()
+  .int('Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.')
+  .min(1, 'Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.')
+  .max(100000, 'Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.');
+
 export const anonymityThresholdSchema = z
   .number()
   .int(
@@ -235,6 +243,11 @@ export const campaignSettingsSchema = z
     endDate: z.iso.date('Bitte ein gültiges Datum angeben.'),
     itemsPerParticipant: itemsPerParticipantSchema.nullable(),
     anonymityThreshold: anonymityThresholdSchema,
+    expectedParticipants: expectedParticipantsSchema.nullable().optional(),
+    /** Fehlt das Feld, bleibt die bisherige Auswahl der Kampagne (6.31). */
+    selectionMode: z
+      .enum(SELECTION_MODES, 'Bitte eine gültige Auswahl der Fragen wählen.')
+      .optional(),
   })
   .refine((c) => c.endDate > c.startDate, {
     path: ['endDate'],

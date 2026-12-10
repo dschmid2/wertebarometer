@@ -540,4 +540,47 @@ export const IT: Record<string, string> = {
   '1 Frage': '1 domanda',
   'Betrifft mich nicht': 'Non mi riguarda',
   '{n}× „Betrifft mich nicht“': '{n}× «Non mi riguarda»',
+  'Erwartete Teilnehmende': 'Partecipanti previsti',
+  'Optional. Grundlage für den Vorschlag zur Poolgrösse.':
+    'Facoltativo. Base per la proposta sulla dimensione del pool.',
+  'Vorschlag zur Poolgrösse': 'Proposta sulla dimensione del pool',
+  'Geben Sie Fragen je Person und erwartete Teilnehmende an, um einen Vorschlag zu erhalten.':
+    'Indichi le domande per persona e i partecipanti previsti per ricevere una proposta.',
+  'Empfohlen: {size} – jede Frage wird im Schnitt von {n} Personen beantwortet.':
+    'Consigliato: {size} – ogni domanda riceve in media {n} risposte.',
+  'Mit allen {n} freigegebenen Fragen erreicht jede Frage die Schwelle.':
+    'Con tutte le {n} domande approvate, ogni domanda raggiunge la soglia.',
+  'Bei so wenigen Teilnehmenden erreicht keine Poolgrösse {n} Antworten je Frage. Weniger Fragen je Person oder ein Pool so gross wie die Fragen je Person (alle erhalten dieselben Fragen) machen die Ergebnisse vergleichbarer.':
+    'Con così pochi partecipanti nessuna dimensione del pool raggiunge {n} risposte per domanda. Meno domande per persona o un pool grande quanto le domande per persona (tutti ricevono le stesse domande) rendono i risultati più confrontabili.',
+  'Es gibt noch keine freigegebenen Fragen.': 'Non ci sono ancora domande approvate.',
+  'Aktueller Pool: {pool} Fragen – im Schnitt {n} Antworten je Frage.':
+    'Pool attuale: {pool} domande – in media {n} risposte per domanda.',
+  'Ergebnisse erscheinen je Wert und Perspektive. Ein kleinerer Pool macht sie vergleichbarer, weil jede Frage von mehr Personen beantwortet wird; die übrigen Fragen lassen sich in späteren Kampagnen einsetzen.':
+    'I risultati sono presentati per valore e prospettiva. Un pool più piccolo li rende più confrontabili, perché ogni domanda riceve più risposte; le altre domande possono essere usate in campagne successive.',
+  'Vorschlag übernehmen ({n} Fragen)': 'Applica la proposta ({n} domande)',
+  'Wählt ausgewogen nach Wert, Perspektive, Fokussatz und Art. Danach „Pool speichern“.':
+    'Selezione equilibrata per valore, prospettiva, frase chiave e tipo. Poi «Salva il pool».',
+  'im Schnitt {n} Antworten je Frage': 'in media {n} risposte per domanda',
+  Zusatzfrage: 'Domanda aggiuntiva',
+  'Zusätzliche Frage, weil Sie bei einer anderen Aussage „Betrifft mich nicht“ gewählt haben.':
+    'Domanda aggiuntiva, perché per un’altra affermazione ha scelto «Non mi riguarda».',
+  'Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.':
+    'Il numero di partecipanti previsti deve essere un numero intero da 1 a 100 000.',
+  'Sie erhalten dann nach Möglichkeit eine andere Frage dazu.':
+    'Riceverà allora, se possibile, un’altra domanda.',
+  'Auswahl der Fragen': 'Selezione delle domande',
+  'Alle beantworten alle Fragen des Pools': 'Tutti rispondono a tutte le domande del pool',
+  'Zufällige Auswahl je Person': 'Selezione casuale per persona',
+  'Empfohlen. Alle beantworten dieselben Fragen in zufälliger Reihenfolge – die Ergebnisse sind am besten vergleichbar, auch in kleinen Gruppen.':
+    'Consigliato. Tutti rispondono alle stesse domande in ordine casuale – i risultati sono così più confrontabili, anche in gruppi piccoli.',
+  'Für grosse Gruppen: Jede Person erhält eine zufällige, ausgewogene Auswahl. So deckt eine Kampagne mehr Fragen ab, ohne länger zu werden.':
+    'Per gruppi grandi: ogni persona riceve una selezione casuale ed equilibrata. Così una campagna copre più domande senza allungarsi.',
+  Fragensatz: 'Set di domande',
+  'Jede Person beantwortet alle {n} des Pools.': 'Ogni persona risponde a tutte le {n} del pool.',
+  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.':
+    'Raccomandazione: {n} domande – tre per valore e prospettiva, circa 10 minuti.',
+  'Anzahl Fragen': 'Numero di domande',
+  'Ausgewogen auswählen ({n} Fragen)': 'Selezione equilibrata ({n} domande)',
+  ' · alle beantworten alle': ' · tutti rispondono a tutto',
+  'Bitte eine gültige Auswahl der Fragen wählen.': 'Scelga una selezione di domande valida.',
 };

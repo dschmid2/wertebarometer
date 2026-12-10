@@ -33,8 +33,12 @@ Eine Kampagne ist eine konkrete Befragungsrunde. Festgelegt werden
 
 - der **Zeitraum** der Befragung,
 - welche freigegebenen Fragen zum **Pool** gehören,
-- wie viele **Fragen pro Person** gezogen werden,
+- wie die **Fragen verteilt** werden: Standard ist, dass **alle Teilnehmenden alle Fragen des Pools** beantworten; für grosse Gruppen kann jede Person stattdessen eine **zufällige Auswahl** erhalten,
 - die **Anonymitätsschwelle**: Ergebnisse werden erst angezeigt, wenn genügend Personen teilgenommen haben.
+
+Beantworten alle dieselben Fragen, sind die Ergebnisse am besten vergleichbar – zwischen Perspektiven, Werten und Kampagnen. Das Wertebarometer stellt dafür auf Wunsch einen **ausgewogenen Fragensatz** zusammen, zum Beispiel drei Fragen je Wert und Perspektive (rund 10 Minuten).
+
+Bei der **zufälligen Auswahl** deckt eine Kampagne mehr Fragen ab, jede einzelne wird aber von weniger Personen beantwortet. Gibt man die **erwarteten Teilnehmenden** an, schlägt das Wertebarometer eine Poolgrösse vor, bei der jede Frage im Schnitt mindestens so viele Antworten erhält wie die Anonymitätsschwelle.
 
 Beim Aktivieren werden die Fragen der Kampagne eingefroren. Spätere Änderungen am Fragenkatalog verfälschen so keine laufende Befragung.
 
@@ -42,9 +46,9 @@ Beim Aktivieren werden die Fragen der Kampagne eingefroren. Spätere Änderungen
 
 Die Kampagne erhält einen **Umfragelink**, der per E-Mail, Chat oder Intranet verteilt wird – ein Login ist nicht nötig. Wer teilnimmt,
 
-- erhält eine **zufällige, ausgewogene Auswahl** aus dem Fragenpool: Alle Werte und Perspektiven kommen möglichst gleich oft vor,
+- beantwortet die Fragen des Pools in zufälliger Reihenfolge – bei zufälliger Auswahl eine **ausgewogene Auswahl**, in der alle Werte und Perspektiven möglichst gleich oft vorkommen,
 - bewertet jede Aussage stufenlos auf einer **Skala von 1 bis 5** (von «trifft gar nicht zu» bis «trifft voll zu»),
-- kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde,
+- kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde; bei zufälliger Auswahl erhält die Person dafür nach Möglichkeit eine **Zusatzfrage**,
 - kann zu jeder Frage einen optionalen **Kommentar** hinterlassen.
 
 Jede Person kann pro Kampagne einmal teilnehmen. Eine angefangene Befragung lässt sich auf demselben Gerät fortsetzen.
