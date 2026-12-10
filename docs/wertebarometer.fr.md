@@ -36,6 +36,8 @@ Une campagne est une vague d'enquête concrète. On y définit
 - le nombre de **questions par personne** tirées au sort,
 - le **seuil d'anonymat** : les résultats ne s'affichent que lorsqu'un nombre suffisant de personnes a participé.
 
+Le seuil s'applique par valeur et par perspective, pas par question. Pour les petits groupes, un **pool plus petit** reste toutefois judicieux : moins il y a de questions, plus chacune reçoit de réponses et moins le résultat dépend du tirage au sort. Si l'on indique les **participants attendus**, le Wertebarometer propose une taille de pool – de sorte que chaque question reçoive en moyenne au moins autant de réponses que le seuil d'anonymat – et sélectionne sur demande les questions de manière équilibrée.
+
 Lors de l'activation, les questions de la campagne sont figées. Les modifications ultérieures du catalogue de questions ne faussent ainsi aucune enquête en cours.
 
 ### 4. Diffuser le lien et participer
@@ -44,7 +46,7 @@ La campagne reçoit un **lien de sondage**, diffusé par e-mail, chat ou intrane
 
 - reçoit une **sélection aléatoire et équilibrée** du pool de questions : toutes les valeurs et perspectives apparaissent aussi souvent que possible,
 - évalue chaque affirmation en continu sur une **échelle de 1 à 5** (de « pas du tout d'accord » à « tout à fait d'accord »),
-- peut répondre **« Ne me concerne pas »** lorsqu'une affirmation n'est pas pertinente ou pas applicable à sa situation – elle n'entre alors pas dans le score réel ; l'évaluation indique seulement combien de fois cette réponse a été choisie,
+- peut répondre **« Ne me concerne pas »** lorsqu'une affirmation n'est pas pertinente ou pas applicable à sa situation – elle n'entre alors pas dans le score réel ; l'évaluation indique seulement combien de fois cette réponse a été choisie ; la personne reçoit alors si possible une **question supplémentaire** afin d'atteindre malgré tout le nombre de réponses prévu,
 - peut laisser un **commentaire** facultatif sur chaque question.
 
 Chaque personne peut participer une fois par campagne. Une enquête commencée peut être poursuivie sur le même appareil.

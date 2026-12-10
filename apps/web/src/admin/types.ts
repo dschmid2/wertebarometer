@@ -71,6 +71,7 @@ export interface CampaignSummary {
   status: CampaignStatus;
   itemsPerParticipant: number | null;
   anonymityThreshold: number;
+  expectedParticipants: number | null;
   poolSize: number;
   activatedAt: string | null;
   closedAt: string | null;

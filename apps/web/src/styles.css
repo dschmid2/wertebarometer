@@ -1798,3 +1798,33 @@ li .translations {
   background: var(--ka-ink-06);
   color: var(--ka-ink-60);
 }
+
+/* Vorschlag zur Poolgrösse (Anforderung 16) */
+.pool-suggestion {
+  margin: 4px 0 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background: var(--ka-ink-06);
+}
+.pool-suggestion h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.pool-suggestion p {
+  margin: 4px 0;
+}
+.pool-suggestion .actions {
+  margin-top: 10px;
+}
+.warn-text {
+  color: var(--ka-danger);
+  font-weight: 600;
+}
+
+/* Ersatzfrage bei „Betrifft mich nicht“ (16.4–16.7) */
+.badge-extra {
+  background: var(--ka-lime-35);
+}
+.survey-extra-note {
+  margin: 0 0 8px;
+}

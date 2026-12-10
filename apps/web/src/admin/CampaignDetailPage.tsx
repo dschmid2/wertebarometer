@@ -1,5 +1,8 @@
 import {
   CAMPAIGN_STATUS_LABELS,
+  drawBalanced,
+  expectedAnswersPerItem,
+  suggestPoolSize,
   ITEM_TYPE_LABELS,
   ITEM_TYPES,
   PERSPECTIVE_LABELS,
@@ -15,7 +18,7 @@ import { ApiError, apiFetch } from '../lib/api';
 import { formatDate } from './CampaignsPage';
 import type { CampaignDetail, Item, Value } from './types';
 import { FieldError, firstError } from './ValuesPage';
-import { intlLocale, loc, t, useT } from '../i18n';
+import { intlLocale, loc, t, tx, useT } from '../i18n';
 
 interface AssignmentLike {
   valueId: string;
@@ -117,9 +120,25 @@ function DraftEditor({ campaign }: { campaign: CampaignDetail }) {
   for (const i of approved.data ?? []) byId.set(i.id, i);
   const selectedEntries = [...selected].map((sid) => byId.get(sid)).filter(Boolean) as PoolEntry[];
 
+  // Pool-Vorschlag übernehmen (16.3): ausgewogen nach Hauptwert, Perspektive, Fokussatz und Art
+  const applySuggestion = (size: number) => {
+    const chosen = drawBalanced(approved.data ?? [], size, [
+      primaryValueId,
+      (i) => i.perspective,
+      (i) => i.focusSentence?.id ?? '',
+      (i) => i.itemType,
+    ]);
+    setSelected(new Set(chosen.map((i) => i.id)));
+  };
+
   return (
     <>
-      <SettingsForm campaign={campaign} poolSize={selected.size} />
+      <SettingsForm
+        campaign={campaign}
+        poolSize={selected.size}
+        available={approved.data ?? []}
+        onApplySuggestion={applySuggestion}
+      />
       <Coverage entries={selectedEntries} />
       <PoolPicker
         campaign={campaign}
@@ -134,7 +153,25 @@ function DraftEditor({ campaign }: { campaign: CampaignDetail }) {
   );
 }
 
-function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSize: number }) {
+/** Wert mit der höchsten Gewichtung – wie bei der Ziehung in der Umfrage (8.18). */
+const primaryValueId = (i: PoolEntry) =>
+  [...i.assignments].sort((a, b) => b.weight - a.weight || a.valueId.localeCompare(b.valueId))[0]
+    ?.valueId ?? '';
+
+const fmt1 = (n: number) =>
+  new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(n);
+
+function SettingsForm({
+  campaign,
+  poolSize,
+  available,
+  onApplySuggestion,
+}: {
+  campaign: CampaignDetail;
+  poolSize: number;
+  available: Item[];
+  onApplySuggestion: (size: number) => void;
+}) {
   const t = useT();
   const qc = useQueryClient();
   const [title, setTitle] = useState(campaign.title);
@@ -142,6 +179,7 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
   const [endDate, setEndDate] = useState(campaign.endDate);
   const [perPerson, setPerPerson] = useState(campaign.itemsPerParticipant?.toString() ?? '');
   const [threshold, setThreshold] = useState(String(campaign.anonymityThreshold));
+  const [participants, setParticipants] = useState(campaign.expectedParticipants?.toString() ?? '');
   const [saved, setSaved] = useState(false);
   const save = useMutation({
     mutationFn: () =>
@@ -153,6 +191,7 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
           endDate,
           itemsPerParticipant: perPerson === '' ? null : Number(perPerson),
           anonymityThreshold: Number(threshold),
+          expectedParticipants: participants === '' ? null : Number(participants),
         },
       }),
     onSuccess: (c) => {
@@ -221,6 +260,28 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
           <FieldError errors={err?.fieldErrors.anonymityThreshold} />
         </label>
       </div>
+      <div className="row">
+        <label>
+          {t('Erwartete Teilnehmende')}
+          <input
+            type="number"
+            min={1}
+            max={100000}
+            value={participants}
+            onChange={(e) => setParticipants(e.target.value)}
+          />
+          <span className="hint">{t('Optional. Grundlage für den Vorschlag zur Poolgrösse.')}</span>
+          <FieldError errors={err?.fieldErrors.expectedParticipants} />
+        </label>
+      </div>
+      <PoolSuggestionBox
+        participants={Number(participants) || 0}
+        perPerson={Number(perPerson) || 0}
+        threshold={Number(threshold) || 0}
+        poolSize={poolSize}
+        available={available}
+        onApply={onApplySuggestion}
+      />
       {err && Object.keys(err.fieldErrors).length === 0 && <p className="error">{err.message}</p>}
       {saved && <p className="info">{t('Einstellungen gespeichert.')}</p>}
       <div className="actions">
@@ -229,6 +290,106 @@ function SettingsForm({ campaign, poolSize }: { campaign: CampaignDetail; poolSi
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Vorschlag zur Poolgrösse (16.1–16.3): Bei kleinen Gruppen beantwortet sonst jede Frage nur
+ * eine Handvoll Personen, und die Ergebnisse hängen stark von der Zufallsauswahl ab.
+ */
+function PoolSuggestionBox({
+  participants,
+  perPerson,
+  threshold,
+  poolSize,
+  available,
+  onApply,
+}: {
+  participants: number;
+  perPerson: number;
+  threshold: number;
+  poolSize: number;
+  available: Item[];
+  onApply: (size: number) => void;
+}) {
+  const t = useT();
+  const cells = new Set(available.map((i) => `${primaryValueId(i)}|${i.perspective}`)).size;
+  if (!participants || !perPerson || !threshold) {
+    return (
+      <div className="pool-suggestion">
+        <h3>{t('Vorschlag zur Poolgrösse')}</h3>
+        <p className="muted small">
+          {t(
+            'Geben Sie Fragen je Person und erwartete Teilnehmende an, um einen Vorschlag zu erhalten.',
+          )}
+        </p>
+      </div>
+    );
+  }
+  const s = suggestPoolSize({
+    participants,
+    perPerson,
+    threshold,
+    available: available.length,
+    cells,
+  });
+  const current = expectedAnswersPerItem(participants, perPerson, poolSize);
+  return (
+    <div className="pool-suggestion">
+      <h3>{t('Vorschlag zur Poolgrösse')}</h3>
+      {s ? (
+        <>
+          <p>
+            {tx('Empfohlen: {size} – jede Frage wird im Schnitt von {n} Personen beantwortet.', {
+              size: <strong>{t('{n} Fragen', { n: s.size })}</strong>,
+              n: fmt1(s.answersPerItem),
+            })}
+          </p>
+          {s.limit === 'ALL' && (
+            <p className="muted small">
+              {t('Mit allen {n} freigegebenen Fragen erreicht jede Frage die Schwelle.', {
+                n: available.length,
+              })}
+            </p>
+          )}
+          {s.limit === 'MIN_PER_PERSON' && (
+            <p className="muted small">
+              {t(
+                'Bei so wenigen Teilnehmenden erreicht keine Poolgrösse {n} Antworten je Frage. Weniger Fragen je Person oder ein Pool so gross wie die Fragen je Person (alle erhalten dieselben Fragen) machen die Ergebnisse vergleichbarer.',
+                { n: threshold },
+              )}
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="muted small">{t('Es gibt noch keine freigegebenen Fragen.')}</p>
+      )}
+      {current !== null && (
+        <p className={`small ${current < threshold ? 'warn-text' : 'muted'}`}>
+          {t('Aktueller Pool: {pool} Fragen – im Schnitt {n} Antworten je Frage.', {
+            pool: poolSize,
+            n: fmt1(current),
+          })}
+        </p>
+      )}
+      <p className="muted small">
+        {t(
+          'Ergebnisse erscheinen je Wert und Perspektive. Ein kleinerer Pool macht sie vergleichbarer, weil jede Frage von mehr Personen beantwortet wird; die übrigen Fragen lassen sich in späteren Kampagnen einsetzen.',
+        )}
+      </p>
+      {s && s.size !== poolSize && (
+        <div className="actions">
+          <button type="button" className="secondary" onClick={() => onApply(s.size)}>
+            {t('Vorschlag übernehmen ({n} Fragen)', { n: s.size })}
+          </button>
+          <span className="muted small">
+            {t(
+              'Wählt ausgewogen nach Wert, Perspektive, Fokussatz und Art. Danach „Pool speichern“.',
+            )}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -524,6 +685,24 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
           <dd>{campaign.itemsPerParticipant}</dd>
           <dt>{t('Anonymitätsschwelle')}</dt>
           <dd>{t('{n} Antworten', { n: campaign.anonymityThreshold })}</dd>
+          {campaign.expectedParticipants !== null && campaign.itemsPerParticipant !== null && (
+            <>
+              <dt>{t('Erwartete Teilnehmende')}</dt>
+              <dd>
+                {campaign.expectedParticipants}
+                {' · '}
+                {t('im Schnitt {n} Antworten je Frage', {
+                  n: fmt1(
+                    expectedAnswersPerItem(
+                      campaign.expectedParticipants,
+                      campaign.itemsPerParticipant,
+                      campaign.poolSize,
+                    ) ?? 0,
+                  ),
+                })}
+              </dd>
+            </>
+          )}
           <dt>{t('Aktiviert')}</dt>
           <dd>
             {campaign.activatedAt && new Date(campaign.activatedAt).toLocaleString(intlLocale())}

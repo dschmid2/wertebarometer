@@ -110,6 +110,8 @@ export interface SurveyItemDto {
   perspective: Perspective;
   /** Übersetzungen des Fragetexts (13.8); deutsch ist `text`. */
   translations: Translations<'text'>;
+  /** Ersatzfrage, weil die Person bei einer anderen Frage „Betrifft mich nicht“ wählte (16.6). */
+  extra?: boolean;
 }
 
 export type OpenSurveyResult =
@@ -153,7 +155,7 @@ async function campaignForToken(sql: Sql | Tx, token: string, lock = false) {
 }
 
 /** Aktive (nicht deaktivierte) Snapshot-Items der Kampagne, optional eingeschränkt. */
-interface PoolItem extends SurveyItemDto {
+interface PoolItem extends Omit<SurveyItemDto, 'extra'> {
   /** Wert mit der höchsten Gewichtung; Grundlage der ausgewogenen Ziehung (8.18). */
   primaryValueId: string;
 }
@@ -177,12 +179,16 @@ async function activeCount(sql: Sql | Tx, campaignId: string) {
 }
 
 /** Nur die für Teilnehmende bestimmten Felder ausgeben. */
-const toDto = ({ id, text, itemType, perspective, translations }: PoolItem): SurveyItemDto => ({
+const toDto = (
+  { id, text, itemType, perspective, translations }: PoolItem,
+  extra = false,
+): SurveyItemDto => ({
   id,
   text,
   itemType,
   perspective,
   translations,
+  ...(extra ? { extra: true } : {}),
 });
 
 export async function openSurvey(
@@ -202,8 +208,8 @@ export async function openSurvey(
     if (marker) return { state: 'ALREADY_PARTICIPATED' };
 
     // Bestehende Teilmenge wiederverwenden, ohne inzwischen deaktivierte Items (8.11, 8.12)
-    const [session] = await tx<{ drawn: string[] }[]>`
-      select drawn_snapshot_item_ids as drawn from survey_session
+    const [session] = await tx<{ drawn: string[]; extra: string[] }[]>`
+      select drawn_snapshot_item_ids as drawn, extra_snapshot_item_ids as extra from survey_session
       where campaign_id = ${c.id} and access_key_hash = ${hash}`;
     if (session) {
       const items = await activeItems(tx, c.id, session.drawn);
@@ -212,7 +218,7 @@ export async function openSurvey(
         state: 'OK',
         campaignId: c.id,
         title: c.title,
-        items: inOrder(items, session.drawn),
+        items: inOrder(items, session.drawn, new Set(session.extra)),
         poolSize: await activeCount(tx, c.id),
       };
     }
@@ -240,10 +246,84 @@ export async function openSurvey(
   });
 }
 
-const inOrder = (items: PoolItem[], order: string[]) => {
+const inOrder = (items: PoolItem[], order: string[], extra = new Set<string>()) => {
   const byId = new Map(items.map((i) => [i.id, i]));
-  return order.flatMap((id) => (byId.has(id) ? [toDto(byId.get(id)!)] : []));
+  return order.flatMap((id) => (byId.has(id) ? [toDto(byId.get(id)!, extra.has(id))] : []));
 };
+
+const replaceSchema = participantCodeSchema.extend({ snapshotItemId: z.uuid() });
+
+export type ReplaceResult =
+  | { state: 'OK'; item: SurveyItemDto }
+  /** Für diese Frage wurde schon eine Ersatzfrage gezogen, oder der Pool ist ausgeschöpft. */
+  | { state: 'NONE' }
+  | { state: 'UNAVAILABLE' }
+  | { state: 'ALREADY_PARTICIPATED' };
+
+/**
+ * Ersatzfrage bei „Betrifft mich nicht“ (16.4–16.7): Wählt die Person bei einer Frage
+ * „Betrifft mich nicht“, zieht der Server eine weitere, noch nicht gezogene Frage aus dem Pool –
+ * bevorzugt mit demselben Hauptwert und derselben Perspektive, damit die Auswahl ausgewogen
+ * bleibt. Je Frage höchstens einmal; insgesamt höchstens so viele wie Fragen je Person. Die
+ * Ersatzfrage wird Teil der Sitzung und muss wie jede andere beantwortet werden.
+ */
+export async function drawReplacement(
+  sql: Sql,
+  token: string,
+  body: unknown,
+): Promise<ReplaceResult> {
+  const { code, snapshotItemId } = replaceSchema.parse(body);
+  return sql.begin(async (tx) => {
+    const c = await campaignForToken(tx, token);
+    if (c.status !== 'AKTIV') return { state: 'UNAVAILABLE' };
+    const hash = participantHash(c.id, code);
+    const [marker] = await tx`
+      select 1 from participant_marker
+      where campaign_id = ${c.id} and code_hash = ${hash} and status = 'TEILGENOMMEN'`;
+    if (marker) return { state: 'ALREADY_PARTICIPATED' };
+    const [session] = await tx<{ drawn: string[]; extra: string[]; replaced: string[] }[]>`
+      select drawn_snapshot_item_ids as drawn, extra_snapshot_item_ids as extra,
+             replaced_snapshot_item_ids as replaced
+      from survey_session
+      where campaign_id = ${c.id} and access_key_hash = ${hash}
+      for update`;
+    if (!session) {
+      throw new AppError(
+        409,
+        'SESSION_MISSING',
+        'Die Umfrage wurde in diesem Browser noch nicht geöffnet. Bitte laden Sie die Seite neu.',
+      );
+    }
+    if (!session.drawn.includes(snapshotItemId)) {
+      throw new AppError(422, 'ITEM_NOT_IN_SUBSET', 'Die Antwort enthält eine fremde Frage.');
+    }
+    const limit = c.itemsPerParticipant ?? 0;
+    if (session.replaced.includes(snapshotItemId) || session.extra.length >= limit) {
+      return { state: 'NONE' };
+    }
+    const pool = await activeItems(tx, c.id);
+    const source = pool.find((i) => i.id === snapshotItemId);
+    const drawn = new Set(session.drawn);
+    const candidates = pool.filter((i) => !drawn.has(i.id));
+    const tiers = [
+      (i: PoolItem) =>
+        i.primaryValueId === source?.primaryValueId && i.perspective === source?.perspective,
+      (i: PoolItem) => i.primaryValueId === source?.primaryValueId,
+      (i: PoolItem) => i.perspective === source?.perspective,
+      () => true,
+    ];
+    const tier = tiers.map((f) => candidates.filter(f)).find((list) => list.length > 0);
+    if (!tier) return { state: 'NONE' };
+    const pick = tier[randomInt(0, tier.length)]!;
+    await tx`
+      update survey_session
+      set drawn_snapshot_item_ids = array_append(drawn_snapshot_item_ids, ${pick.id}::uuid),
+          extra_snapshot_item_ids = array_append(extra_snapshot_item_ids, ${pick.id}::uuid),
+          replaced_snapshot_item_ids = array_append(replaced_snapshot_item_ids, ${snapshotItemId}::uuid)
+      where campaign_id = ${c.id} and access_key_hash = ${hash}`;
+    return { state: 'OK', item: toDto(pick, true) };
+  });
+}
 
 const submitSchema = participantCodeSchema.extend(answerSubmissionSchema.shape);
 
@@ -332,6 +412,9 @@ export function surveyRouter(sql: () => Sql): Router {
   const r = Router();
   r.post('/survey/:token/open', async (req, res) => {
     res.json(await openSurvey(sql(), String(req.params.token), req.body));
+  });
+  r.post('/survey/:token/replace', async (req, res) => {
+    res.json(await drawReplacement(sql(), String(req.params.token), req.body));
   });
   r.post('/survey/:token/submit', async (req, res) => {
     const result = await submitAnswer(sql(), String(req.params.token), req.body);

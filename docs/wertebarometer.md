@@ -36,6 +36,8 @@ Eine Kampagne ist eine konkrete Befragungsrunde. Festgelegt werden
 - wie viele **Fragen pro Person** gezogen werden,
 - die **Anonymitätsschwelle**: Ergebnisse werden erst angezeigt, wenn genügend Personen teilgenommen haben.
 
+Die Schwelle gilt je Wert und Perspektive, nicht je Frage. Bei kleinen Gruppen lohnt trotzdem ein **kleinerer Pool**: Je weniger Fragen, desto mehr Personen beantworten jede einzelne, und desto weniger hängt das Ergebnis von der Zufallsauswahl ab. Gibt man die **erwarteten Teilnehmenden** an, schlägt das Wertebarometer eine Poolgrösse vor – so, dass jede Frage im Schnitt mindestens so viele Antworten erhält wie die Anonymitätsschwelle – und wählt die Fragen auf Wunsch ausgewogen aus.
+
 Beim Aktivieren werden die Fragen der Kampagne eingefroren. Spätere Änderungen am Fragenkatalog verfälschen so keine laufende Befragung.
 
 ### 4. Link verteilen und teilnehmen
@@ -44,7 +46,7 @@ Die Kampagne erhält einen **Umfragelink**, der per E-Mail, Chat oder Intranet v
 
 - erhält eine **zufällige, ausgewogene Auswahl** aus dem Fragenpool: Alle Werte und Perspektiven kommen möglichst gleich oft vor,
 - bewertet jede Aussage stufenlos auf einer **Skala von 1 bis 5** (von «trifft gar nicht zu» bis «trifft voll zu»),
-- kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde,
+- kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde; dafür erhält die Person nach Möglichkeit eine **Zusatzfrage**, damit sie trotzdem auf die vorgesehene Zahl von Antworten kommt,
 - kann zu jeder Frage einen optionalen **Kommentar** hinterlassen.
 
 Jede Person kann pro Kampagne einmal teilnehmen. Eine angefangene Befragung lässt sich auf demselben Gerät fortsetzen.

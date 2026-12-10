@@ -22,6 +22,8 @@ export interface CampaignSummaryDto {
   status: CampaignStatus;
   itemsPerParticipant: number | null;
   anonymityThreshold: number;
+  /** Erwartete Teilnehmende (16.1), Grundlage des Pool-Vorschlags. */
+  expectedParticipants: number | null;
   poolSize: number;
   activatedAt: string | null;
   closedAt: string | null;
@@ -53,6 +55,7 @@ interface CampaignRow {
   status: CampaignStatus;
   itemsPerParticipant: number | null;
   anonymityThreshold: number;
+  expectedParticipants: number | null;
   activatedAt: Date | null;
   closedAt: Date | null;
   poolSize: number;
@@ -66,6 +69,7 @@ const toSummary = (r: CampaignRow): CampaignSummaryDto => ({
   status: r.status,
   itemsPerParticipant: r.itemsPerParticipant,
   anonymityThreshold: r.anonymityThreshold,
+  expectedParticipants: r.expectedParticipants,
   poolSize: r.poolSize,
   activatedAt: r.activatedAt?.toISOString() ?? null,
   closedAt: r.closedAt?.toISOString() ?? null,
@@ -76,6 +80,7 @@ async function loadCampaigns(sql: Sql | Tx, org: string, id?: string): Promise<C
     select c.id, c.title, to_char(c.start_date, 'YYYY-MM-DD') as "startDate",
            to_char(c.end_date, 'YYYY-MM-DD') as "endDate", c.status,
            c.items_per_participant as "itemsPerParticipant", c.anonymity_threshold as "anonymityThreshold",
+           c.expected_participants as "expectedParticipants",
            c.activated_at as "activatedAt", c.closed_at as "closedAt",
            case when c.status = 'ENTWURF'
                 then (select count(*) from campaign_pool_item p where p.campaign_id = c.id)
@@ -188,7 +193,10 @@ async function lockDraft(tx: Tx, org: string, id: string): Promise<void> {
   }
 }
 
-/** Titel, Zeitraum, Fragen je Teilnehmer und Anonymitätsschwelle im Entwurf ändern (6.1–6.6, 6.28–6.30). */
+/**
+ * Titel, Zeitraum, Fragen je Teilnehmer, Anonymitätsschwelle und erwartete Teilnehmende im
+ * Entwurf ändern (6.1–6.6, 6.28–6.30, 16.1).
+ */
 export async function updateCampaignSettings(
   sql: Sql,
   org: string,
@@ -200,7 +208,8 @@ export async function updateCampaignSettings(
     await lockDraft(tx, org, id);
     await tx`
       update campaign set title = ${s.title.trim()}, start_date = ${s.startDate}, end_date = ${s.endDate},
-             items_per_participant = ${s.itemsPerParticipant}, anonymity_threshold = ${s.anonymityThreshold}
+             items_per_participant = ${s.itemsPerParticipant}, anonymity_threshold = ${s.anonymityThreshold},
+             expected_participants = ${s.expectedParticipants ?? null}
       where id = ${id}`;
   });
   return getCampaign(sql, org, id);
