@@ -588,4 +588,32 @@ export const FR: Record<string, string> = {
   ' · alle beantworten alle': ' · tous répondent à tout',
   'Bitte eine gültige Auswahl der Fragen wählen.':
     'Veuillez choisir une sélection de questions valide.',
+  'Alle Teilnehmenden': 'Tous les participants',
+  'Umfrage-Links': 'Liens d’enquête',
+  'Erzeugen Sie für jeden Teilnehmerkreis einen eigenen Link, zum Beispiel für interne und externe Mitarbeitende. In der Auswertung können Sie die Kreise dann getrennt oder gemeinsam betrachten. Wer einen Link hat, kann teilnehmen – verteilen Sie ihn nur an den vorgesehenen Personenkreis.':
+    'Créez un lien distinct pour chaque groupe de participants, par exemple pour les collaborateurs internes et externes. Dans l’évaluation, vous pourrez ensuite consulter les groupes séparément ou ensemble. Toute personne disposant d’un lien peut participer – ne le diffusez qu’au groupe de personnes prévu.',
+  'Name des Teilnehmerkreises': 'Nom du groupe de participants',
+  'Weiterer Teilnehmerkreis': 'Autre groupe de participants',
+  'z. B. Externe Mitarbeitende': 'p. ex. collaborateurs externes',
+  'Wer mehrere Links derselben Kampagne im selben Browser öffnet, nimmt nur einmal teil – im Teilnehmerkreis des zuerst geöffneten Links.':
+    'Une personne qui ouvre plusieurs liens de la même campagne dans le même navigateur ne participe qu’une fois – dans le groupe du lien ouvert en premier.',
+  'Antworten: weniger als {n}': 'Réponses : moins de {n}',
+  'Antworten: {n}': 'Réponses : {n}',
+  Umbenennen: 'Renommer',
+  'Umfrage-Link für {name}': 'Lien d’enquête pour {name}',
+  'Erzeugt am {date}.': 'Créé le {date}.',
+  'Link deaktivieren? Über diesen Link kann danach niemand mehr teilnehmen. Die Antworten des Teilnehmerkreises bleiben in der Auswertung.':
+    'Désactiver le lien ? Plus personne ne pourra participer via ce lien. Les réponses du groupe restent dans l’évaluation.',
+  'Link deaktivieren': 'Désactiver le lien',
+  'Der Link ist deaktiviert.': 'Le lien est désactivé.',
+  'weniger als {n}': 'moins de {n}',
+  Teilnehmerkreise: 'Groupes de participants',
+  'Alle gemeinsam': 'Tous ensemble',
+  'Die Auswertung zeigt alle Teilnehmerkreise gemeinsam. Getrennt auswerten lässt sie sich erst, wenn jeder Kreis keine oder mindestens {n} Antworten hat – sonst liessen sich die Antworten eines kleinen Kreises aus der Differenz ablesen.':
+    'L’évaluation présente tous les groupes ensemble. Une évaluation séparée n’est possible que lorsque chaque groupe compte zéro ou au moins {n} réponses – sinon, les réponses d’un petit groupe pourraient être déduites par différence.',
+  'Der Name des Teilnehmerkreises muss 1 bis 100 Zeichen lang sein.':
+    'Le nom du groupe de participants doit comporter entre 1 et 100 caractères.',
+  'Diesen Teilnehmerkreis gibt es in der Kampagne schon.':
+    'Ce groupe de participants existe déjà dans la campagne.',
+  'Der Teilnehmerkreis wurde nicht gefunden.': 'Le groupe de participants est introuvable.',
 };

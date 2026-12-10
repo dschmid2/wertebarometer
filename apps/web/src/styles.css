@@ -1854,3 +1854,57 @@ li .translations {
 .input-narrow {
   width: 96px;
 }
+
+/* Teilnehmerkreise mit eigenem Umfrage-Link (17.1) */
+.group-link {
+  border: 1px solid var(--ka-ink-12);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+.group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.group-head h3 {
+  margin: 0;
+}
+.group-head .icon-button {
+  margin-left: auto;
+}
+.group-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+.group-actions > span {
+  margin-right: auto;
+}
+.group-add {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+.group-add label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 16rem;
+}
+.group-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.group-filter label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

@@ -33,6 +33,22 @@ export interface CampaignEvaluationDto {
     anonymityThreshold: number;
   };
   evaluation: CampaignEvaluation;
+  /** Teilnehmerkreise mit geschützter Anzahl (17.7). */
+  groups: EvaluationGroupDto[];
+  /**
+   * Ob nach Kreisen gefiltert werden darf: nur wenn jeder Kreis 0 oder mindestens t Antworten
+   * hat – sonst liesse sich ein kleiner Kreis als Differenz herausrechnen (17.6).
+   */
+  groupFilterAvailable: boolean;
+  /** Tatsächlich ausgewertete Kreise; leer = alle. */
+  selectedGroupIds: string[];
+}
+
+export interface EvaluationGroupDto {
+  id: string;
+  name: string;
+  participations: number | null;
+  belowThreshold: boolean;
 }
 
 interface CampaignHead {
@@ -60,7 +76,12 @@ async function loadHeads(sql: Sql, org: string, filter: { id?: string; closedOnl
  * Lädt Snapshot und Antworten einer Kampagne und berechnet das Anzeigemodell. Namen der Werte
  * und Fragetexte erscheinen in der gewünschten Sprache, sonst deutsch wie im Snapshot (13).
  */
-async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<CampaignEvaluation> {
+async function evaluate(
+  sql: Sql,
+  head: CampaignHead,
+  locale: Locale,
+  groupIds: string[] = [],
+): Promise<CampaignEvaluation> {
   if (head.status === 'ENTWURF') return { state: 'ENTWURF' };
 
   const items = await sql<
@@ -86,6 +107,7 @@ async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<C
     where si.campaign_id = ${head.id}
     group by si.id, i.id`;
 
+  const inGroups = groupIds.length > 0 ? sql`and p.group_id = any(${groupIds}::uuid[])` : sql``;
   const answers = await sql<
     {
       participationId: string;
@@ -99,9 +121,10 @@ async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<C
            a.snapshot_item_id as "snapshotItemId", a.rating, a.comment
     from participation p
     join answer_item a on a.participation_id = p.id
-    where p.campaign_id = ${head.id}`;
-  const [{ count: participationCount } = { count: 0 }] = await sql<{ count: number }[]>`
-    select count(*)::int as count from participation where campaign_id = ${head.id}`;
+    where p.campaign_id = ${head.id} ${inGroups}`;
+  const all = await sql<{ id: string; submissionSeq: number; groupId: string | null }[]>`
+    select id, submission_seq as "submissionSeq", group_id as "groupId" from participation p
+    where p.campaign_id = ${head.id} ${inGroups}`;
 
   const values = new Map<string, string>();
   const snapshotItems: SnapshotItemInput[] = items.map((i) => {
@@ -119,24 +142,16 @@ async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<C
     string,
     ParticipationInput & { ratings: ParticipationInput['ratings'][number][] }
   >();
+  // Auch Abgaben ohne Antworten zählen als Teilnahme.
+  for (const s of all) byParticipation.set(s.id, { ...s, ratings: [] });
   for (const a of answers) {
-    let p = byParticipation.get(a.participationId);
-    if (!p) {
-      p = { id: a.participationId, submissionSeq: a.submissionSeq, ratings: [] };
-      byParticipation.set(a.participationId, p);
-    }
+    const p = byParticipation.get(a.participationId);
+    if (!p) continue;
     p.ratings.push({
       snapshotItemId: a.snapshotItemId,
       rating: a.rating === null ? null : Number(a.rating),
       comment: a.comment,
     });
-  }
-  // Abgaben ohne Antworten zählen dennoch als Teilnahme.
-  if (byParticipation.size < participationCount) {
-    const seqs = await sql<{ id: string; submissionSeq: number }[]>`
-      select id, submission_seq as "submissionSeq" from participation where campaign_id = ${head.id}`;
-    for (const s of seqs)
-      if (!byParticipation.has(s.id)) byParticipation.set(s.id, { ...s, ratings: [] });
   }
 
   const result = computeCampaignResult({
@@ -154,10 +169,31 @@ export async function getCampaignEvaluation(
   org: string,
   id: string,
   locale: Locale = DEFAULT_LOCALE,
+  requestedGroupIds: string[] = [],
 ): Promise<CampaignEvaluationDto> {
   const [head] = await loadHeads(sql, org, { id });
   if (!head) throw notFound('Die Kampagne');
-  return { campaign: head, evaluation: await evaluate(sql, head, locale) };
+  const t = head.anonymityThreshold;
+  const rows = await sql<{ id: string; name: string; n: number }[]>`
+    select g.id, g.name, (select count(*) from participation p where p.group_id = g.id)::int as n
+    from campaign_group g where g.campaign_id = ${head.id}
+    order by g.created_at, g.name`;
+  const groups = rows.map((g) => {
+    const below = g.n > 0 && g.n < t;
+    return { id: g.id, name: g.name, participations: below ? null : g.n, belowThreshold: below };
+  });
+  const groupFilterAvailable = rows.length > 1 && rows.every((g) => g.n === 0 || g.n >= t);
+  const known = new Set(rows.map((g) => g.id));
+  let selected = groupFilterAvailable ? requestedGroupIds.filter((g) => known.has(g)) : [];
+  // Alle Kreise gewählt = kein Filter
+  if (selected.length === rows.length) selected = [];
+  return {
+    campaign: head,
+    evaluation: await evaluate(sql, head, locale, selected),
+    groups,
+    groupFilterAvailable,
+    selectedGroupIds: selected,
+  };
 }
 
 /** Verlauf aller Werte über die abgeschlossenen Kampagnen der Unternehmung (10.4, 10.15). */
@@ -179,7 +215,14 @@ export function evaluationRouter(sql: () => Sql): Router {
   const r = Router();
   const role = requireRole('KAMPAGNEN');
   r.get('/campaigns/:id/evaluation', role, async (req, res) => {
-    res.json(await getCampaignEvaluation(sql(), orgId(req), String(req.params.id), localeOf(req)));
+    const raw = typeof req.query.groups === 'string' ? req.query.groups : '';
+    const groups = raw
+      .split(',')
+      .map((g) => g.trim())
+      .filter((g) => /^[0-9a-f-]{36}$/i.test(g));
+    res.json(
+      await getCampaignEvaluation(sql(), orgId(req), String(req.params.id), localeOf(req), groups),
+    );
   });
   r.get('/evaluation/trends', role, async (req, res) => {
     res.json(await getValueTrends(sql(), orgId(req), localeOf(req)));

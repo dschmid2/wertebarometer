@@ -13,6 +13,7 @@ import {
   type ValueEvaluation,
 } from '@kb/shared';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Bar, BarChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiFetch } from '../lib/api';
@@ -39,15 +40,31 @@ interface EvaluationResponse {
     anonymityThreshold: number;
   };
   evaluation: CampaignEvaluation;
+  groups: EvaluationGroup[];
+  groupFilterAvailable: boolean;
+  selectedGroupIds: string[];
+}
+
+interface EvaluationGroup {
+  id: string;
+  name: string;
+  participations: number | null;
+  belowThreshold: boolean;
 }
 
 /** Auswertung einer Kampagne auf Ebene der Werte und Perspektiven (Anforderung 10). */
 export function EvaluationPage() {
   const t = useT();
   const { id = '' } = useParams();
+  // Leere Auswahl = alle Teilnehmerkreise gemeinsam (17.5)
+  const [selected, setSelected] = useState<string[]>([]);
   const q = useQuery({
-    queryKey: ['evaluation', id],
-    queryFn: () => apiFetch<EvaluationResponse>(`/admin/campaigns/${id}/evaluation`),
+    queryKey: ['evaluation', id, selected],
+    queryFn: () =>
+      apiFetch<EvaluationResponse>(
+        `/admin/campaigns/${id}/evaluation${selected.length ? `?groups=${selected.join(',')}` : ''}`,
+      ),
+    placeholderData: (prev) => prev,
   });
   if (q.isLoading) return <p className="muted">{t('Laden …')}</p>;
   if (q.error || !q.data) return <p className="error">{firstError(q.error)}</p>;
@@ -71,8 +88,78 @@ export function EvaluationPage() {
           </p>
         </div>
       </div>
+      {q.data.groups.length > 1 && (
+        <GroupFilter
+          data={q.data}
+          selected={selected}
+          onChange={setSelected}
+          loading={q.isFetching}
+        />
+      )}
       <EvaluationBody ev={ev} />
     </section>
+  );
+}
+
+/** Auswahl der Teilnehmerkreise; nur bei Schutz vor Differenzbildung verfügbar (17.5, 17.6). */
+function GroupFilter({
+  data,
+  selected,
+  onChange,
+  loading,
+}: {
+  data: EvaluationResponse;
+  selected: string[];
+  onChange: (ids: string[]) => void;
+  loading: boolean;
+}) {
+  const t = useT();
+  const threshold = data.campaign.anonymityThreshold;
+  const active = new Set(selected);
+  const all = selected.length === 0;
+  const toggle = (id: string) => {
+    const next = new Set(all ? [] : selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onChange(next.size === data.groups.length ? [] : [...next]);
+  };
+  const count = (g: EvaluationGroup) =>
+    g.belowThreshold ? t('weniger als {n}', { n: threshold }) : String(g.participations ?? 0);
+
+  return (
+    <div className="panel">
+      <h2>{t('Teilnehmerkreise')}</h2>
+      {data.groupFilterAvailable ? (
+        <div className="group-filter" aria-busy={loading}>
+          <label>
+            <input type="checkbox" checked={all} onChange={() => onChange([])} />
+            {t('Alle gemeinsam')}
+          </label>
+          {data.groups.map((g) => (
+            <label key={g.id}>
+              <input
+                type="checkbox"
+                checked={!all && active.has(g.id)}
+                onChange={() => toggle(g.id)}
+              />
+              {g.name} <span className="muted small">({count(g)})</span>
+            </label>
+          ))}
+        </div>
+      ) : (
+        <>
+          <p className="muted small">
+            {data.groups.map((g) => `${g.name}: ${count(g)}`).join(' · ')}
+          </p>
+          <p className="info">
+            {t(
+              'Die Auswertung zeigt alle Teilnehmerkreise gemeinsam. Getrennt auswerten lässt sie sich erst, wenn jeder Kreis keine oder mindestens {n} Antworten hat – sonst liessen sich die Antworten eines kleinen Kreises aus der Differenz ablesen.',
+              { n: threshold },
+            )}
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 

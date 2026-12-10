@@ -278,6 +278,28 @@ describe('Kampagnenergebnis (Anforderung 9 und 10)', () => {
     );
   });
 
+  it('Feature: wertebarometer, Property 30: Zwischenstufen je Teilnehmerkreis, Gesamt = Vereinigung', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.constantFrom('a', 'b', 'c'), { maxLength: 40 }),
+        fc.integer({ min: 2, max: 6 }),
+        (groups, t) => {
+          const ps = groups.map((g, i) => ({ submissionSeq: i + 1, groupId: g }));
+          const all = selectIncludedParticipations(ps, 'AKTIV', t);
+          for (const g of ['a', 'b', 'c']) {
+            const own = ps.filter((p) => p.groupId === g);
+            const inc = all.filter((p) => p.groupId === g);
+            expect(inc.length).toBe(Math.floor(own.length / t) * t);
+            expect(inc).toEqual(own.slice(0, inc.length));
+            // Sicht des Kreises = sein Anteil an der Gesamtsicht
+            expect(selectIncludedParticipations(own, 'AKTIV', t)).toEqual(inc);
+          }
+        },
+      ),
+      RUNS,
+    );
+  });
+
   it('Feature: wertebarometer, Property 28: Zwischenauswertung ändert sich nur in Stufen der Schwelle', () => {
     fc.assert(
       fc.property(campaignArb, fc.integer({ min: 3, max: 6 }), ({ items, participations }, t) => {

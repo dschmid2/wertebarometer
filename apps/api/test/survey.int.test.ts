@@ -41,6 +41,14 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     post: (url: string, body: object = {}) => request(app).post(url).set(HDR).send(body),
     put: (url: string, body: object) => request(app).put(url).set(HDR).send(body),
   };
+  /** Neuer Teilnehmerkreis; liefert den Token seines Links. */
+  async function newLink(campaignId: string, name = 'Alle Teilnehmenden') {
+    const res = await admin.post(`/api/admin/campaigns/${campaignId}/groups`, { name });
+    const g = (res.body as { name: string; link: { token: string } | null }[]).find(
+      (x) => x.name === name,
+    );
+    return g!.link!.token;
+  }
   const open = (token: string, code = CODE_A) =>
     request(app).post(`/api/public/survey/${token}/open`).send({ code });
   const submit = (token: string, answers: object[], code = CODE_A) =>
@@ -74,7 +82,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     return c.id as string;
   }
 
-  it('erzeugt nur für aktive Kampagnen einen Link und ersetzt ihn (7.2, 7.15, 7.16)', async () => {
+  it('erzeugt nur für aktive Kampagnen Links je Teilnehmerkreis und ersetzt sie (7.2, 7.15, 17.1)', async () => {
     const draft = (
       await admin.post('/api/admin/campaigns', {
         title: 'Entwurf',
@@ -82,30 +90,53 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
         endDate: '2026-12-20',
       })
     ).body;
-    expect((await admin.post(`/api/admin/campaigns/${draft.id}/link`)).body.code).toBe(
-      'CAMPAIGN_NOT_ACTIVE',
-    );
+    expect(
+      (await admin.post(`/api/admin/campaigns/${draft.id}/groups`, { name: 'Intern' })).body.code,
+    ).toBe('CAMPAIGN_NOT_ACTIVE');
     const id = await activeCampaign();
-    expect((await admin.get(`/api/admin/campaigns/${id}/link`)).body).toBeNull();
-    const first = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token as string;
+    expect((await admin.get(`/api/admin/campaigns/${id}/groups`)).body).toEqual([]);
+    const first = await newLink(id, 'Intern');
     expect(first).toMatch(/^[A-Za-z0-9_-]{24}$/);
-    expect((await admin.get(`/api/admin/campaigns/${id}/link`)).body.token).toBe(first);
+    const ext = await newLink(id, 'Extern');
+    expect(ext).not.toBe(first);
+    const dup = await admin.post(`/api/admin/campaigns/${id}/groups`, { name: ' intern ' });
+    expect(dup.body.code).toBe('DUPLICATE_GROUP');
+    const groups = (await admin.get(`/api/admin/campaigns/${id}/groups`)).body as {
+      id: string;
+      name: string;
+      link: { token: string };
+    }[];
+    expect(groups.map((g) => g.name)).toEqual(['Intern', 'Extern']);
     expect((await open(first)).body.state).toBe('OK');
 
-    const second = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token as string;
+    const intern = groups[0]!.id;
+    const replaced = (await admin.post(`/api/admin/campaigns/${id}/groups/${intern}/link`))
+      .body as { id: string; link: { token: string } }[];
+    const second = replaced.find((g) => g.id === intern)!.link.token;
     expect(second).not.toBe(first);
     const old = await open(first);
     expect(old.status).toBe(404);
     expect(old.body.code).toBe('INVALID_LINK');
     expect((await open('gibt-es-nicht')).body.code).toBe('INVALID_LINK');
     // Teilnahmekennung gilt je Kampagne, unabhängig vom Link (7.17)
-    const again = await open(second);
-    expect(again.body.state).toBe('OK');
+    expect((await open(second)).body.state).toBe('OK');
+
+    // Umbenennen und Deaktivieren
+    const renamed = await admin.put(`/api/admin/campaigns/${id}/groups/${intern}`, {
+      name: 'Mitarbeitende',
+    });
+    expect(renamed.body[0].name).toBe('Mitarbeitende');
+    const revoked = await request(app)
+      .delete(`/api/admin/campaigns/${id}/groups/${intern}/link`)
+      .set(HDR);
+    expect(revoked.body[0].link).toBeNull();
+    expect((await open(second)).body.code).toBe('INVALID_LINK');
+    expect((await open(ext, CODE_B)).body.state).toBe('OK');
   });
 
   it('zieht beim ersten Öffnen eine Teilmenge und liefert danach dieselbe (8.1, 8.11)', async () => {
     const id = await activeCampaign();
-    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const token = await newLink(id);
     const a1 = (await open(token)).body;
     expect(a1.items).toHaveLength(3);
     expect(a1.items[0]).toHaveProperty('perspective');
@@ -122,7 +153,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
 
   it('verlangt alle Bewertungen, speichert anonym und verhindert Mehrfachabgabe (8.5–8.10)', async () => {
     const id = await activeCampaign();
-    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const token = await newLink(id);
     const items = (await open(token)).body.items as { id: string }[];
 
     const missing = await submit(token, [{ snapshotItemId: items[0]!.id, rating: 3 }]);
@@ -152,11 +183,18 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
       { rating: 4.26, comment: 'Gutes Beispiel' },
       { rating: 5, comment: null },
     ]);
-    // Antwort ohne Verweis auf Kennung/Link und nur mit Kalendertag (7.19)
+    // Antwort ohne Verweis auf Kennung/Link – nur Kreis und Kalendertag (7.19, 17.2)
     const cols = await sql<{ column_name: string }[]>`
       select column_name from information_schema.columns where table_name = 'participation'`;
     expect(cols.map((c) => c.column_name).sort()).toEqual(
-      ['campaign_id', 'drawn_snapshot_item_ids', 'id', 'submission_seq', 'submitted_on'].sort(),
+      [
+        'campaign_id',
+        'drawn_snapshot_item_ids',
+        'group_id',
+        'id',
+        'submission_seq',
+        'submitted_on',
+      ].sort(),
     );
     // Kennung nur als Hash, Sitzung gelöscht (8.14)
     const [marker] = await sql`select code_hash, status from participant_marker`;
@@ -180,7 +218,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
 
   it('akzeptiert „Betrifft mich nicht“ als Antwort ohne Bewertung (15.1–15.5)', async () => {
     const id = await activeCampaign();
-    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const token = await newLink(id);
     const codes = [CODE_A, CODE_B, 'cccccccccccccccccccccccccccccccc'];
     for (const code of codes) {
       const items = (await open(token, code)).body.items as { id: string }[];
@@ -219,7 +257,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
 
   it('zieht bei „Betrifft mich nicht“ je Frage einmal eine Ersatzfrage (16.4–16.7)', async () => {
     const id = await activeCampaign();
-    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const token = await newLink(id);
     const replace = (snapshotItemId: string, code = CODE_A) =>
       request(app).post(`/api/public/survey/${token}/replace`).send({ code, snapshotItemId });
     const items = (await open(token)).body.items as { id: string }[];
@@ -291,7 +329,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     const act = await admin.post(`/api/admin/campaigns/${c.id}/activate`);
     expect(act.status).toBe(200);
     expect(act.body.itemsPerParticipant).toBe(4);
-    const token = (await admin.post(`/api/admin/campaigns/${c.id}/link`)).body.token;
+    const token = await newLink(c.id);
     const a = (await open(token)).body;
     expect(a.items).toHaveLength(4);
     expect(a.replacements).toBe(false);
@@ -322,7 +360,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
 
   it('meldet bei nicht aktiver Kampagne einheitlich „nicht verfügbar" (7.11, 7.12, 8.8)', async () => {
     const id = await activeCampaign();
-    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const token = await newLink(id);
     const items = (await open(token)).body.items as { id: string }[];
     // Alle gezogenen Items deaktiviert → Absenden abgelehnt, nichts gespeichert
     await sql`update snapshot_item set deactivated_at = now() where id = any(${items.map((i) => i.id)}::uuid[])`;
@@ -376,7 +414,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
       selectionMode: 'ZUFALL',
     });
     await admin.post(`/api/admin/campaigns/${c.id}/activate`);
-    const token = (await admin.post(`/api/admin/campaigns/${c.id}/link`)).body.token;
+    const token = await newLink(c.id);
 
     for (let run = 0; run < 8; run++) {
       const code = `${'c'.repeat(30)}${run.toString().padStart(2, '0')}`;
@@ -394,9 +432,66 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     }
   });
 
+  it('ordnet Antworten dem Kreis zu und filtert die Auswertung nur mit Differenzschutz (17.2–17.7)', async () => {
+    const id = await activeCampaign();
+    const intern = await newLink(id, 'Intern');
+    const extern = await newLink(id, 'Extern');
+    const groups = (await admin.get(`/api/admin/campaigns/${id}/groups`)).body as {
+      id: string;
+      name: string;
+    }[];
+    const [gi, ge] = [groups[0]!.id, groups[1]!.id];
+    const code = (n: number) => String(n).padStart(32, '0');
+    const take = async (token: string, n: number, rating: number) => {
+      const items = (await open(token, code(n))).body.items as { id: string }[];
+      await submit(
+        token,
+        items.map((i) => ({ snapshotItemId: i.id, rating })),
+        code(n),
+      );
+    };
+    // Wer zuerst „Intern“ öffnet, bleibt in diesem Kreis – auch über den anderen Link (17.2)
+    await open(intern, code(1));
+    await take(extern, 1, 5);
+    for (const n of [2, 3]) await take(intern, n, 5);
+    await take(extern, 4, 1);
+    const byGroup = await sql<{ group_id: string; n: number }[]>`
+      select group_id, count(*)::int as n from participation group by group_id`;
+    expect(Object.fromEntries(byGroup.map((r) => [r.group_id, r.n]))).toEqual({ [gi]: 3, [ge]: 1 });
+
+    // Extern liegt unter der Schwelle 3: kein Filter, Anzahl nur als „unter der Schwelle“ (17.6, 17.7)
+    let res = (await admin.get(`/api/admin/campaigns/${id}/evaluation?groups=${gi}`)).body;
+    expect(res.groupFilterAvailable).toBe(false);
+    expect(res.selectedGroupIds).toEqual([]);
+    expect(res.groups).toEqual([
+      { id: gi, name: 'Intern', participations: 3, belowThreshold: false },
+      { id: ge, name: 'Extern', participations: null, belowThreshold: true },
+    ]);
+    // Zwischenauswertung in Stufen je Kreis: nur die 3 internen Antworten zählen (17.6)
+    expect(res.evaluation.state).toBe('OK');
+    expect(res.evaluation.includedParticipations).toBe(3);
+
+    for (const n of [5, 6]) await take(extern, n, 1);
+    res = (await admin.get(`/api/admin/campaigns/${id}/evaluation?groups=${ge}`)).body;
+    expect(res.groupFilterAvailable).toBe(true);
+    expect(res.selectedGroupIds).toEqual([ge]);
+    expect(res.evaluation.totalParticipations).toBe(3);
+    const score = (r: typeof res) =>
+      (Object.values(r.evaluation.values[0].perspectives) as { istScore: number | null }[]).find(
+        (c) => c.istScore !== null,
+      )?.istScore;
+    expect(score(res)).toBe(1);
+    const internOnly = (await admin.get(`/api/admin/campaigns/${id}/evaluation?groups=${gi}`)).body;
+    expect(score(internOnly)).toBe(5);
+    // Beide Kreise gewählt = gesamt
+    const both = (await admin.get(`/api/admin/campaigns/${id}/evaluation?groups=${gi},${ge}`)).body;
+    expect(both.selectedGroupIds).toEqual([]);
+    expect(both.evaluation.totalParticipations).toBe(6);
+  });
+
   it('verlangt für die Link-Verwaltung die Rolle Kampagnen-Administration', async () => {
     const id = await activeCampaign();
     await sql`update organization_member set roles = ${['WERTE']} where user_id = ${ADMIN.userId}`;
-    expect((await admin.post(`/api/admin/campaigns/${id}/link`)).status).toBe(403);
+    expect((await admin.post(`/api/admin/campaigns/${id}/groups`, { name: 'X' })).status).toBe(403);
   });
 });

@@ -53,6 +53,8 @@ La campagne reçoit un **lien de sondage**, diffusé par e-mail, chat ou intrane
 
 Chaque personne peut participer une fois par campagne. Une enquête commencée peut être poursuivie sur le même appareil.
 
+Plusieurs **groupes de participants** – par exemple collaborateurs internes et externes – peuvent être interrogés séparément : chaque groupe reçoit son propre lien. Les réponses sont attribuées au groupe, pas à la personne. Une personne qui ouvre plusieurs liens de la même campagne ne participe qu'une fois.
+
 ### 5. Évaluer
 
 Dès que le seuil d'anonymat est atteint, l'évaluation montre
@@ -63,6 +65,8 @@ Dès que le seuil d'anonymat est atteint, l'évaluation montre
 - les **commentaires** – avec la perspective et le texte de la question, pour savoir clairement à quoi ils se rapportent.
 
 Une évaluation intermédiaire est possible pendant que la campagne est en cours.
+
+S'il existe plusieurs groupes de participants, l'évaluation les présente d'abord ensemble ; des groupes individuels peuvent être sélectionnés. Cela n'est possible que lorsque chaque groupe compte zéro ou au moins autant de réponses que le seuil d'anonymat – sinon, les réponses d'un petit groupe pourraient être déduites par différence avec la vue d'ensemble.
 
 ### 6. Répéter et suivre l'évolution
 
