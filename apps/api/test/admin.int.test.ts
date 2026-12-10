@@ -821,6 +821,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
             text: 'Zu wenig Austausch',
             perspective: 'TEAM',
             itemText: 'Ich halte zugesagte Termine ein',
+            notApplicable: false,
           },
         ],
       });

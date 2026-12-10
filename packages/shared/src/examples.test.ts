@@ -5,6 +5,7 @@ import { applyAnonymityThreshold } from './evaluation.js';
 import { round2 } from './math.js';
 import {
   anonymityThresholdSchema,
+  answerSubmissionSchema,
   campaignInputSchema,
   externalItemSchema,
   itemInputSchema,
@@ -190,6 +191,7 @@ describe('Auswertung mit Schwelle (Beispiele)', () => {
         text: 'gut',
         perspective: 'SELBST',
         itemText: 'Ich halte Zusagen ein.',
+        notApplicable: false,
       }),
     });
   });
@@ -229,15 +231,101 @@ describe('Feinverteilung (Grafik)', () => {
   });
 });
 
+describe('„Betrifft mich nicht“ (15)', () => {
+  const items: SnapshotItemInput[] = [
+    {
+      id: 's1',
+      perspective: 'SELBST',
+      deactivatedAt: null,
+      text: 'Ich halte Zusagen ein.',
+      assignments: [{ valueId: 'v', weight: 100 }],
+    },
+    {
+      id: 't1',
+      perspective: 'TEAM',
+      deactivatedAt: null,
+      text: 'Im Team halten wir Zusagen ein.',
+      assignments: [{ valueId: 'v', weight: 100 }],
+    },
+  ];
+  /** n Teilnahmen: SELBST bewertet mit 4 oder N/A, TEAM immer N/A. */
+  const evaluate = (n: number, selbstNa: number) =>
+    applyAnonymityThreshold(
+      'ABGESCHLOSSEN',
+      5,
+      computeCampaignResult({
+        status: 'ABGESCHLOSSEN',
+        threshold: 5,
+        values: [{ id: 'v', name: 'Vertrauen' }],
+        snapshotItems: items,
+        participations: Array.from({ length: n }, (_, i) => ({
+          id: `p${i}`,
+          submissionSeq: i + 1,
+          ratings: [
+            i < selbstNa
+              ? { snapshotItemId: 's1', rating: null, comment: 'passt nicht' }
+              : { snapshotItemId: 's1', rating: 4 },
+            { snapshotItemId: 't1', rating: null },
+          ],
+        })),
+      }),
+    );
+
+  it('fliesst nicht in Score und Verteilung ein und wird gezählt (15.3, 15.4)', () => {
+    const ev = evaluate(10, 3);
+    if (ev.state !== 'OK') throw new Error('erwartet OK');
+    const v = ev.values[0]!;
+    expect(v.perspectives.SELBST).toMatchObject({
+      shown: true,
+      istScore: 4,
+      ratingCount: 7,
+      contributors: 7,
+      notApplicableCount: 3,
+    });
+    // Nur N/A in der Perspektive: keine Daten, aber die Anzahl ab der Schwelle.
+    expect(v.perspectives.TEAM).toEqual({
+      shown: false,
+      reason: 'KEINE_DATEN',
+      notApplicableCount: 10,
+    });
+    expect(v.gaps.selbstTeam).toBeNull();
+  });
+
+  it('zählt Teilnahmen mit N/A zur Gesamtzahl, nennt die Anzahl unter der Schwelle aber nicht', () => {
+    const ev = evaluate(5, 1);
+    if (ev.state !== 'OK') throw new Error('erwartet OK');
+    expect(ev.totalParticipations).toBe(5);
+    // Nur 4 Personen mit Bewertung in SELBST: unter der Schwelle.
+    expect(ev.values[0]!.perspectives.SELBST).toEqual({
+      shown: false,
+      reason: 'ZU_WENIGE_ANTWORTEN',
+    });
+  });
+
+  it('kennzeichnet Kommentare zu N/A-Antworten (15.5)', () => {
+    const ev = evaluate(10, 3);
+    if (ev.state !== 'OK') throw new Error('erwartet OK');
+    const c = ev.values[0]!.comments;
+    expect(c.shown && c.items.filter((x) => x.notApplicable)).toHaveLength(3);
+  });
+
+  it('das Schema akzeptiert null als Bewertung', () => {
+    const ok = answerSubmissionSchema.safeParse({
+      answers: [{ snapshotItemId: '00000000-0000-4000-8000-000000000009', rating: null }],
+    });
+    expect(ok.success).toBe(true);
+  });
+});
+
 describe('Kommentare mit Kontext (10.3)', () => {
   it('sortiert nach Perspektive, Frage und Text – unabhängig von der Abgabereihenfolge', async () => {
     const { sortComments } = await import('./scoring.js');
     const sorted = sortComments([
-      { text: 'b', perspective: 'FUEHRUNG', itemText: 'Frage A' },
-      { text: 'z', perspective: 'SELBST', itemText: 'Frage B' },
-      { text: 'a', perspective: 'SELBST', itemText: 'Frage B' },
-      { text: 'x', perspective: 'SELBST', itemText: 'Frage A' },
-      { text: 'c', perspective: 'TEAM', itemText: 'Frage A' },
+      { text: 'b', perspective: 'FUEHRUNG', itemText: 'Frage A', notApplicable: false },
+      { text: 'z', perspective: 'SELBST', itemText: 'Frage B', notApplicable: false },
+      { text: 'a', perspective: 'SELBST', itemText: 'Frage B', notApplicable: false },
+      { text: 'x', perspective: 'SELBST', itemText: 'Frage A', notApplicable: false },
+      { text: 'c', perspective: 'TEAM', itemText: 'Frage A', notApplicable: false },
     ]);
     expect(sorted.map((c) => `${c.perspective}/${c.itemText}/${c.text}`)).toEqual([
       'SELBST/Frage A/x',

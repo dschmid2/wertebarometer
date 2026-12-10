@@ -186,7 +186,8 @@ export const answerSubmissionSchema = z.object({
   answers: z.array(
     z.object({
       snapshotItemId: z.uuid(),
-      rating: ratingSchema,
+      /** `null` = „Betrifft mich nicht“ (15.1): beantwortet, aber ohne Bewertung. */
+      rating: ratingSchema.nullable(),
       comment: z
         .string()
         .max(1000, 'Der Kommentar darf höchstens 1.000 Zeichen lang sein.')

@@ -387,7 +387,7 @@ Jede Zeile der Tabelle `Item` ist eine **Item-Version**; zusammengehörige Versi
 - `id`, `campaignId`, `submittedAt` (nur Kalendertag, 7.19), `submissionSeq` (je Kampagne fortlaufende Abgabenummer, eindeutig je `(campaignId, submissionSeq)`; Grundlage der stufenweisen Zwischenauswertung, 10.12), `drawnSnapshotItemIds[]` (die gezogene Teilnehmer-Teilmenge). Enthält **keine** personenbezogenen Identifikationsdaten (8.9) und **keinen** Verweis auf Einmal-Token, Kampagnen-Link, Teilnahmekennung oder SurveySession (7.19). Die Dedup erfolgt ausschließlich über `OneTimeToken.status` bzw. `ParticipantMarker.status`.
 
 **AnswerItem (Ist-Bewertung + Kommentar)**
-- `id`, `participationId`, `snapshotItemId`, `rating` (NUMERIC(3,2), 1.00–5.00), `comment` (0–1.000, optional). Anonym (8.9). Bewertungen und Kommentare deaktivierter SnapshotItems bleiben gespeichert (6.18, 8.7), werden aber über den Vorfilter von Score, Auswertung und Export ausgeschlossen.
+- `id`, `participationId`, `snapshotItemId`, `rating` (NUMERIC(3,2), 1.00–5.00 oder `NULL` = „Betrifft mich nicht“, 15.2; zählt als beantwortet, fliesst aber nicht in Score, Verteilung und Differenzen ein, 15.3), `comment` (0–1.000, optional). Anonym (8.9). Bewertungen und Kommentare deaktivierter SnapshotItems bleiben gespeichert (6.18, 8.7), werden aber über den Vorfilter von Score, Auswertung und Export ausgeschlossen.
 
 ### Datentypen und Genauigkeit
 

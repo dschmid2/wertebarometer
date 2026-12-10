@@ -58,7 +58,8 @@ export const IT: Record<string, string> = {
   Beschreibung: 'Descrizione',
   'Beschreibung (bis 1.000 Zeichen)': 'Descrizione (fino a 1000 caratteri)',
   Bewertungen: 'Valutazioni',
-  'Bitte bewerten Sie diese Aussage.': 'Valuti questa affermazione.',
+  'Bitte bewerten Sie diese Aussage oder wählen Sie „Betrifft mich nicht“.':
+    'Valuti questa affermazione o scelga «Non mi riguarda».',
   'Bitte bewerten Sie noch eine Frage.': 'Valuti ancora una domanda.',
   'Bitte bewerten Sie noch {n} Fragen.': 'Valuti ancora {n} domande.',
   'Bitte das aktuelle Passwort eingeben.': 'Inserisca la password attuale.',
@@ -458,8 +459,8 @@ export const IT: Record<string, string> = {
   'Wertebarometer – Startseite der Administration':
     "Wertebarometer – pagina iniziale dell'amministrazione",
   'Wertebarometer – zur Anmeldung': "Wertebarometer – all'accesso",
-  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich.':
-    'Quanto sono vissuti i nostri valori nella quotidianità? Valuti ogni affermazione sulla scala da {low} a {high}. Sono possibili valori intermedi.',
+  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.':
+    'Quanto sono vissuti i nostri valori nella quotidianità? Valuti ogni affermazione sulla scala da {low} a {high}. Sono possibili valori intermedi. Se un’affermazione non corrisponde alla Sua situazione, scelga {na}.',
   'Wie zuverlässig ist der Schutz vor Mehrfachteilnahme?':
     'Quanto è affidabile la protezione contro la partecipazione multipla?',
   'Wie {gelebt} sind eure Werte?': 'Quanto sono {gelebt} i vostri valori?',
@@ -509,7 +510,7 @@ export const IT: Record<string, string> = {
   '{n} Fragen freigegeben.': '{n} domande approvate.',
   '{n} Fragen im Pool': '{n} domande nel pool',
   '{n} übersprungen:': '{n} saltate:',
-  '{rated} von {total} bewertet': '{rated} di {total} valutate',
+  '{rated} von {total} beantwortet': '{rated} di {total} con risposta',
   '{ratings} Bewertungen · {people} Personen': '{ratings} valutazioni · {people} persone',
   '{shown} angezeigt · {pool} im Pool': '{shown} visualizzate · {pool} nel pool',
   '{shown} angezeigt, davon {open} noch nicht freigegeben · {selected} ausgewählt':
@@ -537,4 +538,6 @@ export const IT: Record<string, string> = {
     'Eliminare davvero la frase chiave? {n} domande perderanno così la loro frase chiave.',
   'Keine Fragen': 'Nessuna domanda',
   '1 Frage': '1 domanda',
+  'Betrifft mich nicht': 'Non mi riguarda',
+  '{n}× „Betrifft mich nicht“': '{n}× «Non mi riguarda»',
 };

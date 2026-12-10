@@ -44,6 +44,7 @@ La campagna riceve un **link al sondaggio**, distribuito via e-mail, chat o intr
 
 - riceve una **selezione casuale ed equilibrata** dal pool di domande: tutti i valori e le prospettive compaiono il più possibile con la stessa frequenza,
 - valuta ogni affermazione in modo continuo su una **scala da 1 a 5** (da «per niente d'accordo» a «pienamente d'accordo»),
+- può rispondere **«Non mi riguarda»** se un'affermazione non è pertinente o non applicabile alla propria situazione – in tal caso non rientra nel punteggio effettivo; la valutazione indica solo quante volte è stata scelta questa risposta,
 - può lasciare un **commento** facoltativo su ogni domanda.
 
 Ogni persona può partecipare una volta per campagna. Una rilevazione iniziata può essere proseguita sullo stesso dispositivo.

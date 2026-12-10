@@ -44,6 +44,7 @@ La campagne reçoit un **lien de sondage**, diffusé par e-mail, chat ou intrane
 
 - reçoit une **sélection aléatoire et équilibrée** du pool de questions : toutes les valeurs et perspectives apparaissent aussi souvent que possible,
 - évalue chaque affirmation en continu sur une **échelle de 1 à 5** (de « pas du tout d'accord » à « tout à fait d'accord »),
+- peut répondre **« Ne me concerne pas »** lorsqu'une affirmation n'est pas pertinente ou pas applicable à sa situation – elle n'entre alors pas dans le score réel ; l'évaluation indique seulement combien de fois cette réponse a été choisie,
 - peut laisser un **commentaire** facultatif sur chaque question.
 
 Chaque personne peut participer une fois par campagne. Une enquête commencée peut être poursuivie sur le même appareil.

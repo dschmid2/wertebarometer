@@ -12,13 +12,23 @@ import type {
 } from './scoring.js';
 
 export type PerspectiveCell =
-  | { shown: false; reason: 'ZU_WENIGE_ANTWORTEN' | 'KEINE_DATEN' }
+  | {
+      shown: false;
+      reason: 'ZU_WENIGE_ANTWORTEN' | 'KEINE_DATEN';
+      /**
+       * Antworten „Betrifft mich nicht“ – nur bei „keine Daten“ und nur, wenn sie von mindestens
+       * so vielen Teilnahmen stammen, wie die Anonymitätsschwelle verlangt (15.4).
+       */
+      notApplicableCount?: number;
+    }
   | {
       shown: true;
       istScore: number;
       ratingCount: number;
       contributors: number;
       distribution: Distribution;
+      /** Antworten „Betrifft mich nicht“, die nicht in den Ist-Score eingehen (15.4). */
+      notApplicableCount: number;
     };
 
 export interface ValueEvaluation {
@@ -68,7 +78,10 @@ export function applyAnonymityThreshold(
     for (const p of PERSPECTIVES) {
       const r = v.perspectives[p];
       if (r.istScore === null || r.distribution === null) {
-        perspectives[p] = { shown: false, reason: 'KEINE_DATEN' };
+        perspectives[p] =
+          r.notApplicableContributors >= threshold
+            ? { shown: false, reason: 'KEINE_DATEN', notApplicableCount: r.notApplicableCount }
+            : { shown: false, reason: 'KEINE_DATEN' };
       } else if (r.contributors < threshold) {
         perspectives[p] = { shown: false, reason: 'ZU_WENIGE_ANTWORTEN' };
       } else {
@@ -78,6 +91,7 @@ export function applyAnonymityThreshold(
           ratingCount: r.ratingCount,
           contributors: r.contributors,
           distribution: r.distribution,
+          notApplicableCount: r.notApplicableCount,
         };
       }
     }

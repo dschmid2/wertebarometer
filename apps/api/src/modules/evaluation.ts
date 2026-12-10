@@ -91,7 +91,7 @@ async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<C
       participationId: string;
       submissionSeq: number;
       snapshotItemId: string;
-      rating: number;
+      rating: number | null;
       comment: string | null;
     }[]
   >`
@@ -127,7 +127,7 @@ async function evaluate(sql: Sql, head: CampaignHead, locale: Locale): Promise<C
     }
     p.ratings.push({
       snapshotItemId: a.snapshotItemId,
-      rating: Number(a.rating),
+      rating: a.rating === null ? null : Number(a.rating),
       comment: a.comment,
     });
   }

@@ -165,6 +165,15 @@ function EvaluationBody({ ev }: { ev: CampaignEvaluation }) {
   );
 }
 
+/** Anzahl „Betrifft mich nicht“ je Perspektive (15.4); verborgen unter der Schwelle. */
+const naCount = (cell: PerspectiveCell): number | undefined => cell.notApplicableCount;
+
+function NotApplicableNote({ cell }: { cell: PerspectiveCell }) {
+  const n = naCount(cell);
+  if (!n) return null;
+  return <span className="eval-na">{t('{n}× „Betrifft mich nicht“', { n })}</span>;
+}
+
 const shownScore = (cell: PerspectiveCell) => (cell.shown ? cell.istScore : null);
 const hiddenText = (cell: PerspectiveCell) =>
   cell.shown
@@ -303,7 +312,12 @@ function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshol
             <ul className="comment-list">
               {v.comments.items.map((c, i) => (
                 <li key={i}>
-                  <p className="comment-text">{c.text}</p>
+                  <p className="comment-text">
+                    {c.text}
+                    {c.notApplicable && (
+                      <span className="comment-na">{t('Betrifft mich nicht')}</span>
+                    )}
+                  </p>
                   <p className="comment-context">
                     <PerspectiveIcon perspective={c.perspective} size={12} />
                     <span>{t(PERSPECTIVE_LABELS[c.perspective])}</span>
@@ -360,6 +374,7 @@ function PerspectiveTile({
       ) : (
         <p className="persp-hidden">{hiddenText(cell)}</p>
       )}
+      <NotApplicableNote cell={cell} />
     </div>
   );
 }
@@ -477,6 +492,7 @@ function DistributionTable({ value: v }: { value: ValueEvaluation }) {
           <th scope="col">{t('Personen')}</th>
           <th scope="col">{t('Median')}</th>
           <th scope="col">{t('Streuung')}</th>
+          <th scope="col">{t('Betrifft mich nicht')}</th>
           {DISTRIBUTION_CLASS_LABELS.map((l) => (
             <th scope="col" key={l}>
               {l}
@@ -497,6 +513,7 @@ function DistributionTable({ value: v }: { value: ValueEvaluation }) {
                   <td>{c.contributors}</td>
                   <td>{fmt(c.distribution.median)}</td>
                   <td>{fmt(c.distribution.stdDev)}</td>
+                  <td>{c.notApplicableCount}</td>
                   {c.distribution.classCounts.map((n, i) => (
                     <td key={i}>
                       {n} ({c.distribution.classShares[i]} %)
@@ -504,7 +521,11 @@ function DistributionTable({ value: v }: { value: ValueEvaluation }) {
                   ))}
                 </>
               ) : (
-                <td colSpan={10}>{hiddenText(c)}</td>
+                <>
+                  <td colSpan={5}>{hiddenText(c)}</td>
+                  <td>{naCount(c) ?? '–'}</td>
+                  <td colSpan={5} />
+                </>
               )}
             </tr>
           );
