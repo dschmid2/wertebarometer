@@ -33,10 +33,12 @@ Una campagna è un ciclo di rilevazione concreto. Si stabiliscono
 
 - il **periodo** della rilevazione,
 - quali domande approvate fanno parte del **pool**,
-- quante **domande per persona** vengono estratte,
+- come vengono **distribuite le domande**: di norma **tutti i partecipanti rispondono a tutte le domande del pool**; per i gruppi grandi ogni persona può ricevere invece una **selezione casuale**,
 - la **soglia di anonimato**: i risultati vengono mostrati solo quando ha partecipato un numero sufficiente di persone.
 
-La soglia vale per valore e prospettiva, non per singola domanda. Per i gruppi piccoli conviene comunque un **pool più piccolo**: meno domande ci sono, più risposte riceve ciascuna e meno il risultato dipende dall'estrazione casuale. Indicando i **partecipanti previsti**, il Wertebarometer propone una dimensione del pool – in modo che ogni domanda riceva in media almeno tante risposte quanto la soglia di anonimato – e, se desiderato, seleziona le domande in modo equilibrato.
+Quando tutti rispondono alle stesse domande, i risultati sono i più confrontabili – tra prospettive, valori e campagne. Il Wertebarometer compone a tal fine, se desiderato, un **set di domande equilibrato**, per esempio tre domande per valore e prospettiva (circa 10 minuti).
+
+Con la **selezione casuale** una campagna copre più domande, ma ognuna riceve meno risposte. Indicando i **partecipanti previsti**, il Wertebarometer propone una dimensione del pool con cui ogni domanda riceve in media almeno tante risposte quanto la soglia di anonimato.
 
 Con l'attivazione le domande della campagna vengono bloccate. Le modifiche successive al catalogo di domande non falsano così nessuna rilevazione in corso.
 
@@ -44,9 +46,9 @@ Con l'attivazione le domande della campagna vengono bloccate. Le modifiche succe
 
 La campagna riceve un **link al sondaggio**, distribuito via e-mail, chat o intranet – non serve alcun accesso. Chi partecipa
 
-- riceve una **selezione casuale ed equilibrata** dal pool di domande: tutti i valori e le prospettive compaiono il più possibile con la stessa frequenza,
+- risponde alle domande del pool in ordine casuale – in caso di selezione casuale, una **selezione equilibrata** in cui tutti i valori e le prospettive compaiono il più possibile con la stessa frequenza,
 - valuta ogni affermazione in modo continuo su una **scala da 1 a 5** (da «per niente d'accordo» a «pienamente d'accordo»),
-- può rispondere **«Non mi riguarda»** se un'affermazione non è pertinente o non applicabile alla propria situazione – in tal caso non rientra nel punteggio effettivo; la valutazione indica solo quante volte è stata scelta questa risposta; la persona riceve allora, se possibile, una **domanda aggiuntiva** per raggiungere comunque il numero di risposte previsto,
+- può rispondere **«Non mi riguarda»** se un'affermazione non è pertinente o non applicabile alla propria situazione – in tal caso non rientra nel punteggio effettivo; la valutazione indica solo quante volte è stata scelta questa risposta; in caso di selezione casuale la persona riceve allora, se possibile, una **domanda aggiuntiva**,
 - può lasciare un **commento** facoltativo su ogni domanda.
 
 Ogni persona può partecipare una volta per campagna. Una rilevazione iniziata può essere proseguita sullo stesso dispositivo.

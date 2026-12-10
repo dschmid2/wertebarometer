@@ -216,10 +216,12 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 20.2 Shared und Backend: `rating: null` im Absendeschema, Scoring überspringt N/A, Anzahl je Perspektive (`notApplicableCount`) mit Schwelle, Kommentare mit Kennzeichen `notApplicable`
   - [x] 20.3 Oberfläche: Schaltfläche „Betrifft mich nicht“ unter jedem Regler, Fortschritt „beantwortet“; Auswertung zeigt die Anzahl je Perspektive, in der Tabelle als Spalte und bei Kommentaren als Kennzeichen
   - [x] 20.4 Tests (Beispiele im Scoring, Integrationstest Absenden und Auswerten), Übersetzungen FR/IT
-- [x] 21. Poolgrösse für kleine Gruppen und Ersatzfragen (Anforderung 16)
+- [x] 21. Fragensatz, Poolgrösse für kleine Gruppen und Ersatzfragen (Anforderungen 6.31 und 16)
   - [x] 21.1 Migration `20261212120000_pool_suggestion_replacement`: `campaign.expected_participants`, `survey_session.extra_snapshot_item_ids` und `replaced_snapshot_item_ids`
   - [x] 21.2 Shared: `suggestPoolSize` und `expectedAnswersPerItem` mit Tests
   - [x] 21.3 Kampagnen-Entwurf: Feld „Erwartete Teilnehmende“, Vorschlag zur Poolgrösse mit erwarteten Antworten je Frage, „Vorschlag übernehmen“ wählt ausgewogen aus; Übersicht der aktiven Kampagne zeigt die erwarteten Antworten je Frage
+  - [x] 21.5 Migration `20261213120000_selection_mode`: `campaign.selection_mode` (`ALLE` Vorgabe, `ZUFALL`); bestehende Kampagnen mit echter Teilmenge erhalten `ZUFALL`
+  - [x] 21.6 Kampagnen-Entwurf: Wahl „Alle beantworten alle Fragen des Pools“ / „Zufällige Auswahl je Person“; im festen Modus Fragensatz-Vorschlag (drei je Wert × Perspektive), Aktivierung setzt Fragen je Person auf die Poolgrösse, keine Ersatzfragen
   - [x] 21.4 Umfrage: `POST /api/public/survey/:token/replace` zieht eine Ersatzfrage (je Frage einmal, höchstens Fragen je Person), Kennzeichnung „Zusatzfrage“; Integrationstests, Übersetzungen FR/IT
 
 ## Nach dem Prototyp

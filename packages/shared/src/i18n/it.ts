@@ -459,8 +459,8 @@ export const IT: Record<string, string> = {
   'Wertebarometer – Startseite der Administration':
     "Wertebarometer – pagina iniziale dell'amministrazione",
   'Wertebarometer – zur Anmeldung': "Wertebarometer – all'accesso",
-  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na} – Sie erhalten dann nach Möglichkeit eine andere Frage dazu.':
-    'Quanto sono vissuti i nostri valori nella quotidianità? Valuti ogni affermazione sulla scala da {low} a {high}. Sono possibili valori intermedi. Se un’affermazione non corrisponde alla Sua situazione, scelga {na}: riceverà allora, se possibile, un’altra domanda.',
+  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.':
+    'Quanto sono vissuti i nostri valori nella quotidianità? Valuti ogni affermazione sulla scala da {low} a {high}. Sono possibili valori intermedi. Se un’affermazione non corrisponde alla Sua situazione, scelga {na}.',
   'Wie zuverlässig ist der Schutz vor Mehrfachteilnahme?':
     'Quanto è affidabile la protezione contro la partecipazione multipla?',
   'Wie {gelebt} sind eure Werte?': 'Quanto sono {gelebt} i vostri valori?',
@@ -566,4 +566,21 @@ export const IT: Record<string, string> = {
     'Domanda aggiuntiva, perché per un’altra affermazione ha scelto «Non mi riguarda».',
   'Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.':
     'Il numero di partecipanti previsti deve essere un numero intero da 1 a 100 000.',
+  'Sie erhalten dann nach Möglichkeit eine andere Frage dazu.':
+    'Riceverà allora, se possibile, un’altra domanda.',
+  'Auswahl der Fragen': 'Selezione delle domande',
+  'Alle beantworten alle Fragen des Pools': 'Tutti rispondono a tutte le domande del pool',
+  'Zufällige Auswahl je Person': 'Selezione casuale per persona',
+  'Empfohlen. Alle beantworten dieselben Fragen in zufälliger Reihenfolge – die Ergebnisse sind am besten vergleichbar, auch in kleinen Gruppen.':
+    'Consigliato. Tutti rispondono alle stesse domande in ordine casuale – i risultati sono così più confrontabili, anche in gruppi piccoli.',
+  'Für grosse Gruppen: Jede Person erhält eine zufällige, ausgewogene Auswahl. So deckt eine Kampagne mehr Fragen ab, ohne länger zu werden.':
+    'Per gruppi grandi: ogni persona riceve una selezione casuale ed equilibrata. Così una campagna copre più domande senza allungarsi.',
+  Fragensatz: 'Set di domande',
+  'Jede Person beantwortet alle {n} des Pools.': 'Ogni persona risponde a tutte le {n} del pool.',
+  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.':
+    'Raccomandazione: {n} domande – tre per valore e prospettiva, circa 10 minuti.',
+  'Anzahl Fragen': 'Numero di domande',
+  'Ausgewogen auswählen ({n} Fragen)': 'Selezione equilibrata ({n} domande)',
+  ' · alle beantworten alle': ' · tutti rispondono a tutto',
+  'Bitte eine gültige Auswahl der Fragen wählen.': 'Scelga una selezione di domande valida.',
 };

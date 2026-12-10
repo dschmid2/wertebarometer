@@ -39,6 +39,19 @@ export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
   ABGESCHLOSSEN: 'Abgeschlossen',
 };
 
+/**
+ * Auswahl der Fragen je Kampagne (6.31): `ALLE` – alle Teilnehmenden beantworten den ganzen
+ * Pool (Standard, am besten vergleichbar); `ZUFALL` – jede Person erhält eine zufällige,
+ * ausgewogene Auswahl (für grosse Gruppen).
+ */
+export const SELECTION_MODES = ['ALLE', 'ZUFALL'] as const;
+export type SelectionMode = (typeof SELECTION_MODES)[number];
+
+export const SELECTION_MODE_LABELS: Record<SelectionMode, string> = {
+  ALLE: 'Alle beantworten alle Fragen des Pools',
+  ZUFALL: 'Zufällige Auswahl je Person',
+};
+
 export const DISTRIBUTION_MODES = ['PUBLIC_LINK', 'EMAIL_ONE_TIME'] as const;
 export type DistributionMode = (typeof DISTRIBUTION_MODES)[number];
 

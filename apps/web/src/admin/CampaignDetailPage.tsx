@@ -7,8 +7,11 @@ import {
   ITEM_TYPES,
   PERSPECTIVE_LABELS,
   PERSPECTIVES,
+  SELECTION_MODE_LABELS,
+  SELECTION_MODES,
   type ItemType,
   type Perspective,
+  type SelectionMode,
 } from '@kb/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -180,6 +183,7 @@ function SettingsForm({
   const [perPerson, setPerPerson] = useState(campaign.itemsPerParticipant?.toString() ?? '');
   const [threshold, setThreshold] = useState(String(campaign.anonymityThreshold));
   const [participants, setParticipants] = useState(campaign.expectedParticipants?.toString() ?? '');
+  const [mode, setMode] = useState<SelectionMode>(campaign.selectionMode);
   const [saved, setSaved] = useState(false);
   const save = useMutation({
     mutationFn: () =>
@@ -192,6 +196,7 @@ function SettingsForm({
           itemsPerParticipant: perPerson === '' ? null : Number(perPerson),
           anonymityThreshold: Number(threshold),
           expectedParticipants: participants === '' ? null : Number(participants),
+          selectionMode: mode,
         },
       }),
     onSuccess: (c) => {
@@ -227,24 +232,51 @@ function SettingsForm({
           <FieldError errors={err?.fieldErrors.endDate} />
         </label>
       </div>
+      <fieldset className="mode-choice">
+        <legend>{t('Auswahl der Fragen')}</legend>
+        {SELECTION_MODES.map((m) => (
+          <label key={m} className="check">
+            <input
+              type="radio"
+              name="selectionMode"
+              checked={mode === m}
+              onChange={() => setMode(m)}
+            />
+            <span>
+              <strong>{t(SELECTION_MODE_LABELS[m])}</strong>
+              <span className="hint">
+                {m === 'ALLE'
+                  ? t(
+                      'Empfohlen. Alle beantworten dieselben Fragen in zufälliger Reihenfolge – die Ergebnisse sind am besten vergleichbar, auch in kleinen Gruppen.',
+                    )
+                  : t(
+                      'Für grosse Gruppen: Jede Person erhält eine zufällige, ausgewogene Auswahl. So deckt eine Kampagne mehr Fragen ab, ohne länger zu werden.',
+                    )}
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <div className="row">
-        <label>
-          {t('Fragen je Person')}
-          <input
-            type="number"
-            min={1}
-            max={Math.max(poolSize, 1)}
-            value={perPerson}
-            onChange={(e) => setPerPerson(e.target.value)}
-          />
-          <span className="hint">
-            {t(
-              'Jede Person erhält zufällig so viele Fragen aus dem Pool (1 bis {max}). Empfehlung: 25–35, rund 10 Minuten.',
-              { max: poolSize || '…' },
-            )}
-          </span>
-          <FieldError errors={err?.fieldErrors.itemsPerParticipant} />
-        </label>
+        {mode === 'ZUFALL' && (
+          <label>
+            {t('Fragen je Person')}
+            <input
+              type="number"
+              min={1}
+              max={Math.max(poolSize, 1)}
+              value={perPerson}
+              onChange={(e) => setPerPerson(e.target.value)}
+            />
+            <span className="hint">
+              {t(
+                'Jede Person erhält zufällig so viele Fragen aus dem Pool (1 bis {max}). Empfehlung: 25–35, rund 10 Minuten.',
+                { max: poolSize || '…' },
+              )}
+            </span>
+            <FieldError errors={err?.fieldErrors.itemsPerParticipant} />
+          </label>
+        )}
         <label>
           {t('Anonymitätsschwelle')}
           <input
@@ -260,28 +292,36 @@ function SettingsForm({
           <FieldError errors={err?.fieldErrors.anonymityThreshold} />
         </label>
       </div>
-      <div className="row">
-        <label>
-          {t('Erwartete Teilnehmende')}
-          <input
-            type="number"
-            min={1}
-            max={100000}
-            value={participants}
-            onChange={(e) => setParticipants(e.target.value)}
+      {mode === 'ZUFALL' ? (
+        <>
+          <div className="row">
+            <label>
+              {t('Erwartete Teilnehmende')}
+              <input
+                type="number"
+                min={1}
+                max={100000}
+                value={participants}
+                onChange={(e) => setParticipants(e.target.value)}
+              />
+              <span className="hint">
+                {t('Optional. Grundlage für den Vorschlag zur Poolgrösse.')}
+              </span>
+              <FieldError errors={err?.fieldErrors.expectedParticipants} />
+            </label>
+          </div>
+          <PoolSuggestionBox
+            participants={Number(participants) || 0}
+            perPerson={Number(perPerson) || 0}
+            threshold={Number(threshold) || 0}
+            poolSize={poolSize}
+            available={available}
+            onApply={onApplySuggestion}
           />
-          <span className="hint">{t('Optional. Grundlage für den Vorschlag zur Poolgrösse.')}</span>
-          <FieldError errors={err?.fieldErrors.expectedParticipants} />
-        </label>
-      </div>
-      <PoolSuggestionBox
-        participants={Number(participants) || 0}
-        perPerson={Number(perPerson) || 0}
-        threshold={Number(threshold) || 0}
-        poolSize={poolSize}
-        available={available}
-        onApply={onApplySuggestion}
-      />
+        </>
+      ) : (
+        <FixedSetBox poolSize={poolSize} available={available} onApply={onApplySuggestion} />
+      )}
       {err && Object.keys(err.fieldErrors).length === 0 && <p className="error">{err.message}</p>}
       {saved && <p className="info">{t('Einstellungen gespeichert.')}</p>}
       <div className="actions">
@@ -290,6 +330,63 @@ function SettingsForm({
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Fester Fragensatz (6.31, 16.8): Alle beantworten den ganzen Pool. Vorgeschlagen werden drei
+ * Fragen je Kombination aus Wert und Perspektive – rund 10 Minuten bei vier Werten.
+ */
+function FixedSetBox({
+  poolSize,
+  available,
+  onApply,
+}: {
+  poolSize: number;
+  available: Item[];
+  onApply: (size: number) => void;
+}) {
+  const t = useT();
+  const cells = new Set(available.map((i) => `${primaryValueId(i)}|${i.perspective}`)).size;
+  const recommended = Math.min(available.length, cells * 3);
+  const [size, setSize] = useState('');
+  const n = Number(size) || recommended;
+  return (
+    <div className="pool-suggestion">
+      <h3>{t('Fragensatz')}</h3>
+      <p>
+        {tx('Jede Person beantwortet alle {n} des Pools.', {
+          n: <strong>{t('{n} Fragen', { n: poolSize })}</strong>,
+        })}
+      </p>
+      <p className="muted small">
+        {t('Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.', {
+          n: recommended,
+        })}
+      </p>
+      {available.length > 0 && (
+        <div className="actions">
+          <input
+            type="number"
+            className="input-narrow"
+            min={1}
+            max={available.length}
+            value={size}
+            placeholder={String(recommended)}
+            aria-label={t('Anzahl Fragen')}
+            onChange={(e) => setSize(e.target.value)}
+          />
+          <button type="button" className="secondary" onClick={() => onApply(n)}>
+            {t('Ausgewogen auswählen ({n} Fragen)', { n })}
+          </button>
+          <span className="muted small">
+            {t(
+              'Wählt ausgewogen nach Wert, Perspektive, Fokussatz und Art. Danach „Pool speichern“.',
+            )}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -605,10 +702,14 @@ function Activation({ campaign, dirty }: { campaign: CampaignDetail; dirty: bool
   const n = campaign.itemsPerParticipant;
   const checks = [
     { ok: campaign.poolSize > 0, text: t('Mindestens eine Frage im gespeicherten Pool') },
-    {
-      ok: n !== null && n >= 1 && n <= campaign.poolSize,
-      text: t('Fragen je Person festgelegt (1 bis {max})', { max: campaign.poolSize || '…' }),
-    },
+    ...(campaign.selectionMode === 'ZUFALL'
+      ? [
+          {
+            ok: n !== null && n >= 1 && n <= campaign.poolSize,
+            text: t('Fragen je Person festgelegt (1 bis {max})', { max: campaign.poolSize || '…' }),
+          },
+        ]
+      : []),
     { ok: !dirty, text: t('Alle Änderungen am Pool gespeichert') },
   ];
   const ready = checks.every((c) => c.ok);
@@ -681,28 +782,32 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
         <dl className="facts">
           <dt>{t('Fragen im Pool')}</dt>
           <dd>{campaign.poolSize}</dd>
+          <dt>{t('Auswahl der Fragen')}</dt>
+          <dd>{t(SELECTION_MODE_LABELS[campaign.selectionMode])}</dd>
           <dt>{t('Fragen je Person')}</dt>
           <dd>{campaign.itemsPerParticipant}</dd>
           <dt>{t('Anonymitätsschwelle')}</dt>
           <dd>{t('{n} Antworten', { n: campaign.anonymityThreshold })}</dd>
-          {campaign.expectedParticipants !== null && campaign.itemsPerParticipant !== null && (
-            <>
-              <dt>{t('Erwartete Teilnehmende')}</dt>
-              <dd>
-                {campaign.expectedParticipants}
-                {' · '}
-                {t('im Schnitt {n} Antworten je Frage', {
-                  n: fmt1(
-                    expectedAnswersPerItem(
-                      campaign.expectedParticipants,
-                      campaign.itemsPerParticipant,
-                      campaign.poolSize,
-                    ) ?? 0,
-                  ),
-                })}
-              </dd>
-            </>
-          )}
+          {campaign.selectionMode === 'ZUFALL' &&
+            campaign.expectedParticipants !== null &&
+            campaign.itemsPerParticipant !== null && (
+              <>
+                <dt>{t('Erwartete Teilnehmende')}</dt>
+                <dd>
+                  {campaign.expectedParticipants}
+                  {' · '}
+                  {t('im Schnitt {n} Antworten je Frage', {
+                    n: fmt1(
+                      expectedAnswersPerItem(
+                        campaign.expectedParticipants,
+                        campaign.itemsPerParticipant,
+                        campaign.poolSize,
+                      ) ?? 0,
+                    ),
+                  })}
+                </dd>
+              </>
+            )}
           <dt>{t('Aktiviert')}</dt>
           <dd>
             {campaign.activatedAt && new Date(campaign.activatedAt).toLocaleString(intlLocale())}

@@ -58,7 +58,11 @@ export function CampaignsPage() {
             </div>
             <p className="muted small">
               {c.poolSize === 1 ? t('1 Frage im Pool') : t('{n} Fragen im Pool', { n: c.poolSize })}
-              {c.itemsPerParticipant ? t(' · {n} je Person', { n: c.itemsPerParticipant }) : ''}
+              {c.selectionMode === 'ALLE'
+                ? t(' · alle beantworten alle')
+                : c.itemsPerParticipant
+                  ? t(' · {n} je Person', { n: c.itemsPerParticipant })
+                  : ''}
               {t(' · Anonymitätsschwelle {n}', { n: c.anonymityThreshold })}
             </p>
           </Link>

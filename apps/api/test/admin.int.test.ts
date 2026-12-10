@@ -614,6 +614,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       endDate: '2026-12-20',
       itemsPerParticipant: n,
       anonymityThreshold: threshold,
+      selectionMode: 'ZUFALL' as const,
     });
 
     it('legt Kampagnen als Entwurf mit Vorgabe-Schwelle 5 an (6.1, 6.28)', async () => {
@@ -652,6 +653,8 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
         'EMPTY_POOL',
       );
       await api().put(`/api/admin/campaigns/${c.id}/pool`, { itemIds: [a, b] });
+      // Zufällige Auswahl braucht die Anzahl Fragen je Person (6.9)
+      await api().put(`/api/admin/campaigns/${c.id}`, settings(null));
       expect((await api().post(`/api/admin/campaigns/${c.id}/activate`)).body.code).toBe(
         'INVALID_ITEMS_PER_PARTICIPANT',
       );

@@ -462,8 +462,8 @@ export const FR: Record<string, string> = {
   'Wertebarometer – Startseite der Administration':
     "Wertebarometer – page d'accueil de l'administration",
   'Wertebarometer – zur Anmeldung': 'Wertebarometer – vers la connexion',
-  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na} – Sie erhalten dann nach Möglichkeit eine andere Frage dazu.':
-    "Dans quelle mesure nos valeurs sont-elles vécues au quotidien ? Évaluez chaque affirmation sur l'échelle de {low} à {high}. Les valeurs intermédiaires sont possibles. Si une affirmation ne correspond pas à votre situation, choisissez {na} – vous recevrez alors si possible une autre question.",
+  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.':
+    "Dans quelle mesure nos valeurs sont-elles vécues au quotidien ? Évaluez chaque affirmation sur l'échelle de {low} à {high}. Les valeurs intermédiaires sont possibles. Si une affirmation ne correspond pas à votre situation, choisissez {na}.",
   'Wie zuverlässig ist der Schutz vor Mehrfachteilnahme?':
     'Quelle est la fiabilité de la protection contre les participations multiples ?',
   'Wie {gelebt} sind eure Werte?': 'Vos valeurs sont-elles {gelebt} ?',
@@ -570,4 +570,22 @@ export const FR: Record<string, string> = {
     'Question supplémentaire, car vous avez choisi « Ne me concerne pas » pour une autre affirmation.',
   'Die erwarteten Teilnehmenden müssen eine ganze Zahl von 1 bis 100.000 sein.':
     'Le nombre de participants attendus doit être un nombre entier de 1 à 100 000.',
+  'Sie erhalten dann nach Möglichkeit eine andere Frage dazu.':
+    'Vous recevrez alors si possible une autre question.',
+  'Auswahl der Fragen': 'Sélection des questions',
+  'Alle beantworten alle Fragen des Pools': 'Tous répondent à toutes les questions du pool',
+  'Zufällige Auswahl je Person': 'Sélection aléatoire par personne',
+  'Empfohlen. Alle beantworten dieselben Fragen in zufälliger Reihenfolge – die Ergebnisse sind am besten vergleichbar, auch in kleinen Gruppen.':
+    'Recommandé. Tous répondent aux mêmes questions dans un ordre aléatoire – les résultats sont ainsi les plus comparables, même dans de petits groupes.',
+  'Für grosse Gruppen: Jede Person erhält eine zufällige, ausgewogene Auswahl. So deckt eine Kampagne mehr Fragen ab, ohne länger zu werden.':
+    'Pour les grands groupes : chaque personne reçoit une sélection aléatoire et équilibrée. Une campagne couvre ainsi davantage de questions sans s’allonger.',
+  Fragensatz: 'Jeu de questions',
+  'Jede Person beantwortet alle {n} des Pools.': 'Chaque personne répond aux {n} du pool.',
+  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.':
+    'Recommandation : {n} questions – trois par valeur et perspective, environ 10 minutes.',
+  'Anzahl Fragen': 'Nombre de questions',
+  'Ausgewogen auswählen ({n} Fragen)': 'Sélection équilibrée ({n} questions)',
+  ' · alle beantworten alle': ' · tous répondent à tout',
+  'Bitte eine gültige Auswahl der Fragen wählen.':
+    'Veuillez choisir une sélection de questions valide.',
 };

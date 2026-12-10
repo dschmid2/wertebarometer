@@ -16,6 +16,7 @@ import {
   round2,
   type ItemType,
   type Perspective,
+  type SelectionMode,
 } from '@kb/shared';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -122,6 +123,8 @@ export type OpenSurveyResult =
       items: SurveyItemDto[];
       /** Anzahl der verfügbaren (aktiven) Fragen der Kampagne – für den Hinweis zur Auswahl. */
       poolSize: number;
+      /** Zufällige Auswahl: „Betrifft mich nicht“ zieht eine Ersatzfrage (16.4). */
+      replacements: boolean;
     }
   | { state: 'UNAVAILABLE' }
   | { state: 'ALREADY_PARTICIPATED' };
@@ -142,11 +145,13 @@ interface LinkedCampaign {
   title: string;
   status: string;
   itemsPerParticipant: number | null;
+  selectionMode: SelectionMode;
 }
 
 async function campaignForToken(sql: Sql | Tx, token: string, lock = false) {
   const [c] = await sql<LinkedCampaign[]>`
-    select c.id, c.title, c.status, c.items_per_participant as "itemsPerParticipant"
+    select c.id, c.title, c.status, c.items_per_participant as "itemsPerParticipant",
+           c.selection_mode as "selectionMode"
     from campaign_link l join campaign c on c.id = l.campaign_id
     where l.link_token = ${token} and l.revoked_at is null
     ${lock ? sql`for update of c` : sql``}`;
@@ -220,6 +225,7 @@ export async function openSurvey(
         title: c.title,
         items: inOrder(items, session.drawn, new Set(session.extra)),
         poolSize: await activeCount(tx, c.id),
+        replacements: c.selectionMode === 'ZUFALL',
       };
     }
 
@@ -242,6 +248,7 @@ export async function openSurvey(
       title: c.title,
       items: inOrder(pool, drawn),
       poolSize: pool.length,
+      replacements: c.selectionMode === 'ZUFALL',
     };
   });
 }
@@ -261,7 +268,7 @@ export type ReplaceResult =
   | { state: 'ALREADY_PARTICIPATED' };
 
 /**
- * Ersatzfrage bei „Betrifft mich nicht“ (16.4–16.7): Wählt die Person bei einer Frage
+ * Ersatzfrage bei „Betrifft mich nicht“ (16.4–16.7), nur bei zufälliger Auswahl: Wählt die Person bei einer Frage
  * „Betrifft mich nicht“, zieht der Server eine weitere, noch nicht gezogene Frage aus dem Pool –
  * bevorzugt mit demselben Hauptwert und derselben Perspektive, damit die Auswahl ausgewogen
  * bleibt. Je Frage höchstens einmal; insgesamt höchstens so viele wie Fragen je Person. Die
@@ -281,6 +288,8 @@ export async function drawReplacement(
       select 1 from participant_marker
       where campaign_id = ${c.id} and code_hash = ${hash} and status = 'TEILGENOMMEN'`;
     if (marker) return { state: 'ALREADY_PARTICIPATED' };
+    // Fester Fragensatz (6.31): alle beantworten dieselben Fragen, keine Ersatzfragen
+    if (c.selectionMode === 'ALLE') return { state: 'NONE' };
     const [session] = await tx<{ drawn: string[]; extra: string[]; replaced: string[] }[]>`
       select drawn_snapshot_item_ids as drawn, extra_snapshot_item_ids as extra,
              replaced_snapshot_item_ids as replaced

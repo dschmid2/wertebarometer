@@ -1828,3 +1828,29 @@ li .translations {
 .survey-extra-note {
   margin: 0 0 8px;
 }
+
+/* Auswahl der Fragen (6.31) */
+.mode-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.form .mode-choice label.check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mode-choice input[type='radio'] {
+  width: auto;
+  flex: none;
+  margin-top: 3px;
+}
+.mode-choice .check > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.input-narrow {
+  width: 96px;
+}

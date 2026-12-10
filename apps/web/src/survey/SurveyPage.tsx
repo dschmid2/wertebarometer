@@ -20,7 +20,14 @@ type ReplaceResult =
   { state: 'OK'; item: SurveyItem } | { state: 'NONE' | 'UNAVAILABLE' | 'ALREADY_PARTICIPATED' };
 
 type OpenResult =
-  | { state: 'OK'; campaignId: string; title: string; items: SurveyItem[]; poolSize: number }
+  | {
+      state: 'OK';
+      campaignId: string;
+      title: string;
+      items: SurveyItem[];
+      poolSize: number;
+      replacements: boolean;
+    }
   | { state: 'UNAVAILABLE' }
   | { state: 'ALREADY_PARTICIPATED' };
 
@@ -33,7 +40,14 @@ type View =
   | { kind: 'already' }
   | { kind: 'done' }
   | { kind: 'error'; message: string }
-  | { kind: 'survey'; campaignId: string; title: string; items: SurveyItem[]; poolSize: number };
+  | {
+      kind: 'survey';
+      campaignId: string;
+      title: string;
+      items: SurveyItem[];
+      poolSize: number;
+      replacements: boolean;
+    };
 
 /** Perspektive als Kontext der Formulierung (8.2). */
 const PERSPECTIVE_CONTEXT: Record<Perspective, string> = {
@@ -136,6 +150,7 @@ export function SurveyPage() {
           title: r.title,
           items: r.items,
           poolSize: r.poolSize,
+          replacements: r.replacements,
         });
       } else setView({ kind: r.state === 'UNAVAILABLE' ? 'unavailable' : 'already' });
     } catch (e) {
@@ -189,6 +204,7 @@ export function SurveyPage() {
             title={view.title}
             items={view.items}
             poolSize={view.poolSize}
+            replacements={view.replacements}
             onDone={() => setView({ kind: 'done' })}
             onState={(s) => setView({ kind: s === 'UNAVAILABLE' ? 'unavailable' : 'already' })}
             onReload={open}
@@ -215,6 +231,7 @@ function SurveyForm({
   title,
   items: initialItems,
   poolSize,
+  replacements,
   onDone,
   onState,
   onReload,
@@ -225,6 +242,7 @@ function SurveyForm({
   title: string;
   items: SurveyItem[];
   poolSize: number;
+  replacements: boolean;
   onDone: () => void;
   onState: (s: 'UNAVAILABLE' | 'ALREADY_PARTICIPATED') => void;
   onReload: () => Promise<void>;
@@ -259,7 +277,7 @@ function SurveyForm({
   };
 
   const setRating = (id: string, value: number | null | undefined) => {
-    if (value === null && draft.ratings[id] !== null) void requestReplacement(id);
+    if (replacements && value === null && draft.ratings[id] !== null) void requestReplacement(id);
     setDraft((d) => {
       const ratings = { ...d.ratings };
       if (value === undefined) delete ratings[id];
@@ -357,13 +375,14 @@ function SurveyForm({
         <h1>{title}</h1>
         <p>
           {tx(
-            'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na} – Sie erhalten dann nach Möglichkeit eine andere Frage dazu.',
+            'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.',
             {
               low: <strong>{t('1 – trifft gar nicht zu')}</strong>,
               high: <strong>{t('5 – trifft voll zu')}</strong>,
               na: <strong>{t('Betrifft mich nicht')}</strong>,
             },
           )}
+          {replacements && ` ${t('Sie erhalten dann nach Möglichkeit eine andere Frage dazu.')}`}
         </p>
         <p className="survey-selection">
           {baseCount < poolSize ? (

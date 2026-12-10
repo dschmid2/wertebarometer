@@ -7,6 +7,7 @@ import {
   RATING_MAX,
   RATING_MIN,
   ROLES,
+  SELECTION_MODES,
 } from './domain.js';
 import { LOCALES, translationsSchema } from './i18n.js';
 
@@ -243,6 +244,10 @@ export const campaignSettingsSchema = z
     itemsPerParticipant: itemsPerParticipantSchema.nullable(),
     anonymityThreshold: anonymityThresholdSchema,
     expectedParticipants: expectedParticipantsSchema.nullable().optional(),
+    /** Fehlt das Feld, bleibt die bisherige Auswahl der Kampagne (6.31). */
+    selectionMode: z
+      .enum(SELECTION_MODES, 'Bitte eine gültige Auswahl der Fragen wählen.')
+      .optional(),
   })
   .refine((c) => c.endDate > c.startDate, {
     path: ['endDate'],

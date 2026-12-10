@@ -6,6 +6,7 @@ import type {
   Perspective,
   Locale,
   Role,
+  SelectionMode,
   Translations,
 } from '@kb/shared';
 
@@ -72,6 +73,7 @@ export interface CampaignSummary {
   itemsPerParticipant: number | null;
   anonymityThreshold: number;
   expectedParticipants: number | null;
+  selectionMode: SelectionMode;
   poolSize: number;
   activatedAt: string | null;
   closedAt: string | null;

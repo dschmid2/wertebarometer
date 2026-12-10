@@ -7,6 +7,7 @@ import {
   type CampaignStatus,
   type ItemType,
   type Perspective,
+  type SelectionMode,
 } from '@kb/shared';
 import { Router } from 'express';
 import { orgId, requireRole } from '../auth/guard.js';
@@ -24,6 +25,8 @@ export interface CampaignSummaryDto {
   anonymityThreshold: number;
   /** Erwartete Teilnehmende (16.1), Grundlage des Pool-Vorschlags. */
   expectedParticipants: number | null;
+  /** Fester Fragensatz für alle oder zufällige Auswahl je Person (6.31). */
+  selectionMode: SelectionMode;
   poolSize: number;
   activatedAt: string | null;
   closedAt: string | null;
@@ -56,6 +59,7 @@ interface CampaignRow {
   itemsPerParticipant: number | null;
   anonymityThreshold: number;
   expectedParticipants: number | null;
+  selectionMode: SelectionMode;
   activatedAt: Date | null;
   closedAt: Date | null;
   poolSize: number;
@@ -70,6 +74,7 @@ const toSummary = (r: CampaignRow): CampaignSummaryDto => ({
   itemsPerParticipant: r.itemsPerParticipant,
   anonymityThreshold: r.anonymityThreshold,
   expectedParticipants: r.expectedParticipants,
+  selectionMode: r.selectionMode,
   poolSize: r.poolSize,
   activatedAt: r.activatedAt?.toISOString() ?? null,
   closedAt: r.closedAt?.toISOString() ?? null,
@@ -80,7 +85,7 @@ async function loadCampaigns(sql: Sql | Tx, org: string, id?: string): Promise<C
     select c.id, c.title, to_char(c.start_date, 'YYYY-MM-DD') as "startDate",
            to_char(c.end_date, 'YYYY-MM-DD') as "endDate", c.status,
            c.items_per_participant as "itemsPerParticipant", c.anonymity_threshold as "anonymityThreshold",
-           c.expected_participants as "expectedParticipants",
+           c.expected_participants as "expectedParticipants", c.selection_mode as "selectionMode",
            c.activated_at as "activatedAt", c.closed_at as "closedAt",
            case when c.status = 'ENTWURF'
                 then (select count(*) from campaign_pool_item p where p.campaign_id = c.id)
@@ -209,7 +214,8 @@ export async function updateCampaignSettings(
     await tx`
       update campaign set title = ${s.title.trim()}, start_date = ${s.startDate}, end_date = ${s.endDate},
              items_per_participant = ${s.itemsPerParticipant}, anonymity_threshold = ${s.anonymityThreshold},
-             expected_participants = ${s.expectedParticipants ?? null}
+             expected_participants = ${s.expectedParticipants ?? null},
+             selection_mode = coalesce(${s.selectionMode ?? null}, selection_mode)
       where id = ${id}`;
   });
   return getCampaign(sql, org, id);
@@ -264,8 +270,9 @@ export async function activateCampaign(
 ): Promise<CampaignDetailDto> {
   await sql.begin(async (tx) => {
     await lockDraft(tx, org, id);
-    const [c] = await tx<{ itemsPerParticipant: number | null }[]>`
-      select items_per_participant as "itemsPerParticipant" from campaign where id = ${id}`;
+    const [c] = await tx<{ itemsPerParticipant: number | null; selectionMode: SelectionMode }[]>`
+      select items_per_participant as "itemsPerParticipant", selection_mode as "selectionMode"
+      from campaign where id = ${id}`;
     // Pool-Fragen sperren, damit parallele Bearbeitung oder Deaktivierung nicht dazwischenkommt.
     const pool = await tx<
       { id: string; status: string; text: string; itemType: string; perspective: string }[]
@@ -278,7 +285,8 @@ export async function activateCampaign(
     if (pool.length === 0) {
       throw new AppError(422, 'EMPTY_POOL', 'Die Kampagne braucht mindestens eine Frage.');
     }
-    const n = c!.itemsPerParticipant;
+    // Fester Fragensatz (6.31): alle beantworten den ganzen Pool
+    const n = c!.selectionMode === 'ALLE' ? pool.length : c!.itemsPerParticipant;
     if (n === null || n < 1 || n > pool.length) {
       throw new AppError(
         422,
@@ -308,7 +316,8 @@ export async function activateCampaign(
     await tx`
       update item set used_at = now()
       where id = any(${pool.map((i) => i.id)}::uuid[]) and used_at is null`;
-    await tx`update campaign set status = 'AKTIV', activated_at = now() where id = ${id}`;
+    await tx`update campaign set status = 'AKTIV', activated_at = now(), items_per_participant = ${n}
+             where id = ${id}`;
   });
   return getCampaign(sql, org, id);
 }
