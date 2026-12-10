@@ -177,6 +177,45 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     expect(seqs.map((r) => r.submission_seq)).toEqual([1, 2]);
   });
 
+  it('akzeptiert „Betrifft mich nicht“ als Antwort ohne Bewertung (15.1–15.5)', async () => {
+    const id = await activeCampaign();
+    const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;
+    const codes = [CODE_A, CODE_B, 'cccccccccccccccccccccccccccccccc'];
+    for (const code of codes) {
+      const items = (await open(token, code)).body.items as { id: string }[];
+      const res = await submit(
+        token,
+        items.map((i, k) =>
+          k === 0
+            ? { snapshotItemId: i.id, rating: null, comment: 'passt nicht' }
+            : { snapshotItemId: i.id, rating: null },
+        ),
+        code,
+      );
+      expect(res.status).toBe(201);
+    }
+    const [row] =
+      await sql`select count(*)::int as n, count(rating)::int as rated from answer_item`;
+    expect(row).toEqual({ n: 9, rated: 0 });
+
+    await admin.post(`/api/admin/campaigns/${id}/close`);
+    const ev = (await admin.get(`/api/admin/campaigns/${id}/evaluation`)).body.evaluation;
+    expect(ev.state).toBe('OK');
+    expect(ev.totalParticipations).toBe(3);
+    const cells = Object.values(ev.values[0].perspectives) as {
+      shown: boolean;
+      notApplicableCount?: number;
+    }[];
+    // Ohne Bewertung keine Scores; N/A zählt nur, wo die Schwelle (3) erreicht ist.
+    expect(cells.every((c) => !c.shown)).toBe(true);
+    const total = cells.reduce((a, c) => a + (c.notApplicableCount ?? 0), 0);
+    expect(total).toBeLessThanOrEqual(9);
+    expect(ev.values[0].comments.items).toHaveLength(3);
+    expect(
+      ev.values[0].comments.items.every((c: { notApplicable: boolean }) => c.notApplicable),
+    ).toBe(true);
+  });
+
   it('meldet bei nicht aktiver Kampagne einheitlich „nicht verfügbar" (7.11, 7.12, 8.8)', async () => {
     const id = await activeCampaign();
     const token = (await admin.post(`/api/admin/campaigns/${id}/link`)).body.token;

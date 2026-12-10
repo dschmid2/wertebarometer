@@ -44,6 +44,7 @@ Die Kampagne erhält einen **Umfragelink**, der per E-Mail, Chat oder Intranet v
 
 - erhält eine **zufällige, ausgewogene Auswahl** aus dem Fragenpool: Alle Werte und Perspektiven kommen möglichst gleich oft vor,
 - bewertet jede Aussage stufenlos auf einer **Skala von 1 bis 5** (von «trifft gar nicht zu» bis «trifft voll zu»),
+- kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde,
 - kann zu jeder Frage einen optionalen **Kommentar** hinterlassen.
 
 Jede Person kann pro Kampagne einmal teilnehmen. Eine angefangene Befragung lässt sich auf demselben Gerät fortsetzen.

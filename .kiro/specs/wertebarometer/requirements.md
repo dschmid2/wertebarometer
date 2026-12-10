@@ -386,3 +386,15 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 5. DAS System SOLL in der Fragenliste je Frage den Fokussatz anzeigen und nach Fokussatz filtern lassen, einschliesslich „Ohne Fokussatz“.
 6. DAS System SOLL bei jedem Fokussatz anzeigen, wie viele und welche Fragen auf ihm beruhen (mit Perspektive und Art), und je Unternehmenswert auf Fragen ohne Fokussatz hinweisen.
 7. WENN ein Fokussatz gelöscht wird, DANN SOLL DAS System die Fragen behalten und nur ihren Bezug entfernen; die Bestätigung nennt die Anzahl betroffener Fragen.
+
+### Requirement 15: Antwort „Betrifft mich nicht“
+
+**User Story:** Als Teilnehmer möchte ich eine Aussage oder ein Szenario mit „Betrifft mich nicht“ beantworten können, wenn sie für meine Situation nicht relevant oder nicht anwendbar ist, damit ich keine Bewertung abgeben muss, die das Ergebnis verfälscht.
+
+#### Acceptance Criteria
+
+1. DAS System SOLL neben der Skala von 1 bis 5 je Item die Antwort „Betrifft mich nicht“ anbieten; die Wahl lässt sich wieder aufheben, und ein Bewegen des Reglers ersetzt sie durch eine Bewertung.
+2. WENN ein Teilnehmer „Betrifft mich nicht“ wählt, DANN SOLL DAS System das Item als beantwortet zählen (Anforderung 8 – alle Items müssen beantwortet sein) und die Antwort ohne Bewertung speichern.
+3. DAS System SOLL Antworten „Betrifft mich nicht“ weder in den Ist-Score noch in die Verteilung, die Zahl der Bewertungen und Beitragenden je Perspektive oder die Differenzen zwischen Perspektiven einbeziehen.
+4. DAS System SOLL in der Auswertung je Unternehmenswert und Perspektive die Anzahl der Antworten „Betrifft mich nicht“ anzeigen; liegen in einer Perspektive keine Bewertungen vor, SOLL DAS System die Anzahl nur anzeigen, wenn mindestens so viele Teilnehmer wie die Anonymitätsschwelle diese Antwort gewählt haben.
+5. DAS System SOLL einen optionalen Kommentar auch zu einer Antwort „Betrifft mich nicht“ zulassen, ihn in der Auswertung als solchen kennzeichnen und die Teilnehmer mit dieser Antwort für die Anonymitätsschwelle der Kommentare (10.3, 10.14) mitzählen.

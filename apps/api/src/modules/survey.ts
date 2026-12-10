@@ -282,13 +282,17 @@ export async function submitAnswer(
     const required = await activeItems(tx, c.id, session.drawn);
     if (required.length === 0) return { state: 'UNAVAILABLE' };
 
-    const answers = new Map<string, { rating: number; comment: string | null }>();
+    const answers = new Map<string, { rating: number | null; comment: string | null }>();
     for (const a of input.answers) {
       if (!drawn.has(a.snapshotItemId)) {
         throw new AppError(422, 'ITEM_NOT_IN_SUBSET', 'Die Antwort enthält eine fremde Frage.');
       }
       const comment = a.comment?.trim() ? a.comment.trim() : null;
-      answers.set(a.snapshotItemId, { rating: round2(a.rating), comment });
+      // `null` = „Betrifft mich nicht“ (15.1)
+      answers.set(a.snapshotItemId, {
+        rating: a.rating === null ? null : round2(a.rating),
+        comment,
+      });
     }
     const missing = required.filter((i) => !answers.has(i.id)).map((i) => i.id);
     if (missing.length > 0) {

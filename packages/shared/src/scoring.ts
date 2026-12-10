@@ -30,7 +30,8 @@ export interface SnapshotItemInput {
 
 export interface RatingInput {
   snapshotItemId: string;
-  rating: number;
+  /** `null` = „Betrifft mich nicht“ (15.1): zählt als Antwort, nicht als Bewertung. */
+  rating: number | null;
   comment?: string | null;
 }
 
@@ -68,7 +69,8 @@ export function selectIncludedParticipations<P extends { submissionSeq: number }
 export interface ScorableRating {
   participationId: string;
   item: SnapshotItemInput;
-  rating: number;
+  /** `null` = „Betrifft mich nicht“ – trägt nicht zum Score bei (15.3). */
+  rating: number | null;
   comment: string | null;
 }
 
@@ -134,7 +136,10 @@ function weightFor(item: SnapshotItemInput, valueId: string): number {
   return item.assignments.find((a) => a.valueId === valueId)?.weight ?? 0;
 }
 
-/** Beiträge eines Werts in einer Perspektive aus vorgefilterten Bewertungen. */
+/**
+ * Beiträge eines Werts in einer Perspektive aus vorgefilterten Bewertungen. Antworten
+ * „Betrifft mich nicht“ tragen nicht bei (15.3).
+ */
 export function contributionsFor(
   ratings: readonly ScorableRating[],
   valueId: string,
@@ -142,12 +147,32 @@ export function contributionsFor(
 ): Array<WeightedRating & { participationId: string }> {
   const out: Array<WeightedRating & { participationId: string }> = [];
   for (const r of ratings) {
-    if (r.item.perspective !== perspective) continue;
+    if (r.rating === null || r.item.perspective !== perspective) continue;
     const weight = weightFor(r.item, valueId);
     if (weight <= 0) continue;
     out.push({ participationId: r.participationId, weight, rating: r.rating });
   }
   return out;
+}
+
+/**
+ * Antworten „Betrifft mich nicht“ zu einem Wert in einer Perspektive (15.4): Anzahl der
+ * Antworten und der Teilnahmen, von denen sie stammen.
+ */
+export function notApplicableFor(
+  ratings: readonly ScorableRating[],
+  valueId: string,
+  perspective: Perspective,
+): { count: number; participations: Set<string> } {
+  const participations = new Set<string>();
+  let count = 0;
+  for (const r of ratings) {
+    if (r.rating !== null || r.item.perspective !== perspective) continue;
+    if (weightFor(r.item, valueId) <= 0) continue;
+    count++;
+    participations.add(r.participationId);
+  }
+  return { count, participations };
 }
 
 // ---------------------------------------------------------------------------
@@ -253,6 +278,9 @@ export interface PerspectiveResult {
   ratingCount: number;
   contributors: number;
   distribution: Distribution | null;
+  /** Antworten „Betrifft mich nicht“ und die Teilnahmen, von denen sie stammen (15.4). */
+  notApplicableCount: number;
+  notApplicableContributors: number;
 }
 
 export interface ValueResult {
@@ -260,7 +288,10 @@ export interface ValueResult {
   name: string;
   perspectives: Record<Perspective, PerspectiveResult>;
   gaps: PerspectiveGaps;
-  /** Teilnehmer, die zu mindestens einer Perspektive dieses Werts beitragen (10.14). */
+  /**
+   * Teilnehmer, die zu mindestens einer Perspektive dieses Werts antworten (10.14) –
+   * mit Bewertung oder „Betrifft mich nicht“ (15.5). Massgebend für die Kommentare.
+   */
   contributorsAny: number;
   comments: ValueComment[];
 }
@@ -270,6 +301,8 @@ export interface ValueComment {
   text: string;
   perspective: Perspective;
   itemText: string;
+  /** Kommentar zu einer Antwort „Betrifft mich nicht“ (15.5). */
+  notApplicable: boolean;
 }
 
 const PERSPECTIVE_ORDER: Record<Perspective, number> = { SELBST: 0, TEAM: 1, FUEHRUNG: 2 };
@@ -326,6 +359,8 @@ export function computeCampaignResult(input: {
       const istScoreRaw = computeIstScoreRaw(contributions);
       const participantScores = computeParticipantScores(contributions);
       for (const c of contributions) anyContributors.add(c.participationId);
+      const notApplicable = notApplicableFor(scorable, value.id, perspective);
+      for (const id of notApplicable.participations) anyContributors.add(id);
       raw[perspective] = istScoreRaw;
       perspectives[perspective] = {
         istScoreRaw,
@@ -333,6 +368,8 @@ export function computeCampaignResult(input: {
         ratingCount: contributions.length,
         contributors: participantScores.length,
         distribution: computeDistribution(participantScores),
+        notApplicableCount: notApplicable.count,
+        notApplicableContributors: notApplicable.participations.size,
       };
     }
     const comments = sortComments(
@@ -342,6 +379,7 @@ export function computeCampaignResult(input: {
           text: r.comment as string,
           perspective: r.item.perspective,
           itemText: r.item.text ?? '',
+          notApplicable: r.rating === null,
         })),
     );
     return {

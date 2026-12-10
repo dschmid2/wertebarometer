@@ -1751,3 +1751,50 @@ li .translations {
 .focus-item-text {
   flex: 1 1 260px;
 }
+
+/* Antwort „Betrifft mich nicht“ (Anforderung 15) */
+.rating-na-toggle {
+  margin: 10px 0 8px;
+  padding: 6px 14px;
+  min-height: 36px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  background: var(--ka-white);
+  color: var(--ka-ink-80);
+  border: 1.5px solid var(--ka-ink-12);
+  box-shadow: none;
+}
+.rating-na-toggle:hover:not(:disabled) {
+  border-color: var(--ka-ink);
+  background: var(--ka-white);
+  color: var(--ka-ink);
+}
+.rating-na-toggle[aria-pressed='true'],
+.rating-na-toggle[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--ka-ink);
+  border-color: var(--ka-ink);
+  color: var(--ka-white);
+}
+.rating-na-toggle[aria-pressed='true']::before {
+  content: '✓ ';
+}
+.rating-na input[type='range'],
+.rating-na .rating-scale {
+  opacity: 0.45;
+}
+.eval-na {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--ka-ink-60);
+}
+.comment-na {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  margin-left: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--ka-ink-06);
+  color: var(--ka-ink-60);
+}

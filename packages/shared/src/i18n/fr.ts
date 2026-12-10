@@ -58,7 +58,8 @@ export const FR: Record<string, string> = {
   Beschreibung: 'Description',
   'Beschreibung (bis 1.000 Zeichen)': "Description (jusqu'à 1000 caractères)",
   Bewertungen: 'Évaluations',
-  'Bitte bewerten Sie diese Aussage.': 'Veuillez évaluer cette affirmation.',
+  'Bitte bewerten Sie diese Aussage oder wählen Sie „Betrifft mich nicht“.':
+    'Veuillez évaluer cette affirmation ou choisir « Ne me concerne pas ».',
   'Bitte bewerten Sie noch eine Frage.': 'Veuillez encore évaluer une question.',
   'Bitte bewerten Sie noch {n} Fragen.': 'Veuillez encore évaluer {n} questions.',
   'Bitte das aktuelle Passwort eingeben.': 'Veuillez saisir le mot de passe actuel.',
@@ -461,8 +462,8 @@ export const FR: Record<string, string> = {
   'Wertebarometer – Startseite der Administration':
     "Wertebarometer – page d'accueil de l'administration",
   'Wertebarometer – zur Anmeldung': 'Wertebarometer – vers la connexion',
-  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich.':
-    "Dans quelle mesure nos valeurs sont-elles vécues au quotidien ? Évaluez chaque affirmation sur l'échelle de {low} à {high}. Les valeurs intermédiaires sont possibles.",
+  'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.':
+    "Dans quelle mesure nos valeurs sont-elles vécues au quotidien ? Évaluez chaque affirmation sur l'échelle de {low} à {high}. Les valeurs intermédiaires sont possibles. Si une affirmation ne correspond pas à votre situation, choisissez {na}.",
   'Wie zuverlässig ist der Schutz vor Mehrfachteilnahme?':
     'Quelle est la fiabilité de la protection contre les participations multiples ?',
   'Wie {gelebt} sind eure Werte?': 'Vos valeurs sont-elles {gelebt} ?',
@@ -513,7 +514,7 @@ export const FR: Record<string, string> = {
   '{n} Fragen freigegeben.': '{n} questions validées.',
   '{n} Fragen im Pool': '{n} questions dans le pool',
   '{n} übersprungen:': '{n} ignorées :',
-  '{rated} von {total} bewertet': '{rated} sur {total} évaluées',
+  '{rated} von {total} beantwortet': '{rated} sur {total} répondues',
   '{ratings} Bewertungen · {people} Personen': '{ratings} évaluations · {people} personnes',
   '{shown} angezeigt · {pool} im Pool': '{shown} affichées · {pool} dans le pool',
   '{shown} angezeigt, davon {open} noch nicht freigegeben · {selected} ausgewählt':
@@ -541,4 +542,6 @@ export const FR: Record<string, string> = {
     'Supprimer vraiment la phrase clé ? {n} questions perdront ainsi leur phrase clé.',
   'Keine Fragen': 'Aucune question',
   '1 Frage': '1 question',
+  'Betrifft mich nicht': 'Ne me concerne pas',
+  '{n}× „Betrifft mich nicht“': '{n}× « Ne me concerne pas »',
 };

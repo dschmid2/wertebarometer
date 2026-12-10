@@ -211,6 +211,11 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 19.2 Backend: Fokussatz lesen und schreiben (`focusSentenceId`), Prüfung auf einen zugeordneten Wert > 0 %, Änderung ohne neue Version, Übernahme in neue Versionen
   - [x] 19.3 Oberfläche: Fokussatz je Frage, Filter „Fokussatz“ inkl. „Ohne Fokussatz“, Auswahl im Fragenformular; auf der Werteseite je Fokussatz die Fragen (aufklappbar) und ein Hinweis auf Fragen ohne Fokussatz
   - [x] 19.4 Produktionsdaten: alle 240 Fragen je Unternehmung zugeordnet – je Fokussatz eine Aussage und ein Szenario für Selbst, Team und Führung
+- [x] 20. Antwort „Betrifft mich nicht“ (Anforderung 15)
+  - [x] 20.1 Migration `20261211120000_not_applicable`: `answer_item.rating` nullable (`null` = „Betrifft mich nicht“), Bereichsprüfung nur für Werte
+  - [x] 20.2 Shared und Backend: `rating: null` im Absendeschema, Scoring überspringt N/A, Anzahl je Perspektive (`notApplicableCount`) mit Schwelle, Kommentare mit Kennzeichen `notApplicable`
+  - [x] 20.3 Oberfläche: Schaltfläche „Betrifft mich nicht“ unter jedem Regler, Fortschritt „beantwortet“; Auswertung zeigt die Anzahl je Perspektive, in der Tabelle als Spalte und bei Kommentaren als Kennzeichen
+  - [x] 20.4 Tests (Beispiele im Scoring, Integrationstest Absenden und Auswerten), Übersetzungen FR/IT
 
 ## Nach dem Prototyp
 

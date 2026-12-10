@@ -74,7 +74,8 @@ function participantCode(): string {
 // ---------------------------------------------------------------------------
 
 interface Draft {
-  ratings: Record<string, number>;
+  /** Bewertung 1,00–5,00 oder `null` für „Betrifft mich nicht“ (15.1); fehlt = unbeantwortet. */
+  ratings: Record<string, number | null>;
   comments: Record<string, string>;
 }
 
@@ -235,8 +236,13 @@ function SurveyForm({
 
   const rated = items.filter((i) => draft.ratings[i.id] !== undefined).length;
 
-  const setRating = (id: string, value: number) => {
-    setDraft((d) => ({ ...d, ratings: { ...d.ratings, [id]: value } }));
+  const setRating = (id: string, value: number | null | undefined) => {
+    setDraft((d) => {
+      const ratings = { ...d.ratings };
+      if (value === undefined) delete ratings[id];
+      else ratings[id] = value;
+      return { ...d, ratings };
+    });
     setMissing((m) => {
       if (!m.has(id)) return m;
       const n = new Set(m);
@@ -273,7 +279,7 @@ function SurveyForm({
     try {
       const answers = items.map((i) => ({
         snapshotItemId: i.id,
-        rating: draft.ratings[i.id]!,
+        rating: draft.ratings[i.id] ?? null,
         ...(draft.comments[i.id]?.trim() ? { comment: draft.comments[i.id]!.trim() } : {}),
       }));
       const r = await apiFetch<SubmitResult>(`/public/survey/${token}/submit`, {
@@ -328,10 +334,11 @@ function SurveyForm({
         <h1>{title}</h1>
         <p>
           {tx(
-            'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich.',
+            'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.',
             {
               low: <strong>{t('1 – trifft gar nicht zu')}</strong>,
               high: <strong>{t('5 – trifft voll zu')}</strong>,
+              na: <strong>{t('Betrifft mich nicht')}</strong>,
             },
           )}
         </p>
@@ -366,7 +373,7 @@ function SurveyForm({
           <span style={{ width: `${(rated / items.length) * 100}%` }} />
         </div>
         <span className="small">
-          {t('{rated} von {total} bewertet', { rated, total: items.length })}
+          {t('{rated} von {total} beantwortet', { rated, total: items.length })}
         </span>
       </div>
 
@@ -395,7 +402,9 @@ function SurveyForm({
               onChange={(v) => setRating(item.id, v)}
             />
             {missing.has(item.id) && (
-              <p className="field-error">{t('Bitte bewerten Sie diese Aussage.')}</p>
+              <p className="field-error">
+                {t('Bitte bewerten Sie diese Aussage oder wählen Sie „Betrifft mich nicht“.')}
+              </p>
             )}
             {invalid.has(item.id) && (
               <p className="field-error">{t('Zulässig sind Werte von 1,00 bis 5,00.')}</p>
@@ -426,22 +435,26 @@ function SurveyForm({
 /**
  * Stufenloser Schieberegler 1,00–5,00 ohne vorausgewählten Wert (8.2, 8.15, 8.16): Erst die
  * aktive Bedienung (Maus, Touch oder Tastatur) setzt einen Wert; der Wert wird mit zwei
- * Nachkommastellen angezeigt.
+ * Nachkommastellen angezeigt. Daneben die Antwort „Betrifft mich nicht“ (15.1): Sie ersetzt
+ * die Bewertung; wer den Regler danach bewegt, bewertet wieder.
  */
 function RatingSlider({
   value,
   onChange,
   labelledBy,
 }: {
-  value: number | undefined;
-  onChange: (v: number) => void;
+  value: number | null | undefined;
+  onChange: (v: number | null | undefined) => void;
   labelledBy: string;
 }) {
   const t = useT();
-  const touched = value !== undefined;
+  const notApplicable = value === null;
+  const touched = typeof value === 'number';
   const commit = (raw: string) => onChange(Math.round(Number(raw) * 100) / 100);
   return (
-    <div className={`rating${touched ? '' : ' rating-untouched'}`}>
+    <div
+      className={`rating${touched ? '' : ' rating-untouched'}${notApplicable ? ' rating-na' : ''}`}
+    >
       <div className="rating-row">
         <input
           type="range"
@@ -450,20 +463,34 @@ function RatingSlider({
           step={0.01}
           value={value ?? 3}
           aria-labelledby={labelledBy}
-          aria-valuetext={touched ? value!.toFixed(2) : t('noch nicht bewertet')}
+          aria-valuetext={
+            touched
+              ? value.toFixed(2)
+              : notApplicable
+                ? t('Betrifft mich nicht')
+                : t('noch nicht bewertet')
+          }
           onChange={(e) => commit(e.target.value)}
           // Ein Klick genau auf die Mitte löst kein change-Ereignis aus – trotzdem als Bewertung zählen
           onPointerUp={(e) => !touched && commit(e.currentTarget.value)}
           onKeyUp={(e) => !touched && e.key.startsWith('Arrow') && commit(e.currentTarget.value)}
         />
         <output className="rating-value" aria-hidden="true">
-          {touched ? value!.toFixed(2) : '–'}
+          {touched ? value.toFixed(2) : '–'}
         </output>
       </div>
       <div className="rating-scale" aria-hidden="true">
         <span>{t('1 · trifft gar nicht zu')}</span>
         <span>{t('5 · trifft voll zu')}</span>
       </div>
+      <button
+        type="button"
+        className="rating-na-toggle"
+        aria-pressed={notApplicable}
+        onClick={() => onChange(notApplicable ? undefined : null)}
+      >
+        {t('Betrifft mich nicht')}
+      </button>
     </div>
   );
 }
