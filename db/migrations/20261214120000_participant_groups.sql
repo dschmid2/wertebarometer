@@ -15,10 +15,16 @@ alter table campaign_link add column group_id uuid references campaign_group (id
 alter table survey_session add column group_id uuid references campaign_group (id) on delete set null;
 alter table participation add column group_id uuid references campaign_group (id) on delete restrict;
 
--- Bestehende Links: je Kampagne ein Kreis „Alle Teilnehmenden“, dem alle bisherigen
--- Abgaben und offenen Sitzungen zugeordnet werden (bisher gab es nur einen Link je Kampagne).
+-- Bestehende Links und Antworten: je Kampagne ein Kreis „Alle Teilnehmenden“, dem alle
+-- bisherigen Links, Abgaben und offenen Sitzungen zugeordnet werden (bisher gab es nur einen
+-- Link je Kampagne). Auch Kampagnen mit Antworten, aber ohne Link, erhalten den Kreis, damit
+-- keine Antwort ohne Kreis bleibt (Differenzschutz, 17.6).
 insert into campaign_group (campaign_id, name)
-select distinct campaign_id, 'Alle Teilnehmenden' from campaign_link;
+select campaign_id, 'Alle Teilnehmenden' from campaign_link
+union
+select campaign_id, 'Alle Teilnehmenden' from participation
+union
+select campaign_id, 'Alle Teilnehmenden' from survey_session;
 update campaign_link l set group_id = g.id from campaign_group g where g.campaign_id = l.campaign_id;
 update participation p set group_id = g.id from campaign_group g where g.campaign_id = p.campaign_id;
 update survey_session s set group_id = g.id from campaign_group g where g.campaign_id = s.campaign_id;
