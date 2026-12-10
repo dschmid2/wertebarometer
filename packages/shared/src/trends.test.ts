@@ -31,8 +31,13 @@ const ok = (
     {
       valueId: 'v1',
       name,
-      perspectives: { SELBST: cells[0], TEAM: cells[1], FUEHRUNG: cells[2] },
-      gaps: { selbstTeam: null, selbstFuehrung: null, teamFuehrung: null },
+      perspectives: {
+        SELBST: cells[0],
+        TEAM: cells[1],
+        FUEHRUNG: cells[2],
+        LEITUNG: { shown: false, reason: 'KEINE_DATEN' },
+      },
+      gaps: {},
       comments: { shown: true, items: [] },
     },
   ],
@@ -95,6 +100,11 @@ describe('Entwicklung über Kampagnen (10.4, 10.5, 10.15, 10.20)', () => {
       new Map([['v1', 'Neu']]),
     );
     expect(r.values[0]!.name).toBe('Neu');
-    expect(r.values[0]!.points[1]).toEqual({ SELBST: null, TEAM: null, FUEHRUNG: null });
+    expect(r.values[0]!.points[1]).toEqual({
+      SELBST: null,
+      TEAM: null,
+      FUEHRUNG: null,
+      LEITUNG: null,
+    });
   });
 });

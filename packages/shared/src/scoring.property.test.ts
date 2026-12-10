@@ -8,6 +8,8 @@ import {
   computeIstScore,
   computeIstScoreRaw,
   computePerspectiveGaps,
+  GAP_PAIRS,
+  gapKey,
   distributionClassOf,
   selectIncludedParticipations,
   type ParticipationInput,
@@ -361,16 +363,25 @@ describe('Verteilung und Perspektivdifferenzen (9.8–9.10)', () => {
   it('Feature: wertebarometer, Property 32: Perspektivdifferenzen sind antisymmetrisch und konsistent', () => {
     const scoreOrNull = fc.option(fc.double({ min: 1, max: 5, noNaN: true }), { freq: 4 });
     fc.assert(
-      fc.property(scoreOrNull, scoreOrNull, scoreOrNull, (s, t, f) => {
-        const gaps = computePerspectiveGaps({ SELBST: s, TEAM: t, FUEHRUNG: f });
-        expect(gaps.selbstTeam === null).toBe(s === null || t === null);
-        expect(gaps.selbstFuehrung === null).toBe(s === null || f === null);
-        expect(gaps.teamFuehrung === null).toBe(t === null || f === null);
-        if (s !== null && t !== null) expect(gaps.selbstTeam).toBe(round2(s - t));
-        if (s !== null && t !== null && f !== null) {
-          expect(
-            Math.abs(gaps.selbstFuehrung! - (gaps.selbstTeam! + gaps.teamFuehrung!)),
-          ).toBeLessThanOrEqual(0.02 + EPS);
+      fc.property(scoreOrNull, scoreOrNull, scoreOrNull, scoreOrNull, (s, t, f, l) => {
+        const raw = { SELBST: s, TEAM: t, FUEHRUNG: f, LEITUNG: l };
+        const gaps = computePerspectiveGaps(raw);
+        expect(Object.keys(gaps)).toHaveLength(6);
+        for (const [a, b] of GAP_PAIRS) {
+          const g = gaps[gapKey(a, b)];
+          expect(g === null).toBe(raw[a] === null || raw[b] === null);
+          if (raw[a] !== null && raw[b] !== null) expect(g).toBe(round2(raw[a]! - raw[b]!));
+        }
+        // Konsistenz über einen Umweg: a−c ≈ (a−b) + (b−c)
+        for (const [a, b, c] of [
+          ['SELBST', 'TEAM', 'FUEHRUNG'],
+          ['TEAM', 'FUEHRUNG', 'LEITUNG'],
+        ] as const) {
+          const ac = gaps[gapKey(a, c)];
+          const ab = gaps[gapKey(a, b)];
+          const bc = gaps[gapKey(b, c)];
+          if (ac != null && ab != null && bc != null)
+            expect(Math.abs(ac - (ab + bc))).toBeLessThanOrEqual(0.02 + EPS);
         }
       }),
       RUNS,

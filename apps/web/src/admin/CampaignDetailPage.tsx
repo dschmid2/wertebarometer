@@ -335,7 +335,7 @@ function SettingsForm({
 
 /**
  * Fester Fragensatz (6.31, 16.8): Alle beantworten den ganzen Pool. Vorgeschlagen werden drei
- * Fragen je Kombination aus Wert und Perspektive – rund 10 Minuten bei vier Werten.
+ * Fragen je Kombination aus Wert und Perspektive (36 Fragen ≈ 10 Minuten).
  */
 function FixedSetBox({
   poolSize,
@@ -360,8 +360,10 @@ function FixedSetBox({
         })}
       </p>
       <p className="muted small">
-        {t('Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.', {
+        {t('Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund {min} Minuten.', {
           n: recommended,
+          // rund 17 Sekunden je Frage (36 Fragen ≈ 10 Minuten)
+          min: Math.max(1, Math.round((recommended * 17) / 60)),
         })}
       </p>
       {available.length > 0 && (

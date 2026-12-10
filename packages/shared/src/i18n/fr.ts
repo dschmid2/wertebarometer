@@ -44,8 +44,8 @@ export const FR: Record<string, string> = {
     "Nombre de questions par valeur d'entreprise et par perspective. Les zéros marqués en rouge signifient qu'aucun résultat ne peut être obtenu pour cette combinaison.",
   Art: 'Type',
   Aussage: 'Affirmation',
-  'Aussagen und Szenarien aus der Sicht Selbst, Team oder Führung – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.':
-    "Affirmations et scénarios du point de vue de soi-même, de l'équipe ou de la direction – associés aux valeurs d'entreprise avec une pondération. Seules les questions validées peuvent être utilisées dans des campagnes.",
+  'Aussagen und Szenarien aus der Sicht Selbst, Team, Vorgesetzter oder Leitung/GL – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.':
+    "Affirmations et scénarios du point de vue de soi-même, de l'équipe, du supérieur hiérarchique ou de la direction – associés aux valeurs d'entreprise avec une pondération. Seules les questions validées peuvent être utilisées dans des campagnes.",
   'Auswahl freigeben ({n})': 'Valider la sélection ({n})',
   Auswertung: 'Évaluation',
   Benutzer: 'Utilisateurs',
@@ -86,8 +86,8 @@ export const FR: Record<string, string> = {
     'Le mot de passe est trop faible. Utilisez un mot de passe plus long avec des lettres, des chiffres et des caractères spéciaux.',
   'Das Passwort konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.':
     "Le mot de passe n'a pas pu être enregistré. Veuillez réessayer.",
-  'Das Wertebarometer zeigt, wie Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams und der Führung.':
-    "Le Wertebarometer montre comment les valeurs d'entreprise se traduisent au quotidien – du point de vue de chaque personne, de l'équipe et de la direction.",
+  'Das Wertebarometer zeigt, wie Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams, der vorgesetzten Person und der Leitung.':
+    "Le Wertebarometer montre comment les valeurs d'entreprise se traduisent au quotidien – du point de vue de chaque personne, de l'équipe, du supérieur hiérarchique et de la direction.",
   'Das aktuelle Passwort ist falsch.': 'Le mot de passe actuel est incorrect.',
   'Das neue Konto wurde nicht gefunden.': 'Le nouveau compte est introuvable.',
   'Das neue Passwort darf höchstens 72 Zeichen lang sein.':
@@ -581,8 +581,8 @@ export const FR: Record<string, string> = {
     'Pour les grands groupes : chaque personne reçoit une sélection aléatoire et équilibrée. Une campagne couvre ainsi davantage de questions sans s’allonger.',
   Fragensatz: 'Jeu de questions',
   'Jede Person beantwortet alle {n} des Pools.': 'Chaque personne répond aux {n} du pool.',
-  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.':
-    'Recommandation : {n} questions – trois par valeur et perspective, environ 10 minutes.',
+  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund {min} Minuten.':
+    'Recommandation : {n} questions – trois par valeur et perspective, environ {min} minutes.',
   'Anzahl Fragen': 'Nombre de questions',
   'Ausgewogen auswählen ({n} Fragen)': 'Sélection équilibrée ({n} questions)',
   ' · alle beantworten alle': ' · tous répondent à tout',
@@ -616,4 +616,10 @@ export const FR: Record<string, string> = {
   'Diesen Teilnehmerkreis gibt es in der Kampagne schon.':
     'Ce groupe de participants existe déjà dans la campagne.',
   'Der Teilnehmerkreis wurde nicht gefunden.': 'Le groupe de participants est introuvable.',
+  Vorgesetzter: 'Supérieur hiérarchique',
+  'Leitung/GL': 'Direction',
+  'Über meinen Vorgesetzten': 'Sur mon supérieur hiérarchique',
+  'Über die Leitung/GL': 'Sur la direction',
+  'Bitte genau eine Perspektive (Selbst, Team, Vorgesetzter oder Leitung/GL) wählen.':
+    'Veuillez choisir exactement une perspective (Moi-même, Équipe, Supérieur hiérarchique ou Direction).',
 };

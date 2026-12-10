@@ -7,14 +7,17 @@ export const PERSPECTIVE_COLORS: Record<Perspective, string> = {
   SELBST: '#ff6a3d',
   TEAM: '#15142b',
   FUEHRUNG: '#3f8f41',
+  LEITUNG: '#2f6fb3',
 };
 
 /** Zweite Kodierung neben der Farbe, damit die Perspektive nie nur an der Farbe hängt. */
-export const PERSPECTIVE_SHAPES: Record<Perspective, 'circle' | 'square' | 'diamond'> = {
-  SELBST: 'circle',
-  TEAM: 'square',
-  FUEHRUNG: 'diamond',
-};
+export const PERSPECTIVE_SHAPES: Record<Perspective, 'circle' | 'square' | 'diamond' | 'triangle'> =
+  {
+    SELBST: 'circle',
+    TEAM: 'square',
+    FUEHRUNG: 'diamond',
+    LEITUNG: 'triangle',
+  };
 
 export const fmt = (n: number) =>
   n.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -54,6 +57,13 @@ export function ShapeMark({
       return (
         <polygon
           points={`${cx},${cy - r * 1.15} ${cx + r * 1.15},${cy} ${cx},${cy + r * 1.15} ${cx - r * 1.15},${cy}`}
+          {...common}
+        />
+      );
+    case 'triangle':
+      return (
+        <polygon
+          points={`${cx},${cy - r * 1.15} ${cx + r * 1.1},${cy + r * 0.85} ${cx - r * 1.1},${cy + r * 0.85}`}
           {...common}
         />
       );

@@ -53,7 +53,8 @@ type View =
 const PERSPECTIVE_CONTEXT: Record<Perspective, string> = {
   SELBST: 'Über mich',
   TEAM: 'Über mein Team',
-  FUEHRUNG: 'Über meine Führung',
+  FUEHRUNG: 'Über meinen Vorgesetzten',
+  LEITUNG: 'Über die Leitung/GL',
 };
 
 // ---------------------------------------------------------------------------

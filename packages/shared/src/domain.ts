@@ -1,12 +1,17 @@
 /** Fachliche Grundbegriffe des Wertebarometers (siehe Glossar in requirements.md). */
 
-export const PERSPECTIVES = ['SELBST', 'TEAM', 'FUEHRUNG'] as const;
+/**
+ * Perspektiven einer Frage. `FUEHRUNG` heisst in der Oberfläche „Vorgesetzter“ (direkte
+ * vorgesetzte Person); `LEITUNG` ist die Geschäftsleitung bzw. Leitung der Organisation.
+ */
+export const PERSPECTIVES = ['SELBST', 'TEAM', 'FUEHRUNG', 'LEITUNG'] as const;
 export type Perspective = (typeof PERSPECTIVES)[number];
 
 export const PERSPECTIVE_LABELS: Record<Perspective, string> = {
   SELBST: 'Selbst',
   TEAM: 'Team',
-  FUEHRUNG: 'Führung',
+  FUEHRUNG: 'Vorgesetzter',
+  LEITUNG: 'Leitung/GL',
 };
 
 export const ITEM_TYPES = ['FRAGE', 'SITUATION'] as const;

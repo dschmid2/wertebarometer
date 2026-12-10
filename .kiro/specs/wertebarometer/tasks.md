@@ -229,6 +229,10 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 22.3 Auswertung `?groups=` mit Differenzschutz; Zwischenstufen je Kreis (`selectIncludedParticipations`)
   - [x] 22.4 Oberfläche: Umfrage-Links je Kreis in der Kampagne, Auswahl der Kreise in der Auswertung; Übersetzungen FR/IT; Integrations- und Property-Tests
 
+- [x] 23. Perspektiven Vorgesetzter und Leitung/GL (Anforderung 18)
+  - [x] 23.1 Migration `20261215120000_perspective_leitung`: Perspektive `LEITUNG` zulässig; `FUEHRUNG` heisst in der Oberfläche „Vorgesetzter“
+  - [x] 23.2 Shared: vier Perspektiven, Differenzen für alle Paare (`GAP_PAIRS`, `gapKey`), Tests angepasst
+  - [x] 23.3 Oberfläche: Farbe und Dreieck für Leitung/GL, vier Kacheln je Wert, Differenzen nur mit Daten; Übersetzungen FR/IT; Doku
 ## Nach dem Prototyp
 
 Diese Anforderungen sind im Design beschrieben, aber nicht Teil des ersten Prototyps:

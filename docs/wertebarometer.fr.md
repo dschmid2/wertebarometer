@@ -1,11 +1,11 @@
 # Comment fonctionne le Wertebarometer
 
-De nombreuses entreprises ont formulé leurs valeurs – affichées au mur, dans la charte, sur le site web. Mais ces valeurs sont-elles réellement vécues au quotidien ? La question reste le plus souvent ouverte. Le **Wertebarometer** rend précisément cela visible : il mesure à quel point les valeurs d'entreprise se traduisent au quotidien – du point de vue de chaque personne, de l'équipe et de la direction.
+De nombreuses entreprises ont formulé leurs valeurs – affichées au mur, dans la charte, sur le site web. Mais ces valeurs sont-elles réellement vécues au quotidien ? La question reste le plus souvent ouverte. Le **Wertebarometer** rend précisément cela visible : il mesure à quel point les valeurs d'entreprise se traduisent au quotidien – du point de vue de chaque personne, de l'équipe, du supérieur hiérarchique et de la direction.
 
 ## À quoi sert le Wertebarometer
 
 - **Mesurer la réalité vécue.** Plutôt que de demander de manière abstraite « La confiance est-elle importante pour nous ? », les collaborateurs répondent à des affirmations concrètes et à des scénarios du quotidien. On obtient ainsi une image réaliste de la façon dont une valeur est vécue – et non de la façon dont elle est pensée.
-- **Comparer trois perspectives.** Chaque question appartient à une perspective : **Moi-même** (comment est-ce que j'agis ?), **Équipe** (comment est-ce que je vis mon équipe ?) et **Direction** (comment est-ce que je vis la direction ?). Les écarts entre les perspectives sont souvent le résultat le plus intéressant – par exemple lorsque chacun se juge ouvert, mais perçoit l'équipe comme fermée.
+- **Comparer quatre perspectives.** Chaque question appartient à une perspective : **Moi-même** (comment est-ce que j'agis ?), **Équipe** (comment est-ce que je vis mon équipe ?), **Supérieur hiérarchique** (comment est-ce que je vis mon supérieur direct ?) et **Direction** (comment est-ce que je vis la direction ou la direction générale ?). Les écarts entre les perspectives sont souvent le résultat le plus intéressant – par exemple lorsque chacun se juge ouvert, mais perçoit l'équipe comme fermée.
 - **Ouvrir le dialogue plutôt que distribuer des notes.** Les résultats ne sont pas un classement, mais un point de départ pour le dialogue : où sommes-nous forts ? Où l'ambition et la réalité divergent-elles ? Que voulons-nous changer concrètement ?
 - **Montrer l'évolution dans le temps.** Des enquêtes répétées montrent si les mesures portent leurs fruits et comment la culture évolue.
 - **Permettre des réponses sincères.** La participation est entièrement anonyme. C'est la seule façon d'obtenir des réponses vraiment parlantes.
@@ -20,7 +20,7 @@ Les valeurs d'entreprise sont d'abord saisies – chacune avec une brève descri
 
 Un pool de questions est élaboré à partir des valeurs : des **affirmations** concrètes (« Dans mon équipe, les erreurs sont abordées ouvertement ») ou de courts **scénarios** tirés du quotidien professionnel. Chaque question
 
-- appartient à une perspective (moi-même, équipe ou direction),
+- appartient à une perspective (moi-même, équipe, supérieur hiérarchique ou direction),
 - est associée à une ou plusieurs valeurs – avec une **pondération** indiquant dans quelle mesure elle reflète la valeur concernée,
 - peut contenir une brève **indication** qui aide à répondre,
 - est **validée** avant d'être utilisée.
@@ -36,7 +36,7 @@ Une campagne est une vague d'enquête concrète. On y définit
 - la **répartition des questions** : par défaut, **tous les participants répondent à toutes les questions du pool** ; pour les grands groupes, chaque personne peut recevoir une **sélection aléatoire**,
 - le **seuil d'anonymat** : les résultats ne s'affichent que lorsqu'un nombre suffisant de personnes a participé.
 
-Lorsque tous répondent aux mêmes questions, les résultats sont les plus comparables – entre perspectives, valeurs et campagnes. Le Wertebarometer compose pour cela sur demande un **jeu de questions équilibré**, par exemple trois questions par valeur et perspective (environ 10 minutes).
+Lorsque tous répondent aux mêmes questions, les résultats sont les plus comparables – entre perspectives, valeurs et campagnes. Le Wertebarometer compose pour cela sur demande un **jeu de questions équilibré**, par exemple trois questions par valeur et perspective (avec quatre valeurs et trois perspectives, 36 questions, environ 10 minutes ; avec les quatre perspectives, 48 questions, environ 14 minutes).
 
 Avec la **sélection aléatoire**, une campagne couvre davantage de questions, mais chacune est répondue par moins de personnes. Si l'on indique les **participants attendus**, le Wertebarometer propose une taille de pool pour laquelle chaque question reçoit en moyenne au moins autant de réponses que le seuil d'anonymat.
 
@@ -59,7 +59,7 @@ Plusieurs **groupes de participants** – par exemple collaborateurs internes et
 
 Dès que le seuil d'anonymat est atteint, l'évaluation montre
 
-- le **score réel** par valeur – au total et séparément pour les trois perspectives,
+- le **score réel** par valeur – au total et séparément pour les quatre perspectives,
 - la **répartition** des réponses, pour voir si tout le monde est d'accord ou si les avis divergent,
 - les **écarts entre les perspectives** ; ils sont mis en évidence à partir d'un demi-échelon (0,50),
 - les **commentaires** – avec la perspective et le texte de la question, pour savoir clairement à quoi ils se rapportent.
