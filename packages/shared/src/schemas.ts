@@ -60,7 +60,7 @@ const itemTextSchema = nonBlank(
 const itemTypeSchema = z.enum(ITEM_TYPES, 'Bitte eine gültige Art wählen (Aussage oder Szenario).');
 const perspectiveSchema = z.enum(
   PERSPECTIVES,
-  'Bitte genau eine Perspektive (Selbst, Team oder Führung) wählen.',
+  'Bitte genau eine Perspektive (Selbst, Team, Vorgesetzter oder Leitung/GL) wählen.',
 );
 
 /** Übersetzungen des Fragetexts (Anforderung 13). */

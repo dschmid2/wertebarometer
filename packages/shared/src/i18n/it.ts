@@ -44,8 +44,8 @@ export const IT: Record<string, string> = {
     'Numero di domande per valore aziendale e prospettiva. Gli zeri in rosso indicano che per questa combinazione non possono risultare dati.',
   Art: 'Tipo',
   Aussage: 'Affermazione',
-  'Aussagen und Szenarien aus der Sicht Selbst, Team oder Führung – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.':
-    'Affermazioni e scenari dal punto di vista di me stesso, del team o della direzione – assegnati ai valori aziendali con una ponderazione. Solo le domande approvate possono essere usate nelle campagne.',
+  'Aussagen und Szenarien aus der Sicht Selbst, Team, Vorgesetzter oder Leitung/GL – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.':
+    'Affermazioni e scenari dal punto di vista di me stesso, del team, del superiore o della direzione – assegnati ai valori aziendali con una ponderazione. Solo le domande approvate possono essere usate nelle campagne.',
   'Auswahl freigeben ({n})': 'Approva la selezione ({n})',
   Auswertung: 'Valutazione',
   Benutzer: 'Utenti',
@@ -86,8 +86,8 @@ export const IT: Record<string, string> = {
     'La password è troppo debole. Utilizzi una password più lunga con lettere, cifre e caratteri speciali.',
   'Das Passwort konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.':
     'Non è stato possibile salvare la password. Riprovi.',
-  'Das Wertebarometer zeigt, wie Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams und der Führung.':
-    'Il Wertebarometer mostra come i valori aziendali agiscono nel lavoro quotidiano – dal punto di vista di ogni singola persona, del team e della direzione.',
+  'Das Wertebarometer zeigt, wie Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams, der vorgesetzten Person und der Leitung.':
+    'Il Wertebarometer mostra come i valori aziendali agiscono nel lavoro quotidiano – dal punto di vista di ogni singola persona, del team, del superiore e della direzione.',
   'Das aktuelle Passwort ist falsch.': 'La password attuale non è corretta.',
   'Das neue Konto wurde nicht gefunden.': 'Il nuovo account non è stato trovato.',
   'Das neue Passwort darf höchstens 72 Zeichen lang sein.':
@@ -577,8 +577,8 @@ export const IT: Record<string, string> = {
     'Per gruppi grandi: ogni persona riceve una selezione casuale ed equilibrata. Così una campagna copre più domande senza allungarsi.',
   Fragensatz: 'Set di domande',
   'Jede Person beantwortet alle {n} des Pools.': 'Ogni persona risponde a tutte le {n} del pool.',
-  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund 10 Minuten.':
-    'Raccomandazione: {n} domande – tre per valore e prospettiva, circa 10 minuti.',
+  'Empfehlung: {n} Fragen – drei je Wert und Perspektive, rund {min} Minuten.':
+    'Raccomandazione: {n} domande – tre per valore e prospettiva, circa {min} minuti.',
   'Anzahl Fragen': 'Numero di domande',
   'Ausgewogen auswählen ({n} Fragen)': 'Selezione equilibrata ({n} domande)',
   ' · alle beantworten alle': ' · tutti rispondono a tutto',
@@ -611,4 +611,10 @@ export const IT: Record<string, string> = {
   'Diesen Teilnehmerkreis gibt es in der Kampagne schon.':
     'Questo gruppo di partecipanti esiste già nella campagna.',
   'Der Teilnehmerkreis wurde nicht gefunden.': 'Il gruppo di partecipanti non è stato trovato.',
+  Vorgesetzter: 'Superiore',
+  'Leitung/GL': 'Direzione',
+  'Über meinen Vorgesetzten': 'Sul mio superiore',
+  'Über die Leitung/GL': 'Sulla direzione',
+  'Bitte genau eine Perspektive (Selbst, Team, Vorgesetzter oder Leitung/GL) wählen.':
+    'Scelga esattamente una prospettiva (Me stesso, Team, Superiore o Direzione).',
 };

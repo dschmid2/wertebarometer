@@ -1,11 +1,11 @@
 # Come funziona il Wertebarometer
 
-Molte aziende hanno formulato i propri valori – appesi alla parete, nel codice etico, sul sito web. Se questi valori vengano davvero vissuti nella quotidianità, resta però spesso una domanda aperta. Il **Wertebarometer** rende visibile proprio questo: misura quanto i valori aziendali agiscono nel lavoro quotidiano – dal punto di vista di ogni singola persona, del team e della direzione.
+Molte aziende hanno formulato i propri valori – appesi alla parete, nel codice etico, sul sito web. Se questi valori vengano davvero vissuti nella quotidianità, resta però spesso una domanda aperta. Il **Wertebarometer** rende visibile proprio questo: misura quanto i valori aziendali agiscono nel lavoro quotidiano – dal punto di vista di ogni singola persona, del team, del superiore e della direzione.
 
 ## A cosa serve il Wertebarometer
 
 - **Misurare la realtà vissuta.** Invece di chiedere in modo astratto «La fiducia è importante per noi?», i collaboratori rispondono ad affermazioni concrete e a scenari quotidiani. Ne risulta un quadro realistico di come un valore viene vissuto – non di come è inteso.
-- **Confrontare tre prospettive.** Ogni domanda appartiene a una prospettiva: **Me stesso** (come agisco?), **Team** (come vivo il mio team?) e **Direzione** (come vivo la direzione?). Le differenze tra le prospettive sono spesso il risultato più interessante – ad esempio quando tutti si considerano aperti, ma percepiscono il team come chiuso.
+- **Confrontare quattro prospettive.** Ogni domanda appartiene a una prospettiva: **Me stesso** (come agisco?), **Team** (come vivo il mio team?), **Superiore** (come vivo il mio superiore diretto?) e **Direzione** (come vivo la direzione o la direzione generale?). Le differenze tra le prospettive sono spesso il risultato più interessante – ad esempio quando tutti si considerano aperti, ma percepiscono il team come chiuso.
 - **Avviare il dialogo invece di dare voti.** I risultati non sono una classifica, ma un punto di partenza per il dialogo: dove siamo forti? Dove aspirazione e realtà divergono? Che cosa vogliamo cambiare concretamente?
 - **Mostrare l'evoluzione nel tempo.** Rilevazioni ripetute mostrano se le misure funzionano e come cambia la cultura.
 - **Consentire risposte sincere.** La partecipazione è completamente anonima. Solo così si ottengono risposte davvero significative.
@@ -20,7 +20,7 @@ Per prima cosa vengono registrati i valori aziendali – ciascuno con una breve 
 
 A partire dai valori nasce un pool di domande: **affermazioni** concrete («Nel mio team gli errori vengono affrontati apertamente») o brevi **scenari** tratti dal lavoro quotidiano. Ogni domanda
 
-- appartiene a una prospettiva (me stesso, team o direzione),
+- appartiene a una prospettiva (me stesso, team, superiore o direzione),
 - è assegnata a uno o più valori – con una **ponderazione** che indica quanto rispecchia il valore in questione,
 - può contenere una breve **indicazione** che aiuta a rispondere,
 - viene **approvata** prima dell'uso.
@@ -36,7 +36,7 @@ Una campagna è un ciclo di rilevazione concreto. Si stabiliscono
 - come vengono **distribuite le domande**: di norma **tutti i partecipanti rispondono a tutte le domande del pool**; per i gruppi grandi ogni persona può ricevere invece una **selezione casuale**,
 - la **soglia di anonimato**: i risultati vengono mostrati solo quando ha partecipato un numero sufficiente di persone.
 
-Quando tutti rispondono alle stesse domande, i risultati sono i più confrontabili – tra prospettive, valori e campagne. Il Wertebarometer compone a tal fine, se desiderato, un **set di domande equilibrato**, per esempio tre domande per valore e prospettiva (circa 10 minuti).
+Quando tutti rispondono alle stesse domande, i risultati sono i più confrontabili – tra prospettive, valori e campagne. Il Wertebarometer compone a tal fine, se desiderato, un **set di domande equilibrato**, per esempio tre domande per valore e prospettiva (con quattro valori e tre prospettive 36 domande, circa 10 minuti; con tutte le quattro prospettive 48 domande, circa 14 minuti).
 
 Con la **selezione casuale** una campagna copre più domande, ma ognuna riceve meno risposte. Indicando i **partecipanti previsti**, il Wertebarometer propone una dimensione del pool con cui ogni domanda riceve in media almeno tante risposte quanto la soglia di anonimato.
 
@@ -59,7 +59,7 @@ Più **gruppi di partecipanti** – ad esempio collaboratori interni ed esterni 
 
 Non appena viene raggiunta la soglia di anonimato, la valutazione mostra
 
-- il **punteggio effettivo** per valore – complessivo e separato per le tre prospettive,
+- il **punteggio effettivo** per valore – complessivo e separato per le quattro prospettive,
 - la **distribuzione** delle risposte, per vedere se tutti sono d'accordo o se le opinioni divergono,
 - le **differenze tra le prospettive**; a partire da mezzo gradino della scala (0,50) vengono evidenziate,
 - i **commenti** – con prospettiva e testo della domanda, affinché sia chiaro a che cosa si riferiscono.

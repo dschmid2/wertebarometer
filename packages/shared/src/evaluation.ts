@@ -3,6 +3,7 @@
  * Nur dieses Modell verlässt den Server; unterdrückte Werte sind darin nicht enthalten.
  */
 import { PERSPECTIVES, type CampaignStatus, type Perspective } from './domain.js';
+import { GAP_PAIRS, gapKey } from './scoring.js';
 import type {
   CampaignResult,
   DeactivatedItemResult,
@@ -96,11 +97,11 @@ export function applyAnonymityThreshold(
       }
     }
     const visible = (p: Perspective) => perspectives[p].shown;
-    const gaps: PerspectiveGaps = {
-      selbstTeam: visible('SELBST') && visible('TEAM') ? v.gaps.selbstTeam : null,
-      selbstFuehrung: visible('SELBST') && visible('FUEHRUNG') ? v.gaps.selbstFuehrung : null,
-      teamFuehrung: visible('TEAM') && visible('FUEHRUNG') ? v.gaps.teamFuehrung : null,
-    };
+    const gaps: PerspectiveGaps = {};
+    for (const [a, b] of GAP_PAIRS) {
+      const k = gapKey(a, b);
+      gaps[k] = visible(a) && visible(b) ? (v.gaps[k] ?? null) : null;
+    }
     return {
       valueId: v.valueId,
       name: v.name,
@@ -195,7 +196,10 @@ export function buildValueTrends(
   const values: ValueTrend[] = [...names.entries()]
     .sort((a, b) => a[1].localeCompare(b[1], 'de'))
     .map(([valueId, name]) => {
-      const last: Record<Perspective, number | null> = { SELBST: null, TEAM: null, FUEHRUNG: null };
+      const last = Object.fromEntries(PERSPECTIVES.map((p) => [p, null])) as Record<
+        Perspective,
+        number | null
+      >;
       const points = ordered.map((c) => {
         const ev =
           c.evaluation.state === 'OK'

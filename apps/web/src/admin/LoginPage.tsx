@@ -65,7 +65,7 @@ export function LoginPage() {
           <h1>{tx('Wie {gelebt} sind eure Werte?', { gelebt: <em>{t('gelebt')}</em> })}</h1>
           <p>
             {t(
-              'Das Wertebarometer zeigt, wie Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams und der Führung.',
+              'Das Wertebarometer zeigt, wie Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams, der vorgesetzten Person und der Leitung.',
             )}
           </p>
           <Link to="/so-funktionierts" className="login-more">

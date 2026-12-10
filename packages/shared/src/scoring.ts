@@ -265,20 +265,24 @@ export function computeDistribution(participantScores: readonly number[]): Distr
 // Perspektivdifferenzen (9.10)
 // ---------------------------------------------------------------------------
 
-export interface PerspectiveGaps {
-  selbstTeam: number | null;
-  selbstFuehrung: number | null;
-  teamFuehrung: number | null;
-}
+/** Alle Paare von Perspektiven in fester Reihenfolge, z. B. `SELBST_TEAM` = Selbst − Team. */
+export const GAP_PAIRS = PERSPECTIVES.flatMap((a, i) =>
+  PERSPECTIVES.slice(i + 1).map((b) => [a, b] as const),
+);
+export type GapKey = `${Perspective}_${Perspective}`;
+export const gapKey = (a: Perspective, b: Perspective) => `${a}_${b}` as GapKey;
+
+/** Differenz je Paar (erste minus zweite Perspektive); fehlt eine Seite, `null`. */
+export type PerspectiveGaps = Partial<Record<GapKey, number | null>>;
 
 export function computePerspectiveGaps(raw: Record<Perspective, number | null>): PerspectiveGaps {
-  const diff = (a: number | null, b: number | null) =>
-    a === null || b === null ? null : round2(a - b);
-  return {
-    selbstTeam: diff(raw.SELBST, raw.TEAM),
-    selbstFuehrung: diff(raw.SELBST, raw.FUEHRUNG),
-    teamFuehrung: diff(raw.TEAM, raw.FUEHRUNG),
-  };
+  const gaps: PerspectiveGaps = {};
+  for (const [a, b] of GAP_PAIRS) {
+    const x = raw[a];
+    const y = raw[b];
+    gaps[gapKey(a, b)] = x === null || y === null ? null : round2(x - y);
+  }
+  return gaps;
 }
 
 // ---------------------------------------------------------------------------
@@ -318,7 +322,10 @@ export interface ValueComment {
   notApplicable: boolean;
 }
 
-const PERSPECTIVE_ORDER: Record<Perspective, number> = { SELBST: 0, TEAM: 1, FUEHRUNG: 2 };
+const PERSPECTIVE_ORDER = Object.fromEntries(PERSPECTIVES.map((p, i) => [p, i])) as Record<
+  Perspective,
+  number
+>;
 
 /**
  * Feste Reihenfolge nach Perspektive, Frage und Kommentartext – unabhängig von der Abgabe-

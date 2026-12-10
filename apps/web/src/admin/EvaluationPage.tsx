@@ -9,7 +9,8 @@ import {
   type CampaignStatus,
   type Perspective,
   type PerspectiveCell,
-  type PerspectiveGaps,
+  GAP_PAIRS,
+  gapKey,
   type ValueEvaluation,
 } from '@kb/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -269,7 +270,7 @@ const hiddenText = (cell: PerspectiveCell) =>
       ? t('zu wenige Antworten')
       : t('keine Daten');
 
-/** Übersicht aller Werte: drei Perspektiven je Wert auf der gemeinsamen Skala 1–5 (10.18). */
+/** Übersicht aller Werte: alle Perspektiven je Wert auf der gemeinsamen Skala 1–5 (10.18). */
 function Overview({ values }: { values: ValueEvaluation[] }) {
   const t = useT();
   return (
@@ -346,13 +347,7 @@ function Overview({ values }: { values: ValueEvaluation[] }) {
   );
 }
 
-const GAP_LABELS: [keyof PerspectiveGaps, string][] = [
-  ['selbstTeam', 'Selbst – Team'],
-  ['selbstFuehrung', 'Selbst – Führung'],
-  ['teamFuehrung', 'Team – Führung'],
-];
-
-/** Detail je Wert: Kennzahlen und Verteilung der drei Perspektiven, Differenzen, Kommentare. */
+/** Detail je Wert: Kennzahlen und Verteilung der Perspektiven, Differenzen, Kommentare. */
 function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshold: number }) {
   const t = useT();
   // Gleiche y-Skala für die drei Verteilungen eines Werts (10.16)
@@ -375,12 +370,19 @@ function ValueDetail({ value: v, threshold }: { value: ValueEvaluation; threshol
       </div>
       <div className="gaps" aria-label={t('Perspektivdifferenzen')}>
         <span className="muted small">{t('Differenzen')}</span>
-        {GAP_LABELS.map(([key, label]) => {
+        {/* Nur Paare mit Daten auf beiden Seiten, z. B. ohne Leitung/GL in älteren Kampagnen */}
+        {GAP_PAIRS.every(([a, b]) => v.gaps[gapKey(a, b)] == null) && (
+          <span className="gap-chip">–</span>
+        )}
+        {GAP_PAIRS.map(([a, b]) => {
+          const key = gapKey(a, b);
           const g = v.gaps[key];
-          const strong = g !== null && Math.abs(g) >= PERSPECTIVE_GAP_HIGHLIGHT;
+          if (g == null) return null;
+          const strong = Math.abs(g) >= PERSPECTIVE_GAP_HIGHLIGHT;
           return (
             <span key={key} className={`gap-chip${strong ? ' gap-strong' : ''}`}>
-              {t(label)}: <strong>{g === null ? '–' : fmtSigned(g)}</strong>
+              {t(PERSPECTIVE_LABELS[a])} – {t(PERSPECTIVE_LABELS[b])}:{' '}
+              <strong>{fmtSigned(g)}</strong>
               {strong && <span className="sr-only"> {t('(deutliche Differenz)')}</span>}
             </span>
           );

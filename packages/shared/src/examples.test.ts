@@ -184,7 +184,8 @@ describe('Auswertung mit Schwelle (Beispiele)', () => {
     expect(v.perspectives.SELBST).toMatchObject({ shown: true, istScore: 4, contributors: 6 });
     expect(v.perspectives.TEAM).toEqual({ shown: false, reason: 'ZU_WENIGE_ANTWORTEN' });
     expect(v.perspectives.FUEHRUNG).toEqual({ shown: false, reason: 'KEINE_DATEN' });
-    expect(v.gaps).toEqual({ selbstTeam: null, selbstFuehrung: null, teamFuehrung: null });
+    expect(Object.values(v.gaps).every((g) => g === null)).toBe(true);
+    expect(Object.keys(v.gaps)).toHaveLength(6);
     expect(v.comments).toEqual({
       shown: true,
       items: Array(6).fill({
@@ -288,7 +289,7 @@ describe('„Betrifft mich nicht“ (15)', () => {
       reason: 'KEINE_DATEN',
       notApplicableCount: 10,
     });
-    expect(v.gaps.selbstTeam).toBeNull();
+    expect(v.gaps.SELBST_TEAM).toBeNull();
   });
 
   it('zählt Teilnahmen mit N/A zur Gesamtzahl, nennt die Anzahl unter der Schwelle aber nicht', () => {

@@ -27,7 +27,7 @@ export interface PoolSuggestionInput {
   threshold: number;
   /** Freigegebene Fragen, die zur Auswahl stehen. */
   available: number;
-  /** Kombinationen aus Wert und Perspektive unter den verfügbaren Fragen (z. B. 4 × 3 = 12). */
+  /** Kombinationen aus Wert und Perspektive unter den verfügbaren Fragen (z. B. 4 × 4 = 16). */
   cells: number;
 }
 

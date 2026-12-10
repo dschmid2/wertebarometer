@@ -357,6 +357,27 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       expect(approved.body.status).toBe('FREIGEGEBEN');
     });
 
+    it('kennt die Perspektiven Vorgesetzter und Leitung/GL (5.2)', async () => {
+      const v = await value('Vertrauen');
+      for (const perspective of ['FUEHRUNG', 'LEITUNG']) {
+        const res = await api().post('/api/admin/items', {
+          text: `Frage ${perspective}`,
+          itemType: 'FRAGE',
+          perspective,
+          assignments: [{ valueId: v, weight: 100 }],
+        });
+        expect(res.status).toBe(201);
+        expect(res.body.perspective).toBe(perspective);
+      }
+      const bad = await api().post('/api/admin/items', {
+        text: 'Frage',
+        itemType: 'FRAGE',
+        perspective: 'GL',
+        assignments: [{ valueId: v, weight: 100 }],
+      });
+      expect(bad.status).toBe(422);
+    });
+
     it('lehnt Items ohne Zuordnung > 0 % ab (5.8)', async () => {
       const v = await value('Vertrauen');
       const res = await api().post('/api/admin/items', {
@@ -816,7 +837,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       expect(v.perspectives.SELBST.distribution.classCounts).toEqual([0, 0, 1, 1, 1]);
       expect(v.perspectives.TEAM).toEqual({ shown: false, reason: 'ZU_WENIGE_ANTWORTEN' });
       expect(v.perspectives.FUEHRUNG).toEqual({ shown: false, reason: 'KEINE_DATEN' });
-      expect(v.gaps.selbstTeam).toBeNull();
+      expect(v.gaps.SELBST_TEAM).toBeNull();
       expect(v.comments).toEqual({
         shown: true,
         items: [
@@ -834,7 +855,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       expect(final).toMatchObject({ provisional: false, includedParticipations: 4 });
       expect(final.values[0].perspectives.SELBST.istScore).toBe(3.25);
       expect(final.values[0].perspectives.TEAM).toMatchObject({ shown: true, istScore: 2 });
-      expect(final.values[0].gaps.selbstTeam).toBe(1.25);
+      expect(final.values[0].gaps.SELBST_TEAM).toBe(1.25);
       expect(final.deactivatedItems).toEqual([]);
     });
 

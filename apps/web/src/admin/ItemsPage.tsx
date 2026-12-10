@@ -74,7 +74,7 @@ export function ItemsPage() {
           <h1>{t('Fragen')}</h1>
           <p className="muted">
             {t(
-              'Aussagen und Szenarien aus der Sicht Selbst, Team oder Führung – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.',
+              'Aussagen und Szenarien aus der Sicht Selbst, Team, Vorgesetzter oder Leitung/GL – gewichtet den Unternehmenswerten zugeordnet. Nur freigegebene Fragen können in Kampagnen verwendet werden.',
             )}
           </p>
         </div>

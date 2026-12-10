@@ -1,6 +1,6 @@
 # Wertebarometer
 
-Webapplikation zur Untersuchung der gelebten Unternehmenswerte: Unternehmenswerte, Umfrage-Items aus drei Perspektiven (Selbst, Team, Führung), Kampagnen mit anonymer Teilnahme und Auswertung mit Verteilung und Perspektivvergleich.
+Webapplikation zur Untersuchung der gelebten Unternehmenswerte: Unternehmenswerte, Umfrage-Items aus vier Perspektiven (Selbst, Team, Vorgesetzter, Leitung/GL), Kampagnen mit anonymer Teilnahme und Auswertung mit Verteilung und Perspektivvergleich.
 
 Spezifikation: `.kiro/specs/wertebarometer/` (Anforderungen, Design, Umsetzungsplan) und `.kiro/steering/tech.md` (Techstack).
 

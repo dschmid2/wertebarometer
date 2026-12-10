@@ -1,11 +1,11 @@
 # So funktioniert das Wertebarometer
 
-Viele Unternehmen haben ihre Werte formuliert – an der Wand, im Leitbild, auf der Website. Ob diese Werte im Alltag tatsächlich gelebt werden, bleibt meist offen. Das **Wertebarometer** macht genau das sichtbar: Es misst, wie stark Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams und der Führung.
+Viele Unternehmen haben ihre Werte formuliert – an der Wand, im Leitbild, auf der Website. Ob diese Werte im Alltag tatsächlich gelebt werden, bleibt meist offen. Das **Wertebarometer** macht genau das sichtbar: Es misst, wie stark Unternehmenswerte im Daily Business wirken – aus Sicht jeder einzelnen Person, des Teams, der vorgesetzten Person und der Leitung.
 
 ## Wozu das Wertebarometer dient
 
 - **Den gelebten Ist-Zustand messen.** Statt abstrakt zu fragen «Ist uns Vertrauen wichtig?», beantworten Mitarbeitende konkrete Aussagen und Alltagsszenarien. So entsteht ein realistisches Bild davon, wie ein Wert erlebt wird – nicht, wie er gemeint ist.
-- **Drei Perspektiven vergleichen.** Jede Frage gehört zu einer Perspektive: **Selbst** (wie handle ich?), **Team** (wie erlebe ich mein Team?) und **Führung** (wie erlebe ich die Führung?). Unterschiede zwischen den Perspektiven sind oft der spannendste Befund – etwa wenn sich alle selbst als offen einschätzen, das Team aber als verschlossen erleben.
+- **Vier Perspektiven vergleichen.** Jede Frage gehört zu einer Perspektive: **Selbst** (wie handle ich?), **Team** (wie erlebe ich mein Team?), **Vorgesetzter** (wie erlebe ich meine direkte vorgesetzte Person?) und **Leitung/GL** (wie erlebe ich die Leitung bzw. Geschäftsleitung?). Unterschiede zwischen den Perspektiven sind oft der spannendste Befund – etwa wenn sich alle selbst als offen einschätzen, das Team aber als verschlossen erleben.
 - **Gespräche anstossen statt Noten verteilen.** Die Ergebnisse sind kein Ranking, sondern ein Ausgangspunkt für Dialog: Wo sind wir stark? Wo klaffen Anspruch und Wirklichkeit auseinander? Was wollen wir konkret ändern?
 - **Entwicklung über die Zeit zeigen.** Wiederholte Befragungen machen sichtbar, ob Massnahmen wirken und wie sich die Kultur verändert.
 - **Ehrliche Antworten ermöglichen.** Die Teilnahme ist vollständig anonym. Nur so entstehen Antworten, die wirklich etwas aussagen.
@@ -20,7 +20,7 @@ Zuerst werden die Unternehmenswerte erfasst – jeweils mit einer kurzen Beschre
 
 Zu den Werten entsteht ein Pool von Fragen: konkrete **Aussagen** («In meinem Team werden Fehler offen angesprochen») oder kurze **Szenarien** aus dem Arbeitsalltag. Jede Frage
 
-- gehört zu einer Perspektive (Selbst, Team oder Führung),
+- gehört zu einer Perspektive (Selbst, Team, Vorgesetzter oder Leitung/GL),
 - ist einem oder mehreren Werten zugeordnet – mit einer **Gewichtung**, wie stark sie den jeweiligen Wert abbildet,
 - kann einen kurzen **Hinweis** enthalten, der beim Beantworten hilft,
 - wird vor dem Einsatz **freigegeben**.
@@ -36,7 +36,7 @@ Eine Kampagne ist eine konkrete Befragungsrunde. Festgelegt werden
 - wie die **Fragen verteilt** werden: Standard ist, dass **alle Teilnehmenden alle Fragen des Pools** beantworten; für grosse Gruppen kann jede Person stattdessen eine **zufällige Auswahl** erhalten,
 - die **Anonymitätsschwelle**: Ergebnisse werden erst angezeigt, wenn genügend Personen teilgenommen haben.
 
-Beantworten alle dieselben Fragen, sind die Ergebnisse am besten vergleichbar – zwischen Perspektiven, Werten und Kampagnen. Das Wertebarometer stellt dafür auf Wunsch einen **ausgewogenen Fragensatz** zusammen, zum Beispiel drei Fragen je Wert und Perspektive (rund 10 Minuten).
+Beantworten alle dieselben Fragen, sind die Ergebnisse am besten vergleichbar – zwischen Perspektiven, Werten und Kampagnen. Das Wertebarometer stellt dafür auf Wunsch einen **ausgewogenen Fragensatz** zusammen, zum Beispiel drei Fragen je Wert und Perspektive (bei vier Werten und drei Perspektiven 36 Fragen, rund 10 Minuten; mit allen vier Perspektiven 48 Fragen, rund 14 Minuten).
 
 Bei der **zufälligen Auswahl** deckt eine Kampagne mehr Fragen ab, jede einzelne wird aber von weniger Personen beantwortet. Gibt man die **erwarteten Teilnehmenden** an, schlägt das Wertebarometer eine Poolgrösse vor, bei der jede Frage im Schnitt mindestens so viele Antworten erhält wie die Anonymitätsschwelle.
 
@@ -59,7 +59,7 @@ Sollen verschiedene **Teilnehmerkreise** getrennt befragt werden – etwa intern
 
 Sobald die Anonymitätsschwelle erreicht ist, zeigt die Auswertung
 
-- den **Ist-Score** je Wert – gesamt und getrennt nach den drei Perspektiven,
+- den **Ist-Score** je Wert – gesamt und getrennt nach den vier Perspektiven,
 - die **Verteilung** der Antworten, damit sichtbar wird, ob sich alle einig sind oder die Meinungen auseinandergehen,
 - **Unterschiede zwischen den Perspektiven**; ab einer halben Skalenstufe (0,50) werden sie hervorgehoben,
 - die **Kommentare** – mit Perspektive und Fragetext, damit klar ist, worauf sie sich beziehen.
