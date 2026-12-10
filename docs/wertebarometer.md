@@ -53,6 +53,8 @@ Die Kampagne erhält einen **Umfragelink**, der per E-Mail, Chat oder Intranet v
 
 Jede Person kann pro Kampagne einmal teilnehmen. Eine angefangene Befragung lässt sich auf demselben Gerät fortsetzen.
 
+Sollen verschiedene **Teilnehmerkreise** getrennt befragt werden – etwa interne und externe Mitarbeitende –, erhält jeder Kreis einen eigenen Link. Die Antworten werden dem Kreis zugeordnet, nicht der Person. Wer mehrere Links derselben Kampagne öffnet, nimmt trotzdem nur einmal teil.
+
 ### 5. Auswerten
 
 Sobald die Anonymitätsschwelle erreicht ist, zeigt die Auswertung
@@ -63,6 +65,8 @@ Sobald die Anonymitätsschwelle erreicht ist, zeigt die Auswertung
 - die **Kommentare** – mit Perspektive und Fragetext, damit klar ist, worauf sie sich beziehen.
 
 Eine Zwischenauswertung ist schon während der laufenden Kampagne möglich.
+
+Gibt es mehrere Teilnehmerkreise, zeigt die Auswertung zunächst alle gemeinsam; einzelne Kreise lassen sich auswählen. Das geht erst, wenn jeder Kreis keine oder mindestens so viele Antworten hat wie die Anonymitätsschwelle – sonst liessen sich die Antworten eines kleinen Kreises als Differenz zur Gesamtsicht ablesen.
 
 ### 6. Wiederholen und Entwicklung verfolgen
 

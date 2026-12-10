@@ -38,6 +38,8 @@ export interface RatingInput {
 export interface ParticipationInput {
   id: string;
   submissionSeq: number;
+  /** Teilnehmerkreis (17.2); fehlt er, gilt die Antwort als Teil eines einzigen Kreises. */
+  groupId?: string | null;
   ratings: readonly RatingInput[];
 }
 
@@ -52,18 +54,29 @@ export interface ValueRef {
 
 /**
  * Wählt die einbezogenen Antworten (Anforderung 9.1, 10.12):
- * Endauswertung alle, Zwischenauswertung die ersten ⌊n/t⌋·t in Abgabereihenfolge.
+ * Endauswertung alle, Zwischenauswertung die ersten ⌊n/t⌋·t in Abgabereihenfolge – und zwar je
+ * Teilnehmerkreis. Die Gesamtsicht ist so stets die Vereinigung der Kreissichten; die Differenz
+ * zweier Sichten umfasst immer ganze Stufen von mindestens t Antworten (17.6).
  */
-export function selectIncludedParticipations<P extends { submissionSeq: number }>(
-  participations: readonly P[],
-  status: CampaignStatus,
-  threshold: number,
-): P[] {
+export function selectIncludedParticipations<
+  P extends { submissionSeq: number; groupId?: string | null },
+>(participations: readonly P[], status: CampaignStatus, threshold: number): P[] {
   const sorted = [...participations].sort((a, b) => a.submissionSeq - b.submissionSeq);
   if (status === 'ABGESCHLOSSEN') return sorted;
   if (status !== 'AKTIV') return [];
-  const m = Math.floor(sorted.length / threshold) * threshold;
-  return sorted.slice(0, m);
+  const byGroup = new Map<string, P[]>();
+  for (const p of sorted) {
+    const key = p.groupId ?? '';
+    const list = byGroup.get(key);
+    if (list) list.push(p);
+    else byGroup.set(key, [p]);
+  }
+  const included = new Set<P>();
+  for (const list of byGroup.values()) {
+    const m = Math.floor(list.length / threshold) * threshold;
+    for (const p of list.slice(0, m)) included.add(p);
+  }
+  return sorted.filter((p) => included.has(p));
 }
 
 export interface ScorableRating {

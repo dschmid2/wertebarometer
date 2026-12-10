@@ -53,6 +53,8 @@ La campagna riceve un **link al sondaggio**, distribuito via e-mail, chat o intr
 
 Ogni persona può partecipare una volta per campagna. Una rilevazione iniziata può essere proseguita sullo stesso dispositivo.
 
+Più **gruppi di partecipanti** – ad esempio collaboratori interni ed esterni – possono essere interpellati separatamente: ogni gruppo riceve un proprio link. Le risposte sono attribuite al gruppo, non alla persona. Chi apre più link della stessa campagna partecipa comunque una sola volta.
+
 ### 5. Valutare
 
 Non appena viene raggiunta la soglia di anonimato, la valutazione mostra
@@ -63,6 +65,8 @@ Non appena viene raggiunta la soglia di anonimato, la valutazione mostra
 - i **commenti** – con prospettiva e testo della domanda, affinché sia chiaro a che cosa si riferiscono.
 
 Una valutazione intermedia è possibile già durante la campagna in corso.
+
+Se ci sono più gruppi di partecipanti, la valutazione li mostra dapprima insieme; si possono selezionare singoli gruppi. Ciò è possibile solo quando ogni gruppo ha zero o almeno tante risposte quanto la soglia di anonimato – altrimenti le risposte di un piccolo gruppo si potrebbero dedurre per differenza dalla visione d'insieme.
 
 ### 6. Ripetere e seguire l'evoluzione
 

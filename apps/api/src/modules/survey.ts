@@ -11,6 +11,7 @@
 import { randomBytes, randomInt, createHash } from 'node:crypto';
 import {
   answerSubmissionSchema,
+  campaignGroupSchema,
   type Translations,
   drawBalanced,
   round2,
@@ -28,74 +29,187 @@ import { AppError, notFound } from '../http/errors.js';
 // Administration: Kampagnen-Link (7.1, 7.2, 7.15, 7.16)
 // ---------------------------------------------------------------------------
 
-export interface CampaignLinkDto {
-  token: string;
-  createdAt: string;
+/** Teilnehmerkreis mit seinem Umfrage-Link (17.1–17.4). */
+export interface CampaignGroupDto {
+  id: string;
+  name: string;
+  /** Gültiger Link; `null`, wenn der Link deaktiviert wurde. */
+  link: { token: string; createdAt: string } | null;
+  /**
+   * Abgegebene Antworten dieses Kreises. Unter der Anonymitätsschwelle (aber > 0) nur als
+   * `belowThreshold` (17.7).
+   */
+  participations: number | null;
+  belowThreshold: boolean;
 }
 
 /** Zufälliger, URL-tauglicher Link-Token (144 Bit). */
 const newToken = () => randomBytes(18).toString('base64url');
 
-async function campaignOf(sql: Sql | Tx, org: string, id: string) {
-  const [c] = await sql<{ status: string; distributionMode: string }[]>`
+async function lockActiveCampaign(tx: Tx, org: string, id: string) {
+  const [c] = await tx<{ status: string; distributionMode: string }[]>`
     select status, distribution_mode as "distributionMode"
-    from campaign where id = ${id} and organization_id = ${org}`;
+    from campaign where id = ${id} and organization_id = ${org} for update`;
   if (!c) throw notFound('Die Kampagne');
-  return c;
+  if (c.status !== 'AKTIV') {
+    throw new AppError(
+      409,
+      'CAMPAIGN_NOT_ACTIVE',
+      'Ein Umfrage-Link kann nur für eine aktive Kampagne erzeugt werden.',
+    );
+  }
+  if (c.distributionMode !== 'PUBLIC_LINK') {
+    throw new AppError(409, 'WRONG_DISTRIBUTION_MODE', 'Die Kampagne verwendet Einmal-Links.');
+  }
 }
 
-export async function getCampaignLink(
+async function assertCampaign(sql: Sql | Tx, org: string, id: string) {
+  const [c] = await sql`select 1 from campaign where id = ${id} and organization_id = ${org}`;
+  if (!c) throw notFound('Die Kampagne');
+}
+
+export async function listCampaignGroups(
+  sql: Sql | Tx,
+  org: string,
+  campaignId: string,
+): Promise<CampaignGroupDto[]> {
+  const [c] = await sql<{ threshold: number }[]>`
+    select anonymity_threshold as threshold from campaign
+    where id = ${campaignId} and organization_id = ${org}`;
+  if (!c) throw notFound('Die Kampagne');
+  const rows = await sql<
+    { id: string; name: string; token: string | null; createdAt: Date | null; n: number }[]
+  >`
+    select g.id, g.name, l.link_token as token, l.created_at as "createdAt",
+           (select count(*) from participation p where p.group_id = g.id)::int as n
+    from campaign_group g
+    left join campaign_link l on l.group_id = g.id and l.revoked_at is null
+    where g.campaign_id = ${campaignId}
+    order by g.created_at, g.name`;
+  return rows.map((r) => {
+    const below = r.n > 0 && r.n < c.threshold;
+    return {
+      id: r.id,
+      name: r.name,
+      link: r.token ? { token: r.token, createdAt: r.createdAt!.toISOString() } : null,
+      participations: below ? null : r.n,
+      belowThreshold: below,
+    };
+  });
+}
+
+const duplicateName = () =>
+  new AppError(409, 'DUPLICATE_GROUP', 'Diesen Teilnehmerkreis gibt es in der Kampagne schon.', {
+    name: ['Diesen Teilnehmerkreis gibt es in der Kampagne schon.'],
+  });
+
+async function insertLink(tx: Tx, campaignId: string, groupId: string) {
+  await tx`update campaign_link set revoked_at = now()
+           where group_id = ${groupId} and revoked_at is null`;
+  await tx`insert into campaign_link (campaign_id, group_id, link_token)
+           values (${campaignId}, ${groupId}, ${newToken()})`;
+}
+
+/** Neuer Teilnehmerkreis mit eigenem Link (17.1). */
+export async function createCampaignGroup(
   sql: Sql,
   org: string,
   campaignId: string,
-): Promise<CampaignLinkDto | null> {
-  await campaignOf(sql, org, campaignId);
-  const [link] = await sql<{ token: string; createdAt: Date }[]>`
-    select link_token as token, created_at as "createdAt"
-    from campaign_link where campaign_id = ${campaignId} and revoked_at is null`;
-  return link ? { token: link.token, createdAt: link.createdAt.toISOString() } : null;
-}
-
-/** Erzeugt einen neuen Link; ein bestehender wird in derselben Transaktion ungültig (7.15). */
-export async function createOrReplaceCampaignLink(
-  sql: Sql,
-  org: string,
-  campaignId: string,
-): Promise<CampaignLinkDto> {
+  body: unknown,
+): Promise<CampaignGroupDto[]> {
+  const { name } = campaignGroupSchema.parse(body);
   return sql.begin(async (tx) => {
-    const [c] = await tx<{ status: string; distributionMode: string }[]>`
-      select status, distribution_mode as "distributionMode"
-      from campaign where id = ${campaignId} and organization_id = ${org} for update`;
-    if (!c) throw notFound('Die Kampagne');
-    if (c.status !== 'AKTIV') {
-      throw new AppError(
-        409,
-        'CAMPAIGN_NOT_ACTIVE',
-        'Ein Umfrage-Link kann nur für eine aktive Kampagne erzeugt werden.',
-      );
-    }
-    if (c.distributionMode !== 'PUBLIC_LINK') {
-      throw new AppError(409, 'WRONG_DISTRIBUTION_MODE', 'Die Kampagne verwendet Einmal-Links.');
-    }
+    await lockActiveCampaign(tx, org, campaignId);
+    const [dup] = await tx`select 1 from campaign_group
+      where campaign_id = ${campaignId} and lower(btrim(name)) = lower(${name.trim()})`;
+    if (dup) throw duplicateName();
+    const [g] = await tx<{ id: string }[]>`
+      insert into campaign_group (campaign_id, name) values (${campaignId}, ${name.trim()})
+      returning id`;
+    await insertLink(tx, campaignId, g!.id);
+    return listCampaignGroups(tx, org, campaignId);
+  });
+}
+
+async function groupOf(tx: Tx, campaignId: string, groupId: string) {
+  const [g] =
+    await tx`select 1 from campaign_group where id = ${groupId} and campaign_id = ${campaignId}`;
+  if (!g) throw notFound('Der Teilnehmerkreis');
+}
+
+/** Teilnehmerkreis umbenennen; die Antworten bleiben zugeordnet (17.3). */
+export async function renameCampaignGroup(
+  sql: Sql,
+  org: string,
+  campaignId: string,
+  groupId: string,
+  body: unknown,
+): Promise<CampaignGroupDto[]> {
+  const { name } = campaignGroupSchema.parse(body);
+  return sql.begin(async (tx) => {
+    await assertCampaign(tx, org, campaignId);
+    await groupOf(tx, campaignId, groupId);
+    const [dup] = await tx`select 1 from campaign_group
+      where campaign_id = ${campaignId} and id <> ${groupId}
+        and lower(btrim(name)) = lower(${name.trim()})`;
+    if (dup) throw duplicateName();
+    await tx`update campaign_group set name = ${name.trim()} where id = ${groupId}`;
+    return listCampaignGroups(tx, org, campaignId);
+  });
+}
+
+/** Neuen Link erzeugen – der bisherige wird ungültig, der Kreis bleibt (7.15, 17.3). */
+export async function replaceGroupLink(
+  sql: Sql,
+  org: string,
+  campaignId: string,
+  groupId: string,
+): Promise<CampaignGroupDto[]> {
+  return sql.begin(async (tx) => {
+    await lockActiveCampaign(tx, org, campaignId);
+    await groupOf(tx, campaignId, groupId);
+    await insertLink(tx, campaignId, groupId);
+    return listCampaignGroups(tx, org, campaignId);
+  });
+}
+
+/** Link deaktivieren: Der Kreis und seine Antworten bleiben, neue Teilnahmen sind gesperrt (17.3). */
+export async function revokeGroupLink(
+  sql: Sql,
+  org: string,
+  campaignId: string,
+  groupId: string,
+): Promise<CampaignGroupDto[]> {
+  return sql.begin(async (tx) => {
+    await assertCampaign(tx, org, campaignId);
+    await groupOf(tx, campaignId, groupId);
     await tx`update campaign_link set revoked_at = now()
-             where campaign_id = ${campaignId} and revoked_at is null`;
-    const [link] = await tx<{ token: string; createdAt: Date }[]>`
-      insert into campaign_link (campaign_id, link_token) values (${campaignId}, ${newToken()})
-      returning link_token as token, created_at as "createdAt"`;
-    return { token: link!.token, createdAt: link!.createdAt.toISOString() };
+             where group_id = ${groupId} and revoked_at is null`;
+    return listCampaignGroups(tx, org, campaignId);
   });
 }
 
 export function campaignLinkRouter(sql: () => Sql): Router {
   const r = Router();
   const role = requireRole('KAMPAGNEN');
-  r.get('/campaigns/:id/link', role, async (req, res) => {
-    res.json(await getCampaignLink(sql(), orgId(req), String(req.params.id)));
+  const ids = (req: { params: Record<string, string | string[] | undefined> }) =>
+    [String(req.params.id), String(req.params.groupId)] as const;
+  r.get('/campaigns/:id/groups', role, async (req, res) => {
+    res.json(await listCampaignGroups(sql(), orgId(req), String(req.params.id)));
   });
-  r.post('/campaigns/:id/link', role, async (req, res) => {
+  r.post('/campaigns/:id/groups', role, async (req, res) => {
     res
       .status(201)
-      .json(await createOrReplaceCampaignLink(sql(), orgId(req), String(req.params.id)));
+      .json(await createCampaignGroup(sql(), orgId(req), String(req.params.id), req.body));
+  });
+  r.put('/campaigns/:id/groups/:groupId', role, async (req, res) => {
+    res.json(await renameCampaignGroup(sql(), orgId(req), ...ids(req), req.body));
+  });
+  r.post('/campaigns/:id/groups/:groupId/link', role, async (req, res) => {
+    res.json(await replaceGroupLink(sql(), orgId(req), ...ids(req)));
+  });
+  r.delete('/campaigns/:id/groups/:groupId/link', role, async (req, res) => {
+    res.json(await revokeGroupLink(sql(), orgId(req), ...ids(req)));
   });
   return r;
 }
@@ -146,12 +260,14 @@ interface LinkedCampaign {
   status: string;
   itemsPerParticipant: number | null;
   selectionMode: SelectionMode;
+  /** Teilnehmerkreis des Links (17.2). */
+  groupId: string;
 }
 
 async function campaignForToken(sql: Sql | Tx, token: string, lock = false) {
   const [c] = await sql<LinkedCampaign[]>`
     select c.id, c.title, c.status, c.items_per_participant as "itemsPerParticipant",
-           c.selection_mode as "selectionMode"
+           c.selection_mode as "selectionMode", l.group_id as "groupId"
     from campaign_link l join campaign c on c.id = l.campaign_id
     where l.link_token = ${token} and l.revoked_at is null
     ${lock ? sql`for update of c` : sql``}`;
@@ -240,8 +356,8 @@ export async function openSurvey(
       [(i) => i.primaryValueId, (i) => i.perspective],
       () => randomInt(0, 2 ** 32) / 2 ** 32,
     ).map((i) => i.id);
-    await tx`insert into survey_session (campaign_id, access_key_hash, drawn_snapshot_item_ids)
-             values (${c.id}, ${hash}, ${drawn}::uuid[])`;
+    await tx`insert into survey_session (campaign_id, access_key_hash, drawn_snapshot_item_ids, group_id)
+             values (${c.id}, ${hash}, ${drawn}::uuid[], ${c.groupId})`;
     return {
       state: 'OK',
       campaignId: c.id,
@@ -357,8 +473,9 @@ export async function submitAnswer(
     if (marker) return { state: 'ALREADY_PARTICIPATED' };
 
     // Die Teilmenge kommt aus der Sitzung, nie vom Client (Design SurveyModule)
-    const [session] = await tx<{ drawn: string[] }[]>`
-      select drawn_snapshot_item_ids as drawn from survey_session
+    // Der Kreis kommt aus der Sitzung: Wer zuerst einen anderen Link geöffnet hat, bleibt dort (17.2)
+    const [session] = await tx<{ drawn: string[]; groupId: string | null }[]>`
+      select drawn_snapshot_item_ids as drawn, group_id as "groupId" from survey_session
       where campaign_id = ${c.id} and access_key_hash = ${hash}`;
     if (!session) {
       throw new AppError(
@@ -398,8 +515,10 @@ export async function submitAnswer(
       where campaign_id = ${c.id}`;
     const seq = next!.seq;
     const [p] = await tx<{ id: string }[]>`
-      insert into participation (campaign_id, submitted_on, submission_seq, drawn_snapshot_item_ids)
-      values (${c.id}, current_date, ${seq}, ${session.drawn}::uuid[]) returning id`;
+      insert into participation
+        (campaign_id, submitted_on, submission_seq, drawn_snapshot_item_ids, group_id)
+      values (${c.id}, current_date, ${seq}, ${session.drawn}::uuid[],
+              ${session.groupId ?? c.groupId}) returning id`;
     const rows = [...answers].map(([snapshotItemId, a]) => ({
       participation_id: p!.id,
       snapshot_item_id: snapshotItemId,

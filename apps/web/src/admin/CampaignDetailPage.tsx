@@ -846,7 +846,9 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
           </>
         )}
       </div>
-      {campaign.status === 'AKTIV' && <SurveyLinkPanel campaignId={campaign.id} />}
+      {campaign.status === 'AKTIV' && (
+        <SurveyLinkPanel campaignId={campaign.id} threshold={campaign.anonymityThreshold} />
+      )}
       <Coverage entries={campaign.items.filter((i) => !i.deactivatedAt)} />
       <div className="panel">
         <h2>{t('Eingefrorene Fragen')}</h2>
@@ -871,91 +873,78 @@ function FrozenCampaign({ campaign }: { campaign: CampaignDetail }) {
   );
 }
 
-interface CampaignLink {
-  token: string;
-  createdAt: string;
+interface CampaignGroup {
+  id: string;
+  name: string;
+  link: { token: string; createdAt: string } | null;
+  participations: number | null;
+  belowThreshold: boolean;
 }
 
-/** Öffentlicher Umfrage-Link: erzeugen, kopieren, ersetzen (Anforderung 7.2, 7.14–7.16). */
-function SurveyLinkPanel({ campaignId }: { campaignId: string }) {
+/**
+ * Umfrage-Links je Teilnehmerkreis: erzeugen, kopieren, ersetzen, deaktivieren, umbenennen
+ * (Anforderung 7.2, 7.14–7.16, 17.1–17.4).
+ */
+function SurveyLinkPanel({ campaignId, threshold }: { campaignId: string; threshold: number }) {
   const t = useT();
   const qc = useQueryClient();
-  const [copied, setCopied] = useState(false);
-  const link = useQuery({
-    queryKey: ['campaign-link', campaignId],
-    queryFn: () => apiFetch<CampaignLink | null>(`/admin/campaigns/${campaignId}/link`),
+  const key = ['campaign-groups', campaignId];
+  const base = `/admin/campaigns/${campaignId}/groups`;
+  const groups = useQuery({
+    queryKey: key,
+    queryFn: () => apiFetch<CampaignGroup[]>(base),
   });
+  const [name, setName] = useState('');
   const create = useMutation({
-    mutationFn: () =>
-      apiFetch<CampaignLink>(`/admin/campaigns/${campaignId}/link`, { method: 'POST' }),
-    onSuccess: (l) => {
-      qc.setQueryData(['campaign-link', campaignId], l);
-      setCopied(false);
+    mutationFn: (n: string) =>
+      apiFetch<CampaignGroup[]>(base, { method: 'POST', body: JSON.stringify({ name: n }) }),
+    onSuccess: (g) => {
+      qc.setQueryData(key, g);
+      setName('');
     },
   });
-  const url = link.data ? `${window.location.origin}/umfrage/${link.data.token}` : null;
+  const list = groups.data ?? [];
+  const first = list.length === 0;
 
-  const copy = async () => {
-    if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const n = name.trim() || (first ? t('Alle Teilnehmenden') : '');
+    if (n) create.mutate(n);
   };
 
   return (
     <div className="panel">
-      <h2>{t('Umfrage-Link')}</h2>
-      {link.isLoading && <p className="muted">{t('Laden …')}</p>}
-      {url ? (
-        <>
-          <div className="link-row">
+      <h2>{t('Umfrage-Links')}</h2>
+      <p className="muted small">
+        {t(
+          'Erzeugen Sie für jeden Teilnehmerkreis einen eigenen Link, zum Beispiel für interne und externe Mitarbeitende. In der Auswertung können Sie die Kreise dann getrennt oder gemeinsam betrachten. Wer einen Link hat, kann teilnehmen – verteilen Sie ihn nur an den vorgesehenen Personenkreis.',
+        )}
+      </p>
+      {groups.isLoading && <p className="muted">{t('Laden …')}</p>}
+      {list.map((g) => (
+        <GroupLink
+          key={g.id}
+          group={g}
+          base={`${base}/${g.id}`}
+          threshold={threshold}
+          onChange={(next) => qc.setQueryData(key, next)}
+        />
+      ))}
+      {!groups.isLoading && (
+        <form className="group-add" onSubmit={submit}>
+          <label>
+            {first ? t('Name des Teilnehmerkreises') : t('Weiterer Teilnehmerkreis')}
             <input
-              className="link-field"
-              value={url}
-              readOnly
-              aria-label={t('Umfrage-Link')}
-              onFocus={(e) => e.currentTarget.select()}
+              value={name}
+              maxLength={100}
+              placeholder={first ? t('Alle Teilnehmenden') : t('z. B. Externe Mitarbeitende')}
+              onChange={(e) => setName(e.target.value)}
             />
-            <button type="button" onClick={copy}>
-              {copied ? t('Kopiert') : t('Kopieren')}
-            </button>
-          </div>
-          <p className="muted small">
-            {t(
-              'Erzeugt am {date}. Wer den Link hat, kann teilnehmen – verteilen Sie ihn nur an den vorgesehenen Personenkreis.',
-              { date: new Date(link.data!.createdAt).toLocaleString(intlLocale()) },
-            )}
-          </p>
-          <button
-            type="button"
-            className="secondary"
-            disabled={create.isPending}
-            onClick={() => {
-              if (
-                confirm(
-                  t(
-                    'Neuen Link erzeugen? Der bisherige Link funktioniert danach nicht mehr. Bereits abgegebene Antworten bleiben erhalten, und wer schon teilgenommen hat, kann auch über den neuen Link nicht erneut teilnehmen.',
-                  ),
-                )
-              )
-                create.mutate();
-            }}
-          >
-            {t('Neuen Link erzeugen')}
+          </label>
+          <button type="submit" disabled={create.isPending || (!first && !name.trim())}>
+            {t('Link erzeugen')}
           </button>
-        </>
-      ) : (
-        !link.isLoading && (
-          <>
-            <p className="muted">{t('Für diese Kampagne gibt es noch keinen Umfrage-Link.')}</p>
-            <button type="button" disabled={create.isPending} onClick={() => create.mutate()}>
-              {t('Link erzeugen')}
-            </button>
-          </>
-        )
+        </form>
       )}
       {create.error && <p className="error">{firstError(create.error)}</p>}
       <details className="table-alt">
@@ -965,7 +954,174 @@ function SurveyLinkPanel({ campaignId }: { campaignId: string }) {
             'Der Browser merkt sich die Teilnahme (gespeicherter Code und Cookie). Das ist ein Best-Effort-Schutz: Mit einem privaten Fenster, einem anderen Browser oder Gerät oder nach dem Löschen der Browserdaten ist eine erneute Teilnahme möglich. Gespeichert wird nur ein anonymer Hash, nie Name, E-Mail- oder IP-Adresse.',
           )}
         </p>
+        <p className="small">
+          {t(
+            'Wer mehrere Links derselben Kampagne im selben Browser öffnet, nimmt nur einmal teil – im Teilnehmerkreis des zuerst geöffneten Links.',
+          )}
+        </p>
       </details>
     </div>
+  );
+}
+
+function GroupLink({
+  group,
+  base,
+  threshold,
+  onChange,
+}: {
+  group: CampaignGroup;
+  base: string;
+  threshold: number;
+  onChange: (groups: CampaignGroup[]) => void;
+}) {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(group.name);
+  const done = (g: CampaignGroup[]) => {
+    onChange(g);
+    setCopied(false);
+    setEditing(false);
+  };
+  const replace = useMutation({
+    mutationFn: () => apiFetch<CampaignGroup[]>(`${base}/link`, { method: 'POST' }),
+    onSuccess: done,
+  });
+  const revoke = useMutation({
+    mutationFn: () => apiFetch<CampaignGroup[]>(`${base}/link`, { method: 'DELETE' }),
+    onSuccess: done,
+  });
+  const rename = useMutation({
+    mutationFn: () =>
+      apiFetch<CampaignGroup[]>(base, { method: 'PUT', body: JSON.stringify({ name }) }),
+    onSuccess: done,
+  });
+  const url = group.link ? `${window.location.origin}/umfrage/${group.link.token}` : null;
+  const copy = async () => {
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  const busy = replace.isPending || revoke.isPending || rename.isPending;
+  const error = replace.error ?? revoke.error ?? rename.error;
+
+  return (
+    <section className="group-link">
+      {editing ? (
+        <form
+          className="link-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim()) rename.mutate();
+          }}
+        >
+          <input
+            value={name}
+            maxLength={100}
+            autoFocus
+            aria-label={t('Name des Teilnehmerkreises')}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <button type="submit" disabled={busy || !name.trim()}>
+            {t('Speichern')}
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              setName(group.name);
+              setEditing(false);
+            }}
+          >
+            {t('Abbrechen')}
+          </button>
+        </form>
+      ) : (
+        <div className="group-head">
+          <h3>{group.name}</h3>
+          <span className="muted small">
+            {group.belowThreshold
+              ? t('Antworten: weniger als {n}', { n: threshold })
+              : t('Antworten: {n}', { n: group.participations ?? 0 })}
+          </span>
+          <IconButton icon="edit" label={t('Umbenennen')} onClick={() => setEditing(true)} />
+        </div>
+      )}
+      {url ? (
+        <>
+          <div className="link-row">
+            <input
+              className="link-field"
+              value={url}
+              readOnly
+              aria-label={t('Umfrage-Link für {name}', { name: group.name })}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <button type="button" onClick={copy}>
+              {copied ? t('Kopiert') : t('Kopieren')}
+            </button>
+          </div>
+          <div className="group-actions">
+            <span className="muted small">
+              {t('Erzeugt am {date}.', {
+                date: new Date(group.link!.createdAt).toLocaleString(intlLocale()),
+              })}
+            </span>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  confirm(
+                    t(
+                      'Neuen Link erzeugen? Der bisherige Link funktioniert danach nicht mehr. Bereits abgegebene Antworten bleiben erhalten, und wer schon teilgenommen hat, kann auch über den neuen Link nicht erneut teilnehmen.',
+                    ),
+                  )
+                )
+                  replace.mutate();
+              }}
+            >
+              {t('Neuen Link erzeugen')}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  confirm(
+                    t(
+                      'Link deaktivieren? Über diesen Link kann danach niemand mehr teilnehmen. Die Antworten des Teilnehmerkreises bleiben in der Auswertung.',
+                    ),
+                  )
+                )
+                  revoke.mutate();
+              }}
+            >
+              {t('Link deaktivieren')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="group-actions">
+          <span className="muted small">{t('Der Link ist deaktiviert.')}</span>
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={() => replace.mutate()}
+          >
+            {t('Neuen Link erzeugen')}
+          </button>
+        </div>
+      )}
+      {error && <p className="error">{firstError(error)}</p>}
+    </section>
   );
 }

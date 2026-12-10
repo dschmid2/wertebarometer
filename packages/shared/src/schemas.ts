@@ -255,6 +255,15 @@ export const campaignSettingsSchema = z
   });
 export type CampaignSettings = z.infer<typeof campaignSettingsSchema>;
 
+/** Teilnehmerkreis einer Kampagne mit eigenem Umfrage-Link (17.1). */
+export const campaignGroupSchema = z.object({
+  name: nonBlank(
+    100,
+    'Der Name des Teilnehmerkreises muss 1 bis 100 Zeichen lang sein.',
+    'Der Name des Teilnehmerkreises muss 1 bis 100 Zeichen lang sein.',
+  ),
+});
+
 /** Kampagnen-Pool als vollständige Liste der Fragen (6.4). */
 export const campaignPoolSchema = z.object({
   itemIds: z.array(z.uuid('Ungültige Frage.')).max(2000, 'Höchstens 2.000 Fragen pro Kampagne.'),

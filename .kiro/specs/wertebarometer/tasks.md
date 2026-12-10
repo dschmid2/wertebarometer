@@ -223,6 +223,11 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 21.5 Migration `20261213120000_selection_mode`: `campaign.selection_mode` (`ALLE` Vorgabe, `ZUFALL`); bestehende Kampagnen mit echter Teilmenge erhalten `ZUFALL`
   - [x] 21.6 Kampagnen-Entwurf: Wahl „Alle beantworten alle Fragen des Pools“ / „Zufällige Auswahl je Person“; im festen Modus Fragensatz-Vorschlag (drei je Wert × Perspektive), Aktivierung setzt Fragen je Person auf die Poolgrösse, keine Ersatzfragen
   - [x] 21.4 Umfrage: `POST /api/public/survey/:token/replace` zieht eine Ersatzfrage (je Frage einmal, höchstens Fragen je Person), Kennzeichnung „Zusatzfrage“; Integrationstests, Übersetzungen FR/IT
+- [x] 22. Teilnehmerkreise mit eigenen Links (Anforderung 17)
+  - [x] 22.1 Migration `20261214120000_participant_groups`: Tabelle `campaign_group`, `group_id` in `campaign_link`, `survey_session` und `participation`; ein gültiger Link je Kreis; bestehende Links und Antworten im Kreis „Alle Teilnehmenden“
+  - [x] 22.2 Admin-API `/campaigns/:id/groups` (anlegen, umbenennen, Link ersetzen, Link deaktivieren); Sitzung und Teilnahme übernehmen den Kreis des zuerst geöffneten Links
+  - [x] 22.3 Auswertung `?groups=` mit Differenzschutz; Zwischenstufen je Kreis (`selectIncludedParticipations`)
+  - [x] 22.4 Oberfläche: Umfrage-Links je Kreis in der Kampagne, Auswahl der Kreise in der Auswertung; Übersetzungen FR/IT; Integrations- und Property-Tests
 
 ## Nach dem Prototyp
 
