@@ -233,6 +233,19 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 23.1 Migration `20261215120000_perspective_leitung`: Perspektive `LEITUNG` zulässig; `FUEHRUNG` heisst in der Oberfläche „Vorgesetzter“
   - [x] 23.2 Shared: vier Perspektiven, Differenzen für alle Paare (`GAP_PAIRS`, `gapKey`), Tests angepasst
   - [x] 23.3 Oberfläche: Farbe und Dreieck für Leitung/GL, vier Kacheln je Wert, Differenzen nur mit Daten; Übersetzungen FR/IT; Doku
+- [x] 24. Selbstregistrierung und eigene Unternehmungen (Anforderung 19)
+  - [x] 24.1 Migration `20261216120000_self_service_organizations`: `organization.created_by` und `archived_at`, Namen eindeutig je Ersteller unter aktiven Unternehmungen, Rolle `AUSWERTUNG`
+  - [x] 24.2 Shared: Rollen Administration, Werte & Fragen, Kampagnen, Auswertung lesen; `effectiveRoles`; `MAX_OWN_ORGANIZATIONS`
+  - [x] 24.3 API: Unternehmung anlegen für alle (Limit 3, Ersteller wird Administration), `/organization` umbenennen und archivieren, Wiederherstellen durch Plattform-Admin; archivierte Unternehmungen gesperrt, Umfragen „nicht verfügbar“; Auswertung mit `AUSWERTUNG`
+  - [x] 24.4 Oberfläche: Konto erstellen mit E-Mail-Code, Willkommensseite mit „Neue Unternehmung“, Seite „Unternehmung“, Plattform-Übersicht mit Archiv; Übersetzungen FR/IT; Tests
+  - [ ] 24.5 Neon Auth: Registrierung und Pflicht zur E-Mail-Bestätigung einschalten (`allow_sign_up`, `verify_email_on_sign_up`, `require_email_verification`)
+
+- [x] 25. Bewertungsskala 0 bis 5
+  - [x] 25.1 Skala 0,00–5,00 in Validierung, Datenbank-Check und Schieberegler („0 · trifft überhaupt nicht zu“ bis „5 · trifft voll zu“)
+  - [x] 25.2 Verteilungsklassen 0–1–2–3–4–5, Feinintervalle à 0,25, Achsen der Auswertung und der Entwicklung
+  - [x] 25.3 Bestehende Bewertungen linear umrechnen (neu = (alt − 1) × 1,25); Tests, Übersetzungen, Doku
+  - _Requirements: 8.2, 8.4, 10.16, 10.18, 10.21_
+
 ## Nach dem Prototyp
 
 Diese Anforderungen sind im Design beschrieben, aber nicht Teil des ersten Prototyps:

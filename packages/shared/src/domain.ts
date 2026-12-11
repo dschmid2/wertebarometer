@@ -61,7 +61,7 @@ export const DISTRIBUTION_MODES = ['PUBLIC_LINK', 'EMAIL_ONE_TIME'] as const;
 export type DistributionMode = (typeof DISTRIBUTION_MODES)[number];
 
 /** Skala der Ist-Bewertung (Anforderung 8.2). */
-export const RATING_MIN = 1;
+export const RATING_MIN = 0;
 export const RATING_MAX = 5;
 
 /** Anonymitätsschwelle (Anforderung 6.28). */
@@ -70,13 +70,13 @@ export const ANONYMITY_THRESHOLD_MAX = 100;
 export const ANONYMITY_THRESHOLD_DEFAULT = 5;
 
 /** Grenzen der fünf Verteilungsklassen (Glossar „Verteilungsklasse"). */
-export const DISTRIBUTION_CLASS_BOUNDS = [1.8, 2.6, 3.4, 4.2] as const;
+export const DISTRIBUTION_CLASS_BOUNDS = [1, 2, 3, 4] as const;
 export const DISTRIBUTION_CLASS_LABELS = [
-  '1,00–1,79',
-  '1,80–2,59',
-  '2,60–3,39',
-  '3,40–4,19',
-  '4,20–5,00',
+  '0,00–0,99',
+  '1,00–1,99',
+  '2,00–2,99',
+  '3,00–3,99',
+  '4,00–5,00',
 ] as const;
 
 /** Ab diesem Betrag wird eine Perspektivdifferenz hervorgehoben (Anforderung 10.17). */
@@ -87,18 +87,34 @@ export function isAllowedCampaignTransition(from: CampaignStatus, to: CampaignSt
   return (from === 'ENTWURF' && to === 'AKTIV') || (from === 'AKTIV' && to === 'ABGESCHLOSSEN');
 }
 
-/** Rollen eines Benutzers innerhalb einer Unternehmung (Anforderung 12). */
-export const ROLES = ['ADMIN', 'WERTE', 'KAMPAGNEN'] as const;
+/** Rollen eines Benutzers innerhalb einer Unternehmung (Anforderung 12, 19). */
+export const ROLES = ['ADMIN', 'WERTE', 'KAMPAGNEN', 'AUSWERTUNG'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: 'Benutzer-Administration',
-  WERTE: 'Werte-Administration',
-  KAMPAGNEN: 'Kampagnen-Administration',
+  ADMIN: 'Administration',
+  WERTE: 'Werte & Fragen',
+  KAMPAGNEN: 'Kampagnen',
+  AUSWERTUNG: 'Auswertung lesen',
 };
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  ADMIN: 'Benutzer der Unternehmung zuordnen und Rollen vergeben',
-  WERTE: 'Unternehmenswerte, Fokussätze und Fragen verwalten',
-  KAMPAGNEN: 'Kampagnen durchführen und Auswertungen einsehen',
+  ADMIN: 'Unternehmung verwalten, Benutzer einladen und Rechte vergeben; umfasst alle Rollen',
+  WERTE: 'Unternehmenswerte, Fokussätze und Fragen verwalten und freigeben',
+  KAMPAGNEN: 'Kampagnen durchführen; umfasst „Auswertung lesen“',
+  AUSWERTUNG: 'Auswertungen und Verlauf ansehen',
 };
+
+/**
+ * Wirksame Rollen (19.6): Administration umfasst alle Rollen, Kampagnen umfasst „Auswertung lesen“.
+ * Gespeichert werden nur die vergebenen Rollen; Rechte werden immer über diese Funktion geprüft.
+ */
+export function effectiveRoles(roles: readonly Role[]): Role[] {
+  if (roles.includes('ADMIN')) return [...ROLES];
+  const set = new Set<Role>(roles);
+  if (set.has('KAMPAGNEN')) set.add('AUSWERTUNG');
+  return ROLES.filter((r) => set.has(r));
+}
+
+/** Höchstzahl aktiver Unternehmungen, die ein Benutzer selbst anlegen kann (19.3). */
+export const MAX_OWN_ORGANIZATIONS = 3;

@@ -1,7 +1,10 @@
-/** Unternehmungen, Mitgliedschaften und Rollen (Anforderung 12). */
+/** Unternehmungen, Mitgliedschaften und Rollen (Anforderung 12 und 19). */
 import {
+  effectiveRoles,
+  MAX_OWN_ORGANIZATIONS,
   memberInputSchema,
   memberRolesSchema,
+  organizationArchiveSchema,
   organizationInputSchema,
   ROLES,
   type Locale,
@@ -11,7 +14,7 @@ import {
 import { Router } from 'express';
 import { orgId, requirePlatformAdmin, requireRole, type Identity } from '../auth/guard.js';
 import type { UserDirectory } from '../auth/provider.js';
-import type { Sql } from '../db/client.js';
+import type { Sql, Tx } from '../db/client.js';
 import { AppError, notFound } from '../http/errors.js';
 
 // ---------------------------------------------------------------------------
@@ -22,22 +25,28 @@ export interface MeDto {
   userId: string;
   email: string | null;
   platformAdmin: boolean;
+  /** Aktive Unternehmungen mit den wirksamen Rollen (Administration umfasst alle, 19.6). */
   organizations: { id: string; name: string; roles: Role[] }[];
+  /** Darf der Benutzer noch eine eigene Unternehmung anlegen? (19.3) */
+  canCreateOrganization: boolean;
   /** Gespeicherte Sprache der Oberfläche; `null`, solange keine gewählt wurde (13.2). */
   locale: Locale | null;
 }
 
-/** Eigene Identität mit allen Unternehmungen und Rollen; Plattform-Admins sehen alle Unternehmungen. */
+/** Eigene Identität mit allen aktiven Unternehmungen und Rollen; Plattform-Admins sehen alle. */
 export async function getMe(sql: Sql, user: Identity): Promise<MeDto> {
   const organizations = user.platformAdmin
     ? (
-        await sql<{ id: string; name: string }[]>`select id, name from organization order by name`
+        await sql<{ id: string; name: string }[]>`
+          select id, name from organization where archived_at is null order by lower(name), id`
       ).map((o) => ({ ...o, roles: [...ROLES] as Role[] }))
-    : await sql<{ id: string; name: string; roles: Role[] }[]>`
-        select o.id, o.name, m.roles
-        from organization_member m join organization o on o.id = m.organization_id
-        where m.user_id = ${user.userId}
-        order by o.name`;
+    : (
+        await sql<{ id: string; name: string; roles: Role[] }[]>`
+          select o.id, o.name, m.roles
+          from organization_member m join organization o on o.id = m.organization_id
+          where m.user_id = ${user.userId} and o.archived_at is null
+          order by lower(o.name), o.id`
+      ).map((o) => ({ ...o, roles: effectiveRoles(o.roles) }));
   const [setting] = await sql<{ locale: Locale }[]>`
     select locale from user_setting where user_id = ${user.userId}`;
   return {
@@ -45,8 +54,17 @@ export async function getMe(sql: Sql, user: Identity): Promise<MeDto> {
     email: user.email,
     platformAdmin: user.platformAdmin,
     organizations,
+    canCreateOrganization:
+      user.platformAdmin || (await ownOrganizationCount(sql, user.userId)) < MAX_OWN_ORGANIZATIONS,
     locale: setting?.locale ?? null,
   };
+}
+
+/** Anzahl aktiver Unternehmungen, die der Benutzer selbst angelegt hat (19.3). */
+async function ownOrganizationCount(sql: Sql | Tx, userId: string): Promise<number> {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from organization where created_by = ${userId} and archived_at is null`;
+  return row!.n;
 }
 
 /** Speichert die Sprache der Oberfläche des angemeldeten Benutzers (13.2). */
@@ -63,67 +81,136 @@ export async function saveUserSettings(
 }
 
 // ---------------------------------------------------------------------------
-// Unternehmungen (nur Plattform-Administratoren)
+// Unternehmungen
 // ---------------------------------------------------------------------------
 
 export interface OrganizationDto {
   id: string;
   name: string;
   memberCount: number;
+  /** Zeitpunkt der Archivierung; `null` = aktiv (19.7). */
+  archivedAt: string | null;
 }
 
 function duplicateOrg(err: unknown): AppError | null {
   const e = err as { code?: string; constraint_name?: string };
   if (e.code === '23505' && e.constraint_name === 'organization_name_unique') {
-    return new AppError(
-      409,
-      'DUPLICATE_NAME',
-      'Eine Unternehmung mit diesem Namen gibt es bereits.',
-      {
-        name: ['Eine Unternehmung mit diesem Namen gibt es bereits.'],
-      },
-    );
+    const msg = 'Es gibt bereits eine aktive Unternehmung mit diesem Namen.';
+    return new AppError(409, 'DUPLICATE_NAME', msg, { name: [msg] });
   }
   return null;
 }
 
+/** Alle Unternehmungen, auch archivierte (nur Plattform-Administratoren). */
 export async function listOrganizations(sql: Sql): Promise<OrganizationDto[]> {
   return sql<OrganizationDto[]>`
-    select o.id, o.name, count(m.user_id)::int as "memberCount"
+    select o.id, o.name, count(m.user_id)::int as "memberCount", o.archived_at as "archivedAt"
     from organization o left join organization_member m on m.organization_id = o.id
-    group by o.id order by o.name`;
+    group by o.id order by (o.archived_at is not null), lower(o.name), o.id`;
 }
 
-export async function createOrganization(sql: Sql, body: unknown): Promise<OrganizationDto> {
-  const { name } = organizationInputSchema.parse(body);
+async function getOrganization(sql: Sql, id: string): Promise<OrganizationDto> {
+  const [row] = await sql<OrganizationDto[]>`
+    select o.id, o.name, o.archived_at as "archivedAt",
+           (select count(*)::int from organization_member m where m.organization_id = o.id) as "memberCount"
+    from organization o where o.id = ${id}`;
+  if (!row) throw notFound('Die Unternehmung');
+  return row;
+}
+
+/**
+ * Legt eine Unternehmung an (19.2, 19.3). Jeder angemeldete Benutzer darf das; wer sie anlegt,
+ * wird Mitglied mit der Rolle Administration. Ohne Plattform-Admin-Recht höchstens
+ * `MAX_OWN_ORGANIZATIONS` aktive eigene Unternehmungen.
+ */
+export async function createOrganization(
+  sql: Sql,
+  user: Identity,
+  body: unknown,
+): Promise<OrganizationDto> {
+  const name = organizationInputSchema.parse(body).name.trim();
   try {
-    const [row] = await sql<
-      { id: string }[]
-    >`insert into organization (name) values (${name.trim()}) returning id`;
-    return { id: row!.id, name: name.trim(), memberCount: 0 };
+    const id = await sql.begin(async (tx) => {
+      // Gleichzeitige Anfragen desselben Benutzers nacheinander zählen.
+      await tx`select pg_advisory_xact_lock(hashtext(${'kb-org:' + user.userId}))`;
+      if (
+        !user.platformAdmin &&
+        (await ownOrganizationCount(tx, user.userId)) >= MAX_OWN_ORGANIZATIONS
+      ) {
+        throw new AppError(
+          409,
+          'ORGANIZATION_LIMIT',
+          `Sie können höchstens ${MAX_OWN_ORGANIZATIONS} eigene Unternehmungen anlegen.`,
+        );
+      }
+      const [row] = await tx<{ id: string }[]>`
+        insert into organization (name, created_by) values (${name}, ${user.userId}) returning id`;
+      await tx`
+        insert into organization_member (organization_id, user_id, email, roles)
+        values (${row!.id}, ${user.userId}, ${user.email ?? ''}, ${['ADMIN']})`;
+      return row!.id;
+    });
+    return getOrganization(sql, id);
   } catch (err) {
     throw duplicateOrg(err) ?? err;
   }
 }
 
+/** Umbenennen durch Administration der Unternehmung oder Plattform-Administratoren (19.5). */
 export async function renameOrganization(
   sql: Sql,
   id: string,
   body: unknown,
 ): Promise<OrganizationDto> {
-  const { name } = organizationInputSchema.parse(body);
+  const name = organizationInputSchema.parse(body).name.trim();
   try {
-    const rows =
-      await sql`update organization set name = ${name.trim()} where id = ${id} returning id`;
+    const rows = await sql`update organization set name = ${name} where id = ${id} returning id`;
     if (rows.length === 0) throw notFound('Die Unternehmung');
   } catch (err) {
     throw duplicateOrg(err) ?? err;
   }
-  return (await listOrganizations(sql)).find((o) => o.id === id)!;
+  return getOrganization(sql, id);
+}
+
+/**
+ * Archiviert eine Unternehmung (19.7): Sie verschwindet für alle Mitglieder, ihre Daten bleiben
+ * erhalten. Laufende Kampagnen nehmen ab dann keine Antworten mehr an.
+ */
+export async function archiveOrganization(
+  sql: Sql,
+  id: string,
+  body: unknown,
+): Promise<OrganizationDto> {
+  const { confirmName } = organizationArchiveSchema.parse(body);
+  const org = await getOrganization(sql, id);
+  if (org.archivedAt) {
+    throw new AppError(409, 'ALREADY_ARCHIVED', 'Die Unternehmung ist bereits archiviert.');
+  }
+  if (confirmName.trim() !== org.name) {
+    const msg = 'Der eingegebene Name stimmt nicht mit dem Namen der Unternehmung überein.';
+    throw new AppError(422, 'CONFIRMATION_MISMATCH', msg, { confirmName: [msg] });
+  }
+  await sql`update organization set archived_at = now() where id = ${id}`;
+  return getOrganization(sql, id);
+}
+
+/** Stellt eine archivierte Unternehmung wieder her (nur Plattform-Administratoren, 19.8). */
+export async function restoreOrganization(sql: Sql, id: string): Promise<OrganizationDto> {
+  try {
+    const rows = await sql`
+      update organization set archived_at = null where id = ${id} and archived_at is not null returning id`;
+    if (rows.length === 0) {
+      await getOrganization(sql, id);
+      throw new AppError(409, 'NOT_ARCHIVED', 'Die Unternehmung ist nicht archiviert.');
+    }
+  } catch (err) {
+    throw duplicateOrg(err) ?? err;
+  }
+  return getOrganization(sql, id);
 }
 
 // ---------------------------------------------------------------------------
-// Benutzer einer Unternehmung (Rolle Benutzer-Administration)
+// Benutzer einer Unternehmung (Rolle Administration)
 // ---------------------------------------------------------------------------
 
 export interface MemberDto {
@@ -158,7 +245,7 @@ export async function addMember(
       throw new AppError(
         404,
         'USER_NOT_FOUND',
-        'Zu dieser E-Mail-Adresse gibt es noch kein Konto. Legen Sie es im Supabase-Dashboard an oder hinterlegen Sie SUPABASE_SECRET_KEY, damit Einladungen per E-Mail möglich sind.',
+        'Zu dieser E-Mail-Adresse gibt es noch kein Konto, und Einladungen per E-Mail sind nicht eingerichtet. Bitten Sie die Person, sich zuerst zu registrieren.',
         { email: ['Zu dieser E-Mail-Adresse gibt es noch kein Konto.'] },
       );
     }
@@ -182,7 +269,7 @@ export async function addMember(
   return { userId: user.id, email: user.email, roles, invited };
 }
 
-/** Prüft, dass nach einer Änderung noch mindestens ein Mitglied die Benutzer-Administration hat. */
+/** Prüft, dass nach einer Änderung noch mindestens ein Mitglied die Administration hat. */
 async function assertAdminRemains(
   sql: Sql,
   org: string,
@@ -198,7 +285,7 @@ async function assertAdminRemains(
     throw new AppError(
       409,
       'LAST_ADMIN',
-      'Mindestens ein Benutzer muss die Rolle „Benutzer-Administration" behalten.',
+      'Mindestens ein Benutzer muss die Rolle „Administration" behalten.',
     );
   }
 }
@@ -242,11 +329,18 @@ export function accountRouter(sql: () => Sql): Router {
   r.get('/organizations', requirePlatformAdmin, async (_req, res) => {
     res.json(await listOrganizations(sql()));
   });
-  r.post('/organizations', requirePlatformAdmin, async (req, res) => {
-    res.status(201).json(await createOrganization(sql(), req.body));
+  // Jeder angemeldete Benutzer darf eine Unternehmung anlegen (19.2).
+  r.post('/organizations', async (req, res) => {
+    res.status(201).json(await createOrganization(sql(), req.user!, req.body));
   });
   r.put('/organizations/:id', requirePlatformAdmin, async (req, res) => {
     res.json(await renameOrganization(sql(), String(req.params.id), req.body));
+  });
+  r.post('/organizations/:id/archive', requirePlatformAdmin, async (req, res) => {
+    res.json(await archiveOrganization(sql(), String(req.params.id), req.body));
+  });
+  r.post('/organizations/:id/restore', requirePlatformAdmin, async (req, res) => {
+    res.json(await restoreOrganization(sql(), String(req.params.id)));
   });
   return r;
 }
@@ -255,6 +349,16 @@ export function accountRouter(sql: () => Sql): Router {
 export function membersRouter(sql: () => Sql, directory: () => UserDirectory): Router {
   const r = Router();
   const admin = requireRole('ADMIN');
+  // Die aktive Unternehmung selbst (19.5, 19.7)
+  r.get('/organization', admin, async (req, res) => {
+    res.json(await getOrganization(sql(), orgId(req)));
+  });
+  r.put('/organization', admin, async (req, res) => {
+    res.json(await renameOrganization(sql(), orgId(req), req.body));
+  });
+  r.post('/organization/archive', admin, async (req, res) => {
+    res.json(await archiveOrganization(sql(), orgId(req), req.body));
+  });
   r.get('/members', admin, async (req, res) => {
     res.json(await listMembers(sql(), orgId(req)));
   });

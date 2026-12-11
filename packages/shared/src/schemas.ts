@@ -187,8 +187,8 @@ export const anonymityThresholdSchema = z
 
 export const ratingSchema = z
   .number('Die Bewertung muss eine Zahl sein.')
-  .min(RATING_MIN, 'Die Bewertung muss zwischen 1,00 und 5,00 liegen.')
-  .max(RATING_MAX, 'Die Bewertung muss zwischen 1,00 und 5,00 liegen.');
+  .min(RATING_MIN, 'Die Bewertung muss zwischen 0,00 und 5,00 liegen.')
+  .max(RATING_MAX, 'Die Bewertung muss zwischen 0,00 und 5,00 liegen.');
 
 export const answerSubmissionSchema = z.object({
   answers: z.array(
@@ -217,6 +217,11 @@ export const organizationInputSchema = z.object({
   ),
 });
 export type OrganizationInput = z.infer<typeof organizationInputSchema>;
+
+/** Archivieren verlangt den Namen der Unternehmung als Bestätigung (19.7). */
+export const organizationArchiveSchema = z.object({
+  confirmName: z.string('Bitte den Namen der Unternehmung zur Bestätigung eingeben.'),
+});
 
 const rolesSchema = z
   .array(z.enum(ROLES, 'Ungültige Rolle.'))

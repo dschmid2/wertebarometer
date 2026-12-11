@@ -17,6 +17,16 @@ function toCode(err: AuthError): AuthErrorCode {
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return 'rate_limited';
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'email_taken';
+    case 'email_not_confirmed':
+      return 'email_not_verified';
+    case 'otp_expired':
+      return 'code_invalid';
+    case 'signup_disabled':
+    case 'email_provider_disabled':
+      return 'signup_disabled';
     default:
       return 'unknown';
   }
@@ -49,6 +59,18 @@ export function createSupabaseAuthClient(url: string, key: string): AuthClient {
     async signIn(email, password) {
       const { error } = await client.auth.signInWithPassword({ email, password });
       return result(error);
+    },
+    async signUp(email, password) {
+      const { error } = await client.auth.signUp({ email, password });
+      return result(error);
+    },
+    async verifyEmail(email, code) {
+      const { error } = await client.auth.verifyOtp({ email, token: code.trim(), type: 'signup' });
+      return result(error);
+    },
+    async resendVerification(email) {
+      const { error } = await client.auth.resend({ type: 'signup', email });
+      return error?.code === 'over_email_send_rate_limit' ? result(error) : { ok: true };
     },
     async signOut(scope) {
       try {

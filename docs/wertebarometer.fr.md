@@ -47,7 +47,7 @@ Lors de l'activation, les questions de la campagne sont figées. Les modificatio
 La campagne reçoit un **lien de sondage**, diffusé par e-mail, chat ou intranet – aucune connexion n'est nécessaire. Chaque participant
 
 - répond aux questions du pool dans un ordre aléatoire – en cas de sélection aléatoire, une **sélection équilibrée** où toutes les valeurs et perspectives apparaissent aussi souvent que possible,
-- évalue chaque affirmation en continu sur une **échelle de 1 à 5** (de « pas du tout d'accord » à « tout à fait d'accord »),
+- évalue chaque affirmation en continu sur une **échelle de 0 à 5** (de « pas du tout d'accord » à « tout à fait d'accord »),
 - peut répondre **« Ne me concerne pas »** lorsqu'une affirmation n'est pas pertinente ou pas applicable à sa situation – elle n'entre alors pas dans le score réel ; l'évaluation indique seulement combien de fois cette réponse a été choisie ; en cas de sélection aléatoire, la personne reçoit alors si possible une **question supplémentaire**,
 - peut laisser un **commentaire** facultatif sur chaque question.
 
@@ -74,15 +74,15 @@ Si l'enquête est répétée à intervalles réguliers, l'**évolution** montre 
 
 ## Ce que signifient les chiffres
 
-Le score réel est une moyenne pondérée sur l'échelle de 1 à 5 :
+Le score réel est une moyenne pondérée sur l'échelle de 0 à 5 :
 
 | Score     | Lecture                                                  |
 | --------- | -------------------------------------------------------- |
-| 4,20–5,00 | La valeur est nettement perceptible au quotidien.        |
-| 3,40–4,19 | La valeur est majoritairement vécue.                     |
-| 2,60–3,39 | Image contrastée – mérite un examen plus attentif.       |
-| 1,80–2,59 | La valeur est à peine perceptible au quotidien.          |
-| 1,00–1,79 | L'ambition et la réalité sont très éloignées.            |
+| 4,00–5,00 | La valeur est nettement perceptible au quotidien.        |
+| 3,00–3,99 | La valeur est majoritairement vécue.                     |
+| 2,00–2,99 | Image contrastée – mérite un examen plus attentif.       |
+| 1,00–1,99 | La valeur est à peine perceptible au quotidien.          |
+| 0,00–0,99 | L'ambition et la réalité sont très éloignées.            |
 
 Plus que le chiffre absolu, ce sont généralement les **écarts** qui comptent : entre les perspectives, entre les valeurs et dans le temps.
 
@@ -97,8 +97,15 @@ Plus que le chiffre absolu, ce sont généralement les **écarts** qui comptent 
 
 ## Rôles
 
-- **Administration des valeurs :** gère les valeurs, les phrases clés et les questions.
-- **Administration des campagnes :** configure les campagnes, diffuse le lien et consulte les évaluations.
-- **Administration des utilisateurs :** invite des personnes dans l'entreprise et attribue les rôles.
+- **Administration :** renomme ou archive l'entreprise, invite des personnes et attribue les rôles. Comprend tous les autres rôles.
+- **Valeurs et questions :** gère les valeurs, les phrases clés et les questions.
+- **Campagnes :** configure les campagnes et diffuse le lien. Comprend « Consulter les résultats ».
+- **Consulter les résultats :** consulte les évaluations et l'évolution sur plusieurs campagnes.
+
+### Créer un compte et sa propre entreprise
+
+Sur la page de connexion, **Créer un compte** mène à l'inscription. Après la saisie de l'adresse e-mail et du mot de passe, un code de confirmation est envoyé par e-mail ; le compte n'est actif qu'avec ce code. Vous pouvez ensuite créer votre première entreprise – elle démarre vide et vous y recevez le rôle Administration. D'autres entreprises se créent dans le menu utilisateur sous **Nouvelle entreprise** (au maximum trois entreprises actives par personne).
+
+Sous **Entreprise** dans le menu utilisateur, l'entreprise peut être renommée ou archivée. Pour archiver, saisissez son nom pour confirmer. Les entreprises archivées sont masquées pour tous les membres et leurs liens de sondage n'acceptent plus de réponses. Seul un administrateur de la plateforme peut les restaurer.
 
 Les participants n'ont pas besoin de compte – seulement du lien de sondage.

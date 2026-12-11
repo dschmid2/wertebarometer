@@ -28,6 +28,17 @@ function toCode(err: BetterAuthError): AuthErrorCode {
       return 'weak_password';
     case 'INVALID_TOKEN':
       return 'link_invalid';
+    case 'USER_ALREADY_EXISTS':
+    case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL':
+      return 'email_taken';
+    case 'EMAIL_NOT_VERIFIED':
+      return 'email_not_verified';
+    case 'INVALID_OTP':
+    case 'OTP_EXPIRED':
+    case 'TOO_MANY_ATTEMPTS':
+      return 'code_invalid';
+    case 'EMAIL_PASSWORD_SIGN_UP_DISABLED':
+      return 'signup_disabled';
     default:
       return 'unknown';
   }
@@ -97,6 +108,22 @@ export function createNeonAuthClient(): AuthClient {
       const r = await attempt(() => client.signIn.email({ email, password }));
       if (r.ok) await notify();
       return r;
+    },
+    async signUp(email, password) {
+      return attempt(() =>
+        client.signUp.email({ email, password, name: email.split('@')[0] ?? email }),
+      );
+    },
+    async verifyEmail(email, code) {
+      const r = await attempt(() => client.emailOtp.verifyEmail({ email, otp: code.trim() }));
+      if (r.ok) await notify();
+      return r;
+    },
+    async resendVerification(email) {
+      const r = await attempt(() =>
+        client.emailOtp.sendVerificationOtp({ email, type: 'email-verification' }),
+      );
+      return !r.ok && r.code === 'rate_limited' ? r : { ok: true };
     },
     async signOut() {
       // Better Auth beendet die Sitzung serverseitig; danach ist auch dieser Browser abgemeldet.

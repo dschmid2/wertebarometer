@@ -138,8 +138,8 @@ function TrendCard({
   const scores = v.points.flatMap((pt) =>
     PERSPECTIVES.flatMap((p) => (pt[p] ? [pt[p].istScore] : [])),
   );
-  const yMin = Math.max(1, Math.floor((Math.min(...scores, 5) - 0.25) * 2) / 2);
-  const yMax = Math.min(5, Math.ceil((Math.max(...scores, 1) + 0.25) * 2) / 2);
+  const yMin = Math.max(0, Math.floor((Math.min(...scores, 5) - 0.25) * 2) / 2);
+  const yMax = Math.min(5, Math.ceil((Math.max(...scores, 0) + 0.25) * 2) / 2);
   const yTicks: number[] = [];
   for (let y = yMin; y <= yMax + 1e-9; y += 0.5) yTicks.push(y);
   const latest = (p: Perspective): TrendPoint | null => {

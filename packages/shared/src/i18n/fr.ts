@@ -11,8 +11,8 @@ export const FR: Record<string, string> = {
     'Valider 1 question ? Les questions validées peuvent être utilisées dans des campagnes.',
   '1 Frage freigegeben.': '1 question validée.',
   '1 Frage im Pool': '1 question dans le pool',
-  '1 · trifft gar nicht zu': "1 · pas du tout d'accord",
-  '1 – trifft gar nicht zu': "1 – pas du tout d'accord",
+  '0 · trifft überhaupt nicht zu': "0 · pas du tout d'accord",
+  '0 – trifft überhaupt nicht zu': "0 – pas du tout d'accord",
   '5 · trifft voll zu': "5 · tout à fait d'accord",
   '5 – trifft voll zu': "5 – tout à fait d'accord",
   Abbrechen: 'Annuler',
@@ -78,8 +78,8 @@ export const FR: Record<string, string> = {
   'Bitte melden Sie sich an.': 'Veuillez vous connecter.',
   'Bitte mindestens eine Frage auswählen.': 'Veuillez sélectionner au moins une question.',
   'Bitte mindestens eine Rolle wählen.': 'Veuillez choisir au moins un rôle.',
-  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.':
-    'Veuillez vérifier les questions marquées : les valeurs admises vont de 1,00 à 5,00.',
+  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 0,00 bis 5,00.':
+    'Veuillez vérifier les questions marquées : les valeurs admises vont de 0,00 à 5,00.',
   'Das Enddatum muss nach dem Startdatum liegen.':
     'La date de fin doit être postérieure à la date de début.',
   'Das Passwort ist zu schwach. Verwenden Sie ein längeres Passwort mit Buchstaben, Ziffern und Sonderzeichen.':
@@ -142,8 +142,8 @@ export const FR: Record<string, string> = {
   'Die Beschreibung darf höchstens 1.000 Zeichen lang sein.':
     'La description ne doit pas dépasser 1000 caractères.',
   'Die Bewertung muss eine Zahl sein.': "L'évaluation doit être un nombre.",
-  'Die Bewertung muss zwischen 1,00 und 5,00 liegen.':
-    "L'évaluation doit être comprise entre 1,00 et 5,00.",
+  'Die Bewertung muss zwischen 0,00 und 5,00 liegen.':
+    "L'évaluation doit être comprise entre 0,00 et 5,00.",
   'Die Eingabe ist ungültig.': "La saisie n'est pas valable.",
   'Die Formulierung sollte die Perspektive ausdrücken.':
     'La formulation devrait exprimer la perspective.',
@@ -286,8 +286,8 @@ export const FR: Record<string, string> = {
   'In einer aktivierten Kampagne verwendet, unveränderlich':
     'Utilisée dans une campagne activée, non modifiable',
   'Ist-Score': 'Score réel',
-  'Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
-    "Score réel par perspective sur l'échelle de 1 (pas d'accord) à 5 (tout à fait d'accord), trié selon l'auto-évaluation.",
+  'Ist-Score je Perspektive auf der Skala 0 (trifft überhaupt nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
+    "Score réel par perspective sur l'échelle de 0 (pas du tout d'accord) à 5 (tout à fait d'accord), trié selon l'auto-évaluation.",
   'Ist-Score je Perspektive über die abgeschlossenen Kampagnen; die Achse ist auf den Bereich der Werte vergrössert. Lücken bedeuten: in dieser Kampagne zu wenige Antworten für die Perspektive.':
     "Score réel par perspective sur les campagnes terminées ; l'axe est agrandi sur la plage des valeurs. Les lacunes signifient : trop peu de réponses pour cette perspective dans cette campagne.",
   'Ist-Scores aller Werte je Perspektive': 'Scores réels de toutes les valeurs par perspective',
@@ -478,7 +478,7 @@ export const FR: Record<string, string> = {
     'Trop de tentatives de connexion. Veuillez patienter un instant.',
   'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.':
     'Trop de tentatives. Veuillez patienter un instant et réessayer.',
-  'Zulässig sind Werte von 1,00 bis 5,00.': 'Les valeurs admises vont de 1,00 à 5,00.',
+  'Zulässig sind Werte von 0,00 bis 5,00.': 'Les valeurs admises vont de 0,00 à 5,00.',
   'Zuordnung entfernen': "Supprimer l'association",
   'Zur Anmeldung': 'Vers la connexion',
   'Zurück zur Anmeldung': 'Retour à la connexion',
@@ -622,4 +622,77 @@ export const FR: Record<string, string> = {
   'Über die Leitung/GL': 'Sur la direction',
   'Bitte genau eine Perspektive (Selbst, Team, Vorgesetzter oder Leitung/GL) wählen.':
     'Veuillez choisir exactement une perspective (Moi-même, Équipe, Supérieur hiérarchique ou Direction).',
+  // Anforderung 19: Registrierung und eigene Unternehmungen
+  'Ihre erste Unternehmung': 'Votre première entreprise',
+  'Legen Sie eine eigene Unternehmung an, um Werte, Fragen und Umfragen zu erfassen. Wurden Sie in eine bestehende Unternehmung eingeladen, erscheint sie hier, sobald die Administration Sie hinzugefügt hat.':
+    'Créez votre propre entreprise pour saisir des valeurs, des questions et des enquêtes. Si vous avez été invité dans une entreprise existante, elle apparaîtra ici dès que l’administration vous aura ajouté.',
+  'Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.':
+    'Un compte existe déjà pour cette adresse e-mail. Veuillez vous connecter.',
+  'Das Passwort muss {min} bis {max} Zeichen lang sein.':
+    'Le mot de passe doit comporter entre {min} et {max} caractères.',
+  'Der Code ist ungültig oder abgelaufen. Fordern Sie einen neuen Code an.':
+    'Le code est invalide ou a expiré. Demandez un nouveau code.',
+  'Die Registrierung ist zurzeit nicht möglich.':
+    'L’inscription n’est pas possible pour le moment.',
+  'Das hat nicht geklappt. Bitte versuchen Sie es erneut.':
+    'Cela n’a pas fonctionné. Veuillez réessayer.',
+  'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Wir haben Ihnen einen neuen Code geschickt.':
+    'Veuillez d’abord confirmer votre adresse e-mail. Nous vous avons envoyé un nouveau code.',
+  'Wir haben Ihnen einen neuen Code geschickt.': 'Nous vous avons envoyé un nouveau code.',
+  'Neu hier?': 'Nouveau ici ?',
+  'Konto erstellen': 'Créer un compte',
+  'Mit einem Konto legen Sie eine eigene Unternehmung an, erfassen Werte und Fragen und führen Umfragen durch. Weitere Personen laden Sie danach selbst ein.':
+    'Avec un compte, vous créez votre propre entreprise, saisissez des valeurs et des questions et réalisez des enquêtes. Vous invitez ensuite vous-même d’autres personnes.',
+  'Passwort ({min}–{max} Zeichen)': 'Mot de passe ({min}–{max} caractères)',
+  'Passwort wiederholen': 'Répéter le mot de passe',
+  'Konto wird erstellt …': 'Création du compte …',
+  'Schon ein Konto? Anmelden': 'Vous avez déjà un compte ? Se connecter',
+  'E-Mail-Adresse bestätigen': 'Confirmer l’adresse e-mail',
+  'Wir haben einen Code an {email} geschickt. Geben Sie ihn hier ein.':
+    'Nous avons envoyé un code à {email}. Saisissez-le ici.',
+  'Code aus der E-Mail': 'Code reçu par e-mail',
+  'Prüfen …': 'Vérification …',
+  Bestätigen: 'Confirmer',
+  'Code erneut senden': 'Renvoyer le code',
+  'Noch kein Konto?': 'Pas encore de compte ?',
+  'Sie haben bereits {max} eigene Unternehmungen. Archivieren Sie eine davon, um eine neue anzulegen.':
+    'Vous avez déjà {max} entreprises. Archivez-en une pour en créer une nouvelle.',
+  'Sie werden darin Administration und können Werte, Fragen und Kampagnen erfassen sowie weitere Personen einladen.':
+    'Vous en êtes l’administration et pouvez saisir des valeurs, des questions et des campagnes ainsi qu’inviter d’autres personnes.',
+  Unternehmung: 'Entreprise',
+  'Name und Archivierung der aktiven Unternehmung. Benutzer und Rechte verwalten Sie unter „Benutzer“.':
+    'Nom et archivage de l’entreprise active. Les utilisateurs et les droits se gèrent sous « Utilisateurs ».',
+  'Gespeichert.': 'Enregistré.',
+  'Unternehmung archivieren': 'Archiver l’entreprise',
+  'Die Unternehmung verschwindet danach für alle Mitglieder, laufende Umfragen nehmen keine Antworten mehr an. Werte, Fragen, Kampagnen und Antworten bleiben gespeichert; wiederherstellen kann sie nur ein Plattform-Administrator.':
+    'L’entreprise disparaît ensuite pour tous les membres et les enquêtes en cours n’acceptent plus de réponses. Les valeurs, questions, campagnes et réponses restent enregistrées ; seul un administrateur de la plateforme peut la restaurer.',
+  'Zur Bestätigung den Namen „{name}“ eingeben': 'Saisir le nom « {name} » pour confirmer',
+  Archivieren: 'Archiver',
+  ' · archiviert am {date}': ' · archivée le {date}',
+  Wiederherstellen: 'Restaurer',
+  'Werte & Fragen': 'Valeurs et questions',
+  'Auswertung lesen': 'Consulter les résultats',
+  'Unternehmung verwalten, Benutzer einladen und Rechte vergeben; umfasst alle Rollen':
+    'Gérer l’entreprise, inviter des utilisateurs et attribuer des droits ; comprend tous les rôles',
+  'Unternehmenswerte, Fokussätze und Fragen verwalten und freigeben':
+    'Gérer et valider les valeurs de l’entreprise, les énoncés clés et les questions',
+  'Kampagnen durchführen; umfasst „Auswertung lesen“':
+    'Mener des campagnes ; comprend « Consulter les résultats »',
+  'Auswertungen und Verlauf ansehen': 'Consulter les résultats et l’évolution',
+  'Es gibt bereits eine aktive Unternehmung mit diesem Namen.':
+    'Une entreprise active portant ce nom existe déjà.',
+  'Sie können höchstens 3 eigene Unternehmungen anlegen.':
+    'Vous pouvez créer au maximum 3 entreprises.',
+  'Die Unternehmung ist bereits archiviert.': 'L’entreprise est déjà archivée.',
+  'Der eingegebene Name stimmt nicht mit dem Namen der Unternehmung überein.':
+    'Le nom saisi ne correspond pas au nom de l’entreprise.',
+  'Die Unternehmung ist nicht archiviert.': 'L’entreprise n’est pas archivée.',
+  'Zu dieser E-Mail-Adresse gibt es noch kein Konto, und Einladungen per E-Mail sind nicht eingerichtet. Bitten Sie die Person, sich zuerst zu registrieren.':
+    'Il n’existe pas encore de compte pour cette adresse e-mail et les invitations par e-mail ne sont pas configurées. Demandez à la personne de s’inscrire d’abord.',
+  'Mindestens ein Benutzer muss die Rolle „Administration" behalten.':
+    'Au moins un utilisateur doit conserver le rôle « Administration ».',
+  'Nur Plattform-Administratoren dürfen alle Unternehmungen verwalten.':
+    'Seuls les administrateurs de la plateforme peuvent gérer toutes les entreprises.',
+  'Bitte den Namen der Unternehmung zur Bestätigung eingeben.':
+    'Veuillez saisir le nom de l’entreprise pour confirmer.',
 };

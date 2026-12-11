@@ -16,6 +16,11 @@ import { ItemsPage } from './ItemsPage';
 import { LoginPage } from './LoginPage';
 import { MembersPage } from './MembersPage';
 import { OrganizationsPage } from './OrganizationsPage';
+import {
+  NewOrganizationForm,
+  NewOrganizationPage,
+  OrganizationSettingsPage,
+} from './OrganizationSettingsPage';
 import { TrendsPage } from './TrendsPage';
 import type { Me } from './types';
 import { ValuesPage } from './ValuesPage';
@@ -102,8 +107,8 @@ function AdminShell() {
     ? 'werte'
     : hasRole('KAMPAGNEN')
       ? 'kampagnen'
-      : hasRole('ADMIN')
-        ? 'benutzer'
+      : hasRole('AUSWERTUNG')
+        ? 'auswertung'
         : me.platformAdmin
           ? 'unternehmungen'
           : null;
@@ -122,7 +127,7 @@ function AdminShell() {
           {hasRole('WERTE') && <NavLink to="/admin/werte">{t('Werte')}</NavLink>}
           {hasRole('WERTE') && <NavLink to="/admin/fragen">{t('Fragen')}</NavLink>}
           {hasRole('KAMPAGNEN') && <NavLink to="/admin/kampagnen">{t('Kampagnen')}</NavLink>}
-          {hasRole('KAMPAGNEN') && <NavLink to="/admin/auswertung">{t('Auswertung')}</NavLink>}
+          {hasRole('AUSWERTUNG') && <NavLink to="/admin/auswertung">{t('Auswertung')}</NavLink>}
           <NavLink to="/admin/so-funktionierts">{t("So funktioniert's")}</NavLink>
         </nav>
         <span className="spacer" />
@@ -149,14 +154,18 @@ function AdminShell() {
           <AccountPage />
         ) : onInfo ? (
           <HowItWorksArticle />
+        ) : location.pathname.startsWith('/admin/unternehmung/neu') ? (
+          <NewOrganizationPage />
         ) : !org && !me.platformAdmin ? (
-          <div className="empty">
-            <h2>{t('Noch keiner Unternehmung zugeordnet')}</h2>
-            <p>
+          <div className="welcome">
+            <span className="eyebrow">{t('Willkommen')}</span>
+            <h1>{t('Ihre erste Unternehmung')}</h1>
+            <p className="muted">
               {t(
-                'Ihr Konto ist angemeldet, aber noch keiner Unternehmung zugeordnet. Bitten Sie eine Person mit der Rolle „Benutzer-Administration“, Sie hinzuzufügen.',
+                'Legen Sie eine eigene Unternehmung an, um Werte, Fragen und Umfragen zu erfassen. Wurden Sie in eine bestehende Unternehmung eingeladen, erscheint sie hier, sobald die Administration Sie hinzugefügt hat.',
               )}
             </p>
+            <NewOrganizationForm />
           </div>
         ) : (
           <Routes>
@@ -183,6 +192,14 @@ function AdminShell() {
               element={
                 <Guard roles={['ADMIN']}>
                   <MembersPage />
+                </Guard>
+              }
+            />
+            <Route
+              path="unternehmung"
+              element={
+                <Guard roles={['ADMIN']}>
+                  <OrganizationSettingsPage />
                 </Guard>
               }
             />
@@ -215,7 +232,7 @@ function AdminShell() {
             <Route
               path="kampagnen/:id/auswertung"
               element={
-                <Guard roles={['KAMPAGNEN']}>
+                <Guard roles={['AUSWERTUNG']}>
                   <EvaluationPage />
                 </Guard>
               }
@@ -223,7 +240,7 @@ function AdminShell() {
             <Route
               path="auswertung"
               element={
-                <Guard roles={['KAMPAGNEN']}>
+                <Guard roles={['AUSWERTUNG']}>
                   <TrendsPage />
                 </Guard>
               }

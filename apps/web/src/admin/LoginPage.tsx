@@ -1,9 +1,31 @@
+import { PASSWORD_MAX, PASSWORD_MIN } from '@kb/shared';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandMark, Wordmark } from '../BrandMark';
-import { auth, authConfigError } from '../lib/auth';
+import { auth, authConfigError, type AuthErrorCode } from '../lib/auth';
 import { t, tx, useT } from '../i18n';
 import { LanguageSwitch } from '../LanguageSwitch';
+
+/** Meldungen zu Registrierung und Bestätigungscode (19.1). */
+function signUpMessage(code: AuthErrorCode): string {
+  switch (code) {
+    case 'email_taken':
+      return t('Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.');
+    case 'weak_password':
+      return t('Das Passwort muss {min} bis {max} Zeichen lang sein.', {
+        min: PASSWORD_MIN,
+        max: PASSWORD_MAX,
+      });
+    case 'code_invalid':
+      return t('Der Code ist ungültig oder abgelaufen. Fordern Sie einen neuen Code an.');
+    case 'rate_limited':
+      return t('Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.');
+    case 'signup_disabled':
+      return t('Die Registrierung ist zurzeit nicht möglich.');
+    default:
+      return t('Das hat nicht geklappt. Bitte versuchen Sie es erneut.');
+  }
+}
 
 export function LoginPage() {
   const t = useT();
@@ -15,7 +37,15 @@ export function LoginPage() {
     return notice ? t(notice) : null;
   });
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<'login' | 'forgot' | 'sent'>('login');
+  const [mode, setMode] = useState<'login' | 'forgot' | 'sent' | 'signup' | 'verify'>('login');
+  const [repeat, setRepeat] = useState('');
+  const [code, setCode] = useState('');
+  const [info, setInfo] = useState<string | null>(null);
+  const go = (m: typeof mode) => {
+    setError(null);
+    setInfo(null);
+    setMode(m);
+  };
 
   if (!auth) {
     return (
@@ -43,6 +73,17 @@ export function LoginPage() {
     setError(null);
     const res = await auth!.signIn(email, password);
     setBusy(false);
+    // Konto noch nicht bestätigt: neuen Code schicken und Eingabe anbieten (19.1).
+    if (!res.ok && res.code === 'email_not_verified') {
+      await auth!.resendVerification(email);
+      go('verify');
+      setInfo(
+        t(
+          'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Wir haben Ihnen einen neuen Code geschickt.',
+        ),
+      );
+      return;
+    }
     // Generische Meldung ohne Angabe, welches Feld falsch war (1.2).
     if (!res.ok) {
       setError(
@@ -52,6 +93,64 @@ export function LoginPage() {
       );
     }
   };
+
+  const signUp = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+      setError(signUpMessage('weak_password'));
+      return;
+    }
+    if (password !== repeat) {
+      setError(t('Die Passwörter stimmen nicht überein.'));
+      return;
+    }
+    setBusy(true);
+    const res = await auth!.signUp(email, password);
+    setBusy(false);
+    if (res.ok) go('verify');
+    else setError(signUpMessage(res.code));
+  };
+
+  const verify = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await auth!.verifyEmail(email, code);
+    if (!res.ok) {
+      setBusy(false);
+      setError(signUpMessage(res.code));
+      return;
+    }
+    // Manche Anmeldedienste melden nach der Bestätigung nicht automatisch an.
+    if (!(await auth!.getSession()) && password) await auth!.signIn(email, password);
+    setBusy(false);
+  };
+
+  const resend = async () => {
+    setError(null);
+    const res = await auth!.resendVerification(email);
+    if (res.ok) setInfo(t('Wir haben Ihnen einen neuen Code geschickt.'));
+    else setError(signUpMessage(res.code));
+  };
+
+  const emailField = (
+    <label>
+      {t('E-Mail')}
+      <input
+        type="email"
+        autoComplete="username"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+    </label>
+  );
+  const errorBox = error && (
+    <p className="error" role="alert">
+      {error}
+    </p>
+  );
 
   return (
     <div className="login">
@@ -96,6 +195,82 @@ export function LoginPage() {
               {t('Zur Anmeldung')}
             </button>
           </div>
+        ) : mode === 'signup' ? (
+          <form key="signup" className="form card" onSubmit={signUp}>
+            <div>
+              <span className="eyebrow">{t('Neu hier?')}</span>
+              <h2>{t('Konto erstellen')}</h2>
+            </div>
+            <p className="muted small">
+              {t(
+                'Mit einem Konto legen Sie eine eigene Unternehmung an, erfassen Werte und Fragen und führen Umfragen durch. Weitere Personen laden Sie danach selbst ein.',
+              )}
+            </p>
+            {emailField}
+            <label>
+              {t('Passwort ({min}–{max} Zeichen)', { min: PASSWORD_MIN, max: PASSWORD_MAX })}
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              {t('Passwort wiederholen')}
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={repeat}
+                onChange={(e) => setRepeat(e.target.value)}
+                required
+              />
+            </label>
+            {errorBox}
+            <button type="submit" disabled={busy}>
+              {busy ? t('Konto wird erstellt …') : t('Konto erstellen')}
+            </button>
+            <button type="button" className="link-button" onClick={() => go('login')}>
+              {t('Schon ein Konto? Anmelden')}
+            </button>
+          </form>
+        ) : mode === 'verify' ? (
+          <form key="verify" className="form card" onSubmit={verify}>
+            <div>
+              <span className="eyebrow">{t('Konto erstellen')}</span>
+              <h2>{t('E-Mail-Adresse bestätigen')}</h2>
+            </div>
+            {info ? (
+              <p role="status">{info}</p>
+            ) : (
+              <p role="status">
+                {tx('Wir haben einen Code an {email} geschickt. Geben Sie ihn hier ein.', {
+                  email: <strong>{email}</strong>,
+                })}
+              </p>
+            )}
+            <label>
+              {t('Code aus der E-Mail')}
+              <input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
+            </label>
+            {errorBox}
+            <button type="submit" disabled={busy}>
+              {busy ? t('Prüfen …') : t('Bestätigen')}
+            </button>
+            <button type="button" className="link-button" onClick={resend}>
+              {t('Code erneut senden')}
+            </button>
+            <button type="button" className="link-button" onClick={() => go('login')}>
+              {t('Zurück zur Anmeldung')}
+            </button>
+          </form>
         ) : mode === 'forgot' ? (
           <form key="forgot" className="form card" onSubmit={requestReset}>
             <div>
@@ -165,16 +340,15 @@ export function LoginPage() {
             <button type="submit" disabled={busy}>
               {busy ? t('Anmelden …') : t('Anmelden')}
             </button>
-            <button
-              type="button"
-              className="link-button"
-              onClick={() => {
-                setError(null);
-                setMode('forgot');
-              }}
-            >
+            <button type="button" className="link-button" onClick={() => go('forgot')}>
               {t('Passwort vergessen?')}
             </button>
+            <p className="login-signup">
+              {t('Noch kein Konto?')}{' '}
+              <button type="button" className="link-button" onClick={() => go('signup')}>
+                {t('Konto erstellen')}
+              </button>
+            </p>
           </form>
         )}
       </main>

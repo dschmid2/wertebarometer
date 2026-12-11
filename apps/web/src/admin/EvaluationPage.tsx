@@ -29,6 +29,7 @@ import {
   scalePct,
 } from './evaluationUi';
 import { firstError } from './ValuesPage';
+import { useWorkspace } from './workspace';
 import { intlLocale, t, tx, useT } from '../i18n';
 
 interface EvaluationResponse {
@@ -56,6 +57,7 @@ interface EvaluationGroup {
 /** Auswertung einer Kampagne auf Ebene der Werte und Perspektiven (Anforderung 10). */
 export function EvaluationPage() {
   const t = useT();
+  const { hasRole } = useWorkspace();
   const { id = '' } = useParams();
   // Leere Auswahl = alle Teilnehmerkreise gemeinsam (17.5)
   const [selected, setSelected] = useState<string[]>([]);
@@ -74,7 +76,12 @@ export function EvaluationPage() {
   return (
     <section className="evaluation">
       <p className="small">
-        <Link to={`/admin/kampagnen/${c.id}`}>{t('← Zur Kampagne')}</Link> ·{' '}
+        {/* Mit „Auswertung lesen“ allein gibt es keinen Zugang zur Kampagne (19.6). */}
+        {hasRole('KAMPAGNEN') && (
+          <>
+            <Link to={`/admin/kampagnen/${c.id}`}>{t('← Zur Kampagne')}</Link> ·{' '}
+          </>
+        )}
         <Link to="/admin/auswertung">{t('Alle Auswertungen')}</Link>
       </p>
       <div className="toolbar">
@@ -270,7 +277,7 @@ const hiddenText = (cell: PerspectiveCell) =>
       ? t('zu wenige Antworten')
       : t('keine Daten');
 
-/** Übersicht aller Werte: alle Perspektiven je Wert auf der gemeinsamen Skala 1–5 (10.18). */
+/** Übersicht aller Werte: alle Perspektiven je Wert auf der gemeinsamen Skala 0–5 (10.18). */
 function Overview({ values }: { values: ValueEvaluation[] }) {
   const t = useT();
   return (
@@ -281,7 +288,7 @@ function Overview({ values }: { values: ValueEvaluation[] }) {
       </div>
       <p className="muted small">
         {t(
-          'Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.',
+          'Ist-Score je Perspektive auf der Skala 0 (trifft überhaupt nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.',
         )}
       </p>
       <div className="dotplot" role="img" aria-label={t('Ist-Scores aller Werte je Perspektive')}>
@@ -291,7 +298,7 @@ function Overview({ values }: { values: ValueEvaluation[] }) {
               {v.name}
             </a>
             <div className="dotplot-track">
-              {[1, 2, 3, 4, 5].map((tick) => (
+              {[0, 1, 2, 3, 4, 5].map((tick) => (
                 <span key={tick} className="dotplot-grid" style={{ left: `${scalePct(tick)}%` }} />
               ))}
               {PERSPECTIVES.map((p) => {
@@ -469,13 +476,13 @@ function PerspectiveTile({
 }
 
 /** Grenzen der fünf Verteilungsklassen auf der Skala (für Achse und Hintergrundbänder). */
-const CLASS_EDGES = [1, 1.8, 2.6, 3.4, 4.2, 5];
+const CLASS_EDGES = [0, 1, 2, 3, 4, 5];
 
-/** Feinintervalle à 0,20 mit Anteil in Prozent (für Grafik und Tooltip). */
+/** Feinintervalle à 0,25 mit Anteil in Prozent (für Grafik und Tooltip). */
 function histogramShares(d: { histogram: number[] }) {
   const n = d.histogram.reduce((a, b) => a + b, 0) || 1;
   return d.histogram.map((count, i) => {
-    const from = 1 + i * HISTOGRAM_BIN_WIDTH;
+    const from = i * HISTOGRAM_BIN_WIDTH;
     return {
       mid: Math.round((from + HISTOGRAM_BIN_WIDTH / 2) * 100) / 100,
       from,
@@ -522,7 +529,7 @@ function DistributionChart({
           <XAxis
             dataKey="mid"
             type="number"
-            domain={[1, 5]}
+            domain={[0, 5]}
             ticks={CLASS_EDGES}
             tickFormatter={(v: number) => fmtTick(v)}
             tick={{ fontSize: 10, fill: 'rgba(21,20,43,0.6)' }}

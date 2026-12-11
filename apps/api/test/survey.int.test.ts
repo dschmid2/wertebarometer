@@ -168,9 +168,15 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     expect(range.status).toBe(422);
     expect(Object.keys(range.body.fieldErrors)[0]).toMatch(/^answers\.\d+\.rating$/);
 
+    const negative = await submit(
+      token,
+      items.map((i) => ({ snapshotItemId: i.id, rating: -0.01 })),
+    );
+    expect(negative.status).toBe(422);
+
     const ok = await submit(token, [
       { snapshotItemId: items[0]!.id, rating: 4.256, comment: '  Gutes Beispiel  ' },
-      { snapshotItemId: items[1]!.id, rating: 1 },
+      { snapshotItemId: items[1]!.id, rating: 0 },
       { snapshotItemId: items[2]!.id, rating: 5, comment: '' },
     ]);
     expect(ok.status).toBe(201);
@@ -179,7 +185,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     const answers = await sql<{ rating: number; comment: string | null }[]>`
       select rating, comment from answer_item order by rating`;
     expect(answers).toEqual([
-      { rating: 1, comment: null },
+      { rating: 0, comment: null },
       { rating: 4.26, comment: 'Gutes Beispiel' },
       { rating: 5, comment: null },
     ]);
@@ -375,6 +381,14 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     expect((await open(token)).body.state).toBe('UNAVAILABLE');
     expect((await sql`select count(*)::int as n from participation`)[0]!.n).toBe(0);
     await admin.post(`/api/admin/campaigns/${id}/close`);
+    expect((await open(token, CODE_B)).body).toEqual({ state: 'UNAVAILABLE' });
+  });
+
+  it('nimmt bei archivierter Unternehmung keine Antworten an (19.7)', async () => {
+    const id = await activeCampaign();
+    const token = await newLink(id);
+    expect((await open(token)).body.state).toBe('OK');
+    await sql`update organization set archived_at = now()`;
     expect((await open(token, CODE_B)).body).toEqual({ state: 'UNAVAILABLE' });
   });
 

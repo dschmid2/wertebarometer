@@ -11,8 +11,8 @@ export const IT: Record<string, string> = {
     'Approvare 1 domanda? Le domande approvate possono essere usate nelle campagne.',
   '1 Frage freigegeben.': '1 domanda approvata.',
   '1 Frage im Pool': '1 domanda nel pool',
-  '1 · trifft gar nicht zu': "1 · per niente d'accordo",
-  '1 – trifft gar nicht zu': "1 – per niente d'accordo",
+  '0 · trifft überhaupt nicht zu': "0 · per niente d'accordo",
+  '0 – trifft überhaupt nicht zu': "0 – per niente d'accordo",
   '5 · trifft voll zu': "5 · pienamente d'accordo",
   '5 – trifft voll zu': "5 – pienamente d'accordo",
   Abbrechen: 'Annulla',
@@ -78,8 +78,8 @@ export const IT: Record<string, string> = {
   'Bitte melden Sie sich an.': "Effettui l'accesso.",
   'Bitte mindestens eine Frage auswählen.': 'Selezioni almeno una domanda.',
   'Bitte mindestens eine Rolle wählen.': 'Scelga almeno un ruolo.',
-  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.':
-    'Verifichi le domande evidenziate: sono ammessi valori da 1,00 a 5,00.',
+  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 0,00 bis 5,00.':
+    'Verifichi le domande evidenziate: sono ammessi valori da 0,00 a 5,00.',
   'Das Enddatum muss nach dem Startdatum liegen.':
     'La data di fine deve essere successiva alla data di inizio.',
   'Das Passwort ist zu schwach. Verwenden Sie ein längeres Passwort mit Buchstaben, Ziffern und Sonderzeichen.':
@@ -141,8 +141,8 @@ export const IT: Record<string, string> = {
   'Die Beschreibung darf höchstens 1.000 Zeichen lang sein.':
     'La descrizione non può superare i 1000 caratteri.',
   'Die Bewertung muss eine Zahl sein.': 'La valutazione deve essere un numero.',
-  'Die Bewertung muss zwischen 1,00 und 5,00 liegen.':
-    'La valutazione deve essere compresa tra 1,00 e 5,00.',
+  'Die Bewertung muss zwischen 0,00 und 5,00 liegen.':
+    'La valutazione deve essere compresa tra 0,00 e 5,00.',
   'Die Eingabe ist ungültig.': "L'immissione non è valida.",
   'Die Formulierung sollte die Perspektive ausdrücken.':
     'La formulazione dovrebbe esprimere la prospettiva.',
@@ -284,8 +284,8 @@ export const IT: Record<string, string> = {
   'In einer aktivierten Kampagne verwendet, unveränderlich':
     'Usata in una campagna attivata, non modificabile',
   'Ist-Score': 'Punteggio effettivo',
-  'Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
-    "Punteggio effettivo per prospettiva sulla scala da 1 (non d'accordo) a 5 (pienamente d'accordo), ordinato secondo l'autovalutazione.",
+  'Ist-Score je Perspektive auf der Skala 0 (trifft überhaupt nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
+    "Punteggio effettivo per prospettiva sulla scala da 0 (per niente d'accordo) a 5 (pienamente d'accordo), ordinato secondo l'autovalutazione.",
   'Ist-Score je Perspektive über die abgeschlossenen Kampagnen; die Achse ist auf den Bereich der Werte vergrössert. Lücken bedeuten: in dieser Kampagne zu wenige Antworten für die Perspektive.':
     "Punteggio effettivo per prospettiva nelle campagne concluse; l'asse è ingrandito sull'intervallo dei valori. Le lacune indicano: in questa campagna troppe poche risposte per la prospettiva.",
   'Ist-Scores aller Werte je Perspektive': 'Punteggi effettivi di tutti i valori per prospettiva',
@@ -474,7 +474,7 @@ export const IT: Record<string, string> = {
     'Troppi tentativi di accesso. Attenda un momento.',
   'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.':
     'Troppi tentativi. Attenda un momento e riprovi.',
-  'Zulässig sind Werte von 1,00 bis 5,00.': 'Sono ammessi valori da 1,00 a 5,00.',
+  'Zulässig sind Werte von 0,00 bis 5,00.': 'Sono ammessi valori da 0,00 a 5,00.',
   'Zuordnung entfernen': "Rimuovi l'assegnazione",
   'Zur Anmeldung': "All'accesso",
   'Zurück zur Anmeldung': "Torna all'accesso",
@@ -617,4 +617,74 @@ export const IT: Record<string, string> = {
   'Über die Leitung/GL': 'Sulla direzione',
   'Bitte genau eine Perspektive (Selbst, Team, Vorgesetzter oder Leitung/GL) wählen.':
     'Scelga esattamente una prospettiva (Me stesso, Team, Superiore o Direzione).',
+  // Anforderung 19: Registrierung und eigene Unternehmungen
+  'Ihre erste Unternehmung': 'La vostra prima azienda',
+  'Legen Sie eine eigene Unternehmung an, um Werte, Fragen und Umfragen zu erfassen. Wurden Sie in eine bestehende Unternehmung eingeladen, erscheint sie hier, sobald die Administration Sie hinzugefügt hat.':
+    'Create una vostra azienda per registrare valori, domande e sondaggi. Se siete stati invitati in un’azienda esistente, questa apparirà qui non appena l’amministrazione vi avrà aggiunto.',
+  'Zu dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich an.':
+    'Esiste già un account per questo indirizzo e-mail. Effettuate l’accesso.',
+  'Das Passwort muss {min} bis {max} Zeichen lang sein.':
+    'La password deve contenere da {min} a {max} caratteri.',
+  'Der Code ist ungültig oder abgelaufen. Fordern Sie einen neuen Code an.':
+    'Il codice non è valido o è scaduto. Richiedete un nuovo codice.',
+  'Die Registrierung ist zurzeit nicht möglich.': 'Al momento la registrazione non è possibile.',
+  'Das hat nicht geklappt. Bitte versuchen Sie es erneut.': 'Non ha funzionato. Riprovate.',
+  'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Wir haben Ihnen einen neuen Code geschickt.':
+    'Confermate prima il vostro indirizzo e-mail. Vi abbiamo inviato un nuovo codice.',
+  'Wir haben Ihnen einen neuen Code geschickt.': 'Vi abbiamo inviato un nuovo codice.',
+  'Neu hier?': 'Nuovi qui?',
+  'Konto erstellen': 'Crea account',
+  'Mit einem Konto legen Sie eine eigene Unternehmung an, erfassen Werte und Fragen und führen Umfragen durch. Weitere Personen laden Sie danach selbst ein.':
+    'Con un account create una vostra azienda, registrate valori e domande e svolgete sondaggi. In seguito invitate voi stessi altre persone.',
+  'Passwort ({min}–{max} Zeichen)': 'Password ({min}–{max} caratteri)',
+  'Passwort wiederholen': 'Ripeti la password',
+  'Konto wird erstellt …': 'Creazione dell’account …',
+  'Schon ein Konto? Anmelden': 'Avete già un account? Accedi',
+  'E-Mail-Adresse bestätigen': 'Conferma l’indirizzo e-mail',
+  'Wir haben einen Code an {email} geschickt. Geben Sie ihn hier ein.':
+    'Abbiamo inviato un codice a {email}. Inseritelo qui.',
+  'Code aus der E-Mail': 'Codice ricevuto per e-mail',
+  'Prüfen …': 'Verifica …',
+  Bestätigen: 'Conferma',
+  'Code erneut senden': 'Invia di nuovo il codice',
+  'Noch kein Konto?': 'Non avete ancora un account?',
+  'Sie haben bereits {max} eigene Unternehmungen. Archivieren Sie eine davon, um eine neue anzulegen.':
+    'Avete già {max} aziende. Archiviatene una per crearne una nuova.',
+  'Sie werden darin Administration und können Werte, Fragen und Kampagnen erfassen sowie weitere Personen einladen.':
+    'Ne avrete l’amministrazione e potrete registrare valori, domande e campagne nonché invitare altre persone.',
+  Unternehmung: 'Azienda',
+  'Name und Archivierung der aktiven Unternehmung. Benutzer und Rechte verwalten Sie unter „Benutzer“.':
+    'Nome e archiviazione dell’azienda attiva. Utenti e diritti si gestiscono in «Utenti».',
+  'Gespeichert.': 'Salvato.',
+  'Unternehmung archivieren': 'Archivia l’azienda',
+  'Die Unternehmung verschwindet danach für alle Mitglieder, laufende Umfragen nehmen keine Antworten mehr an. Werte, Fragen, Kampagnen und Antworten bleiben gespeichert; wiederherstellen kann sie nur ein Plattform-Administrator.':
+    'L’azienda scompare quindi per tutti i membri e i sondaggi in corso non accettano più risposte. Valori, domande, campagne e risposte restano salvati; solo un amministratore della piattaforma può ripristinarla.',
+  'Zur Bestätigung den Namen „{name}“ eingeben': 'Inserire il nome «{name}» per confermare',
+  Archivieren: 'Archivia',
+  ' · archiviert am {date}': ' · archiviata il {date}',
+  Wiederherstellen: 'Ripristina',
+  'Werte & Fragen': 'Valori e domande',
+  'Auswertung lesen': 'Consultare i risultati',
+  'Unternehmung verwalten, Benutzer einladen und Rechte vergeben; umfasst alle Rollen':
+    'Gestire l’azienda, invitare utenti e assegnare diritti; comprende tutti i ruoli',
+  'Unternehmenswerte, Fokussätze und Fragen verwalten und freigeben':
+    'Gestire e approvare i valori aziendali, le frasi chiave e le domande',
+  'Kampagnen durchführen; umfasst „Auswertung lesen“':
+    'Svolgere campagne; comprende «Consultare i risultati»',
+  'Auswertungen und Verlauf ansehen': 'Consultare i risultati e l’andamento',
+  'Es gibt bereits eine aktive Unternehmung mit diesem Namen.':
+    'Esiste già un’azienda attiva con questo nome.',
+  'Sie können höchstens 3 eigene Unternehmungen anlegen.': 'Potete creare al massimo 3 aziende.',
+  'Die Unternehmung ist bereits archiviert.': 'L’azienda è già archiviata.',
+  'Der eingegebene Name stimmt nicht mit dem Namen der Unternehmung überein.':
+    'Il nome inserito non corrisponde al nome dell’azienda.',
+  'Die Unternehmung ist nicht archiviert.': 'L’azienda non è archiviata.',
+  'Zu dieser E-Mail-Adresse gibt es noch kein Konto, und Einladungen per E-Mail sind nicht eingerichtet. Bitten Sie die Person, sich zuerst zu registrieren.':
+    'Per questo indirizzo e-mail non esiste ancora un account e gli inviti per e-mail non sono configurati. Chiedete alla persona di registrarsi prima.',
+  'Mindestens ein Benutzer muss die Rolle „Administration" behalten.':
+    'Almeno un utente deve mantenere il ruolo «Amministrazione».',
+  'Nur Plattform-Administratoren dürfen alle Unternehmungen verwalten.':
+    'Solo gli amministratori della piattaforma possono gestire tutte le aziende.',
+  'Bitte den Namen der Unternehmung zur Bestätigung eingeben.':
+    'Inserite il nome dell’azienda per confermare.',
 };

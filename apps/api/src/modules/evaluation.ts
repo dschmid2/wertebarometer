@@ -213,7 +213,8 @@ export async function getValueTrends(
 
 export function evaluationRouter(sql: () => Sql): Router {
   const r = Router();
-  const role = requireRole('KAMPAGNEN');
+  // „Auswertung lesen“; Kampagnen und Administration umfassen diese Rolle (19.6).
+  const role = requireRole('AUSWERTUNG');
   r.get('/campaigns/:id/evaluation', role, async (req, res) => {
     const raw = typeof req.query.groups === 'string' ? req.query.groups : '';
     const groups = raw

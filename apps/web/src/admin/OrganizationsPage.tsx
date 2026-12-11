@@ -7,7 +7,10 @@ import { FieldError, firstError } from './ValuesPage';
 import { useWorkspace } from './workspace';
 import { t, useT } from '../i18n';
 
-/** Unternehmungen anlegen und umbenennen – nur für Plattform-Administratoren (Anforderung 12). */
+/**
+ * Alle Unternehmungen – nur für Plattform-Administratoren (Anforderung 12, 19): anlegen,
+ * umbenennen, archivierte wiederherstellen.
+ */
 export function OrganizationsPage() {
   const t = useT();
   const { selectOrg, org } = useWorkspace();
@@ -104,9 +107,20 @@ function OrganizationCard({
       void qc.invalidateQueries({ queryKey: ['me-organizations'] });
     },
   });
+  const restore = useMutation({
+    mutationFn: () =>
+      apiFetch<Organization>(`/admin/organizations/${organization.id}/restore`, {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['me'] });
+      void qc.invalidateQueries({ queryKey: ['me-organizations'] });
+    },
+  });
+  const archived = !!organization.archivedAt;
 
   return (
-    <article className={`card ${active ? 'card-selected' : ''}`}>
+    <article className={`card ${active ? 'card-selected' : ''}${archived ? ' card-archived' : ''}`}>
       <header className="card-header">
         {editing ? (
           <form
@@ -134,10 +148,25 @@ function OrganizationCard({
               {organization.memberCount}{' '}
               {organization.memberCount === 1 ? t('Benutzer') : t('Benutzer')}
               {active && t(' · aktive Unternehmung')}
+              {archived &&
+                t(' · archiviert am {date}', {
+                  date: new Date(organization.archivedAt!).toLocaleDateString('de-CH'),
+                })}
             </span>
           </div>
         )}
-        {!editing && (
+        {!editing && archived && (
+          <div className="actions">
+            <button
+              className="secondary small"
+              onClick={() => restore.mutate()}
+              disabled={restore.isPending}
+            >
+              {t('Wiederherstellen')}
+            </button>
+          </div>
+        )}
+        {!editing && !archived && (
           <div className="actions">
             {!active && (
               <button className="secondary small" onClick={onSelect}>
@@ -153,6 +182,7 @@ function OrganizationCard({
         )}
       </header>
       {rename.error && <p className="error">{firstError(rename.error)}</p>}
+      {restore.error && <p className="error">{firstError(restore.error)}</p>}
     </article>
   );
 }

@@ -55,11 +55,18 @@ Das Wertebarometer ist mandantenfähig. Werte, Fragen und Kampagnen gehören jew
 
 | Rolle | Darf |
 | --- | --- |
-| **Benutzer-Administration** | Benutzer der Unternehmung zuordnen, Rollen vergeben und entfernen |
-| **Werte-Administration** | Unternehmenswerte, Fokussätze und Fragen verwalten und freigeben |
-| **Kampagnen-Administration** | Kampagnen durchführen und Auswertungen einsehen; Werte und Fragen lesen |
+| **Administration** | Unternehmung umbenennen und archivieren, Benutzer zuordnen, Rollen vergeben und entfernen; umfasst alle übrigen Rollen |
+| **Werte & Fragen** | Unternehmenswerte, Fokussätze und Fragen verwalten und freigeben |
+| **Kampagnen** | Kampagnen durchführen; Werte und Fragen lesen; umfasst Auswertung lesen |
+| **Auswertung lesen** | Auswertungen und Entwicklung einsehen |
 
-Darüber steht der **Plattform-Administrator**: Er legt Unternehmungen an, benennt sie um und hat in jeder Unternehmung alle Rollen. Ein Benutzer kann mehreren Unternehmungen zugeordnet sein und wählt die aktive Unternehmung oben rechts.
+### Selbstregistrierung und eigene Unternehmungen
+
+Wer sich auf der Anmeldeseite unter **Konto erstellen** registriert und die E-Mail-Adresse mit dem zugesandten Code bestätigt, kann eigene Unternehmungen anlegen – höchstens drei aktive. Wer eine Unternehmung anlegt, erhält dort die Rolle Administration. Eine neue Unternehmung startet leer. Unter **Unternehmung** (Benutzermenü) lässt sie sich umbenennen oder archivieren; archivierte Unternehmungen sind nicht mehr sichtbar, ihre Umfragelinks nehmen keine Antworten mehr an, und nur ein Plattform-Administrator kann sie wiederherstellen.
+
+Dafür muss beim Anmeldedienst die Registrierung mit E-Mail-Bestätigung eingeschaltet sein (Neon: Auth → Email and password → Sign-up erlauben, „Verify email on sign-up“ und „Require email verification“ mit Methode „OTP“).
+
+Darüber steht der **Plattform-Administrator**: Er sieht alle Unternehmungen inklusive archivierter, benennt sie um, stellt archivierte wieder her und hat in jeder Unternehmung alle Rollen. Ein Benutzer kann mehreren Unternehmungen zugeordnet sein und wählt die aktive Unternehmung oben rechts.
 
 ### Ersten Plattform-Administrator einrichten
 
@@ -75,11 +82,11 @@ Darüber steht der **Plattform-Administrator**: Er legt Unternehmungen an, benen
    Bei anderen Anmeldediensten die Benutzer-ID direkt eintragen (siehe „Datenbank und Anbieterwechsel“).
 
 3. Im Wertebarometer unter **Unternehmungen** die erste Unternehmung anlegen und unter **Benutzer** weitere Personen mit ihren Rollen zuordnen.
-4. Die Selbstregistrierung beim Anmeldedienst ausschalten (Neon: Auth → Email and password → Sign-up deaktivieren; ist hier bereits so eingestellt). Neue Personen kommen dann nur über eine Einladung dazu.
+4. Optional die Selbstregistrierung einschalten (siehe oben). Ist sie aus, kommen neue Personen nur über eine Einladung dazu.
 
 ### Benutzer hinzufügen
 
-Unter **Benutzer** ordnet eine Person mit der Rolle Benutzer-Administration andere per E-Mail-Adresse zu. Gibt es zu der Adresse schon ein Konto, wird es direkt zugeordnet. Andernfalls lädt das Wertebarometer die Person per E-Mail ein, sofern Einladungen konfiguriert sind (Neon: `NEON_API_KEY`, `NEON_PROJECT_ID`, `NEON_BRANCH_ID`; Supabase: `SUPABASE_SECRET_KEY`); sonst muss das Konto zuerst beim Anmeldedienst angelegt werden. Mindestens eine Person pro Unternehmung behält immer die Rolle Benutzer-Administration.
+Unter **Benutzer** ordnet eine Person mit der Rolle Administration andere per E-Mail-Adresse zu. Gibt es zu der Adresse schon ein Konto, wird es direkt zugeordnet. Andernfalls lädt das Wertebarometer die Person per E-Mail ein, sofern Einladungen konfiguriert sind (Neon: `NEON_API_KEY`, `NEON_PROJECT_ID`, `NEON_BRANCH_ID`; Supabase: `SUPABASE_SECRET_KEY`); sonst muss das Konto zuerst beim Anmeldedienst angelegt werden. Mindestens eine Person pro Unternehmung behält immer die Rolle Administration.
 
 Eingeladene Personen landen nach dem Klick auf den Einladungslink direkt bei **Passwort festlegen**. Angemeldete Benutzer ändern ihr Passwort im Benutzermenü unter **Passwort ändern**; dabei wird das aktuelle Passwort bestätigt und andere angemeldete Geräte werden abgemeldet. Die Mindestlänge beim Anmeldedienst sollte höchstens 8 Zeichen betragen, damit sie zur Prüfung in der Oberfläche passt (Neon/Better Auth: 8).
 

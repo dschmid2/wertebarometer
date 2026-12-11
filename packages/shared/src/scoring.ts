@@ -222,22 +222,22 @@ export function distributionClassOf(score: number): number {
 }
 
 /** Breite der Feinintervalle der Verteilungsgrafik; jede Verteilungsklasse umfasst genau 4 davon. */
-export const HISTOGRAM_BIN_WIDTH = 0.2;
+export const HISTOGRAM_BIN_WIDTH = 0.25;
 export const HISTOGRAM_BINS = 20;
 
 /**
- * Feinintervall (0–19) eines Teilnehmer-Scores: 1,00–1,19 → 0, …, 4,80–5,00 → 19. Gerechnet in
+ * Feinintervall (0–19) eines Teilnehmer-Scores: 0,00–0,24 → 0, …, 4,75–5,00 → 19. Gerechnet in
  * Hundertsteln des gerundeten Scores, damit die Grenzen exakt mit den Verteilungsklassen übereinstimmen.
  */
 export function histogramBinOf(score: number): number {
   const hundredths = Math.round(round2(score) * 100);
-  return Math.min(HISTOGRAM_BINS - 1, Math.max(0, Math.floor((hundredths - 100) / 20)));
+  return Math.min(HISTOGRAM_BINS - 1, Math.max(0, Math.floor(hundredths / 25)));
 }
 
 export interface Distribution {
   classCounts: number[];
   classShares: number[];
-  /** Teilnehmer je Feinintervall à 0,20 (20 Werte); summiert je 4 ergibt es `classCounts`. */
+  /** Teilnehmer je Feinintervall à 0,25 (20 Werte); summiert je 4 ergibt es `classCounts`. */
   histogram: number[];
   median: number;
   stdDev: number;

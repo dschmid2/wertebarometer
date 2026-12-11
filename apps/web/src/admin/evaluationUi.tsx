@@ -1,4 +1,4 @@
-/** Gemeinsame Bausteine der Auswertung: Perspektivfarben, Formen, Zahlenformat, Skala 1–5. */
+/** Gemeinsame Bausteine der Auswertung: Perspektivfarben, Formen, Zahlenformat, Skala 0–5. */
 import { PERSPECTIVE_LABELS, PERSPECTIVES, type Perspective } from '@kb/shared';
 import { intlLocale, t, useT } from '../i18n';
 
@@ -24,8 +24,8 @@ export const fmt = (n: number) =>
 
 export const fmtSigned = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
 
-/** Position auf der gemeinsamen Skala 1,00–5,00 in Prozent. */
-export const scalePct = (score: number) => ((score - 1) / 4) * 100;
+/** Position auf der gemeinsamen Skala 0,00–5,00 in Prozent. */
+export const scalePct = (score: number) => (score / 5) * 100;
 
 /** SVG-Form einer Perspektive, zentriert in (cx, cy). */
 export function ShapeMark({
@@ -100,11 +100,11 @@ export function PerspectiveLegend() {
   );
 }
 
-/** Achsenbeschriftung 1–5 der gemeinsamen Skala. */
+/** Achsenbeschriftung 0–5 der gemeinsamen Skala. */
 export function ScaleAxis() {
   return (
     <div className="scale-axis" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((tick) => (
+      {[0, 1, 2, 3, 4, 5].map((tick) => (
         <span key={tick} style={{ left: `${scalePct(tick)}%` }}>
           {tick}
         </span>

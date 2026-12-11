@@ -5,9 +5,11 @@
  * - Plattform-Administratoren (Tabelle `platform_admin`, nur direkt in der Datenbank setzbar)
  *   verwalten Unternehmungen und haben in jeder Unternehmung alle Rollen.
  * - Alle übrigen Rechte hängen an der Mitgliedschaft in einer Unternehmung und deren Rollen.
- *   Die aktive Unternehmung kommt im Header `X-Organization-Id`.
+ *   Geprüft werden die wirksamen Rollen (`effectiveRoles`): Administration umfasst alle Rollen,
+ *   Kampagnen umfasst „Auswertung lesen“ (19.6). Die aktive Unternehmung kommt im Header
+ *   `X-Organization-Id`; archivierte Unternehmungen sind gesperrt (19.8).
  */
-import { ROLE_LABELS, ROLES, type Role } from '@kb/shared';
+import { effectiveRoles, ROLE_LABELS, ROLES, type Role } from '@kb/shared';
 import type { Request, RequestHandler } from 'express';
 import type { Sql } from '../db/client.js';
 import { AppError } from '../http/errors.js';
@@ -66,11 +68,15 @@ export function orgContext(sql: () => Sql): RequestHandler {
       select o.name, m.roles
       from organization o
       left join organization_member m on m.organization_id = o.id and m.user_id = ${user.userId}
-      where o.id = ${id}`;
+      where o.id = ${id} and o.archived_at is null`;
     if (!row || (!row.roles && !user.platformAdmin)) {
       throw new AppError(403, 'FORBIDDEN', 'Kein Zugriff auf diese Unternehmung.');
     }
-    req.org = { id, name: row.name, roles: user.platformAdmin ? [...ROLES] : row.roles! };
+    req.org = {
+      id,
+      name: row.name,
+      roles: user.platformAdmin ? [...ROLES] : effectiveRoles(row.roles!),
+    };
     next();
   };
 }
@@ -86,13 +92,13 @@ export function requireRole(...roles: Role[]): RequestHandler {
   };
 }
 
-/** Verlangt das Plattform-Administrator-Recht (Unternehmungen verwalten). */
+/** Verlangt das Plattform-Administrator-Recht (alle Unternehmungen verwalten). */
 export const requirePlatformAdmin: RequestHandler = (req, _res, next) => {
   if (!req.user?.platformAdmin) {
     throw new AppError(
       403,
       'FORBIDDEN',
-      'Nur Plattform-Administratoren dürfen Unternehmungen verwalten.',
+      'Nur Plattform-Administratoren dürfen alle Unternehmungen verwalten.',
     );
   }
   next();

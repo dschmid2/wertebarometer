@@ -47,7 +47,10 @@ export interface Me {
   userId: string;
   email: string | null;
   platformAdmin: boolean;
+  /** Aktive Unternehmungen mit wirksamen Rollen (Administration umfasst alle, 19.6). */
   organizations: { id: string; name: string; roles: Role[] }[];
+  /** Darf noch eine eigene Unternehmung anlegen (19.3). */
+  canCreateOrganization: boolean;
   /** Im Profil gespeicherte Sprache (13.2). */
   locale: Locale | null;
 }
@@ -62,6 +65,8 @@ export interface Organization {
   id: string;
   name: string;
   memberCount: number;
+  /** Zeitpunkt der Archivierung; `null` = aktiv (19.7). */
+  archivedAt: string | null;
 }
 
 export interface CampaignSummary {

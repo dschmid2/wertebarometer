@@ -18,6 +18,10 @@ export type AuthErrorCode =
   | 'same_password'
   | 'rate_limited'
   | 'link_invalid'
+  | 'email_taken'
+  | 'email_not_verified'
+  | 'code_invalid'
+  | 'signup_disabled'
   | 'unknown';
 
 export type AuthResult = { ok: true } | { ok: false; code: AuthErrorCode };
@@ -33,6 +37,15 @@ export interface AuthClient {
   /** Meldet jede Änderung der Sitzung; liefert eine Funktion zum Abmelden des Beobachters. */
   onSessionChange(listener: (session: AuthSession | null) => void): () => void;
   signIn(email: string, password: string): Promise<AuthResult>;
+  /**
+   * Registriert ein neues Konto (19.1). Der Anmeldedienst schickt einen Bestätigungscode an die
+   * E-Mail-Adresse; angemeldet ist die Person erst nach `verifyEmail`.
+   */
+  signUp(email: string, password: string): Promise<AuthResult>;
+  /** Bestätigt die E-Mail-Adresse mit dem Code aus der E-Mail und meldet die Person an. */
+  verifyEmail(email: string, code: string): Promise<AuthResult>;
+  /** Schickt den Bestätigungscode erneut. */
+  resendVerification(email: string): Promise<AuthResult>;
   /** `global`: alle Geräte, `local`: nur dieser Browser. */
   signOut(scope: 'global' | 'local'): Promise<AuthResult>;
   /** Prüft das aktuelle Passwort, setzt das neue und meldet andere Geräte ab. */

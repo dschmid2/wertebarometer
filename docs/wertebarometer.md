@@ -47,7 +47,7 @@ Beim Aktivieren werden die Fragen der Kampagne eingefroren. Spätere Änderungen
 Die Kampagne erhält einen **Umfragelink**, der per E-Mail, Chat oder Intranet verteilt wird – ein Login ist nicht nötig. Wer teilnimmt,
 
 - beantwortet die Fragen des Pools in zufälliger Reihenfolge – bei zufälliger Auswahl eine **ausgewogene Auswahl**, in der alle Werte und Perspektiven möglichst gleich oft vorkommen,
-- bewertet jede Aussage stufenlos auf einer **Skala von 1 bis 5** (von «trifft gar nicht zu» bis «trifft voll zu»),
+- bewertet jede Aussage stufenlos auf einer **Skala von 0 bis 5** (von «trifft überhaupt nicht zu» bis «trifft voll zu»),
 - kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde; bei zufälliger Auswahl erhält die Person dafür nach Möglichkeit eine **Zusatzfrage**,
 - kann zu jeder Frage einen optionalen **Kommentar** hinterlassen.
 
@@ -74,15 +74,15 @@ Wird die Befragung in Abständen wiederholt, zeigt der **Verlauf**, wie sich die
 
 ## Was die Zahlen bedeuten
 
-Der Ist-Score ist ein gewichteter Mittelwert auf der Skala von 1 bis 5:
+Der Ist-Score ist ein gewichteter Mittelwert auf der Skala von 0 bis 5:
 
 | Score     | Lesart                                            |
 | --------- | ------------------------------------------------- |
-| 4,20–5,00 | Der Wert ist im Alltag deutlich spürbar.          |
-| 3,40–4,19 | Der Wert wird überwiegend gelebt.                 |
-| 2,60–3,39 | Gemischtes Bild – lohnt einen genaueren Blick.    |
-| 1,80–2,59 | Der Wert ist im Alltag kaum spürbar.              |
-| 1,00–1,79 | Anspruch und Wirklichkeit gehen weit auseinander. |
+| 4,00–5,00 | Der Wert ist im Alltag deutlich spürbar.          |
+| 3,00–3,99 | Der Wert wird überwiegend gelebt.                 |
+| 2,00–2,99 | Gemischtes Bild – lohnt einen genaueren Blick.    |
+| 1,00–1,99 | Der Wert ist im Alltag kaum spürbar.              |
+| 0,00–0,99 | Anspruch und Wirklichkeit gehen weit auseinander. |
 
 Wichtiger als die absolute Zahl sind meist die **Unterschiede**: zwischen den Perspektiven, zwischen den Werten und über die Zeit.
 
@@ -97,8 +97,15 @@ Wichtiger als die absolute Zahl sind meist die **Unterschiede**: zwischen den Pe
 
 ## Rollen
 
-- **Werte-Administration:** pflegt Werte, Fokussätze und Fragen.
-- **Kampagnen-Administration:** richtet Kampagnen ein, verteilt den Link und sieht die Auswertungen.
-- **Benutzer-Administration:** lädt Personen in die Unternehmung ein und vergibt Rollen.
+- **Administration:** benennt die Unternehmung um oder archiviert sie, lädt Personen ein und vergibt Rollen. Umfasst alle übrigen Rollen.
+- **Werte & Fragen:** pflegt Werte, Fokussätze und Fragen.
+- **Kampagnen:** richtet Kampagnen ein und verteilt den Link. Umfasst „Auswertung lesen“.
+- **Auswertung lesen:** sieht die Auswertungen und die Entwicklung über mehrere Kampagnen.
+
+### Konto erstellen und eigene Unternehmung
+
+Auf der Anmeldeseite führt **Konto erstellen** zur Registrierung. Nach der Eingabe von E-Mail-Adresse und Passwort kommt ein Bestätigungscode per E-Mail; erst mit diesem Code ist das Konto aktiv. Danach lässt sich die erste Unternehmung anlegen – sie startet leer, und Sie erhalten darin die Rolle Administration. Weitere Unternehmungen legen Sie im Benutzermenü unter **Neue Unternehmung** an (höchstens drei aktive eigene).
+
+Unter **Unternehmung** im Benutzermenü lässt sich die Unternehmung umbenennen oder archivieren. Zum Archivieren geben Sie zur Bestätigung den Namen ein. Archivierte Unternehmungen sind für alle Mitglieder ausgeblendet, und ihre Umfragelinks nehmen keine Antworten mehr an. Wiederherstellen kann nur ein Plattform-Administrator.
 
 Teilnehmende brauchen kein Konto – nur den Umfragelink.

@@ -60,8 +60,18 @@ export function UserMenu() {
             </div>
           </div>
           {hasRole('ADMIN') && (
+            <NavLink to="/admin/unternehmung" role="menuitem" onClick={close}>
+              {t('Unternehmung')}
+            </NavLink>
+          )}
+          {hasRole('ADMIN') && (
             <NavLink to="/admin/benutzer" role="menuitem" onClick={close}>
               {t('Benutzer')}
+            </NavLink>
+          )}
+          {me.canCreateOrganization && (
+            <NavLink to="/admin/unternehmung/neu" role="menuitem" onClick={close}>
+              {t('Neue Unternehmung')}
             </NavLink>
           )}
           {me.platformAdmin && (
