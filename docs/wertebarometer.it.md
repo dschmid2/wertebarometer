@@ -47,7 +47,7 @@ Con l'attivazione le domande della campagna vengono bloccate. Le modifiche succe
 La campagna riceve un **link al sondaggio**, distribuito via e-mail, chat o intranet – non serve alcun accesso. Chi partecipa
 
 - risponde alle domande del pool in ordine casuale – in caso di selezione casuale, una **selezione equilibrata** in cui tutti i valori e le prospettive compaiono il più possibile con la stessa frequenza,
-- valuta ogni affermazione in modo continuo su una **scala da 1 a 5** (da «per niente d'accordo» a «pienamente d'accordo»),
+- valuta ogni affermazione in modo continuo su una **scala da 0 a 5** (da «per niente d'accordo» a «pienamente d'accordo»),
 - può rispondere **«Non mi riguarda»** se un'affermazione non è pertinente o non applicabile alla propria situazione – in tal caso non rientra nel punteggio effettivo; la valutazione indica solo quante volte è stata scelta questa risposta; in caso di selezione casuale la persona riceve allora, se possibile, una **domanda aggiuntiva**,
 - può lasciare un **commento** facoltativo su ogni domanda.
 
@@ -74,15 +74,15 @@ Se la rilevazione viene ripetuta a intervalli, l'**andamento** mostra come i val
 
 ## Che cosa significano i numeri
 
-Il punteggio effettivo è una media ponderata sulla scala da 1 a 5:
+Il punteggio effettivo è una media ponderata sulla scala da 0 a 5:
 
 | Punteggio | Lettura                                                |
 | --------- | ------------------------------------------------------ |
-| 4,20–5,00 | Il valore è chiaramente percepibile nella quotidianità. |
-| 3,40–4,19 | Il valore è vissuto in prevalenza.                     |
-| 2,60–3,39 | Quadro misto – merita uno sguardo più attento.         |
-| 1,80–2,59 | Il valore è appena percepibile nella quotidianità.     |
-| 1,00–1,79 | Aspirazione e realtà sono molto distanti.              |
+| 4,00–5,00 | Il valore è chiaramente percepibile nella quotidianità. |
+| 3,00–3,99 | Il valore è vissuto in prevalenza.                     |
+| 2,00–2,99 | Quadro misto – merita uno sguardo più attento.         |
+| 1,00–1,99 | Il valore è appena percepibile nella quotidianità.     |
+| 0,00–0,99 | Aspirazione e realtà sono molto distanti.              |
 
 Più del numero assoluto contano di solito le **differenze**: tra le prospettive, tra i valori e nel tempo.
 

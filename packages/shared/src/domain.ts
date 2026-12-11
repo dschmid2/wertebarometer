@@ -61,7 +61,7 @@ export const DISTRIBUTION_MODES = ['PUBLIC_LINK', 'EMAIL_ONE_TIME'] as const;
 export type DistributionMode = (typeof DISTRIBUTION_MODES)[number];
 
 /** Skala der Ist-Bewertung (Anforderung 8.2). */
-export const RATING_MIN = 1;
+export const RATING_MIN = 0;
 export const RATING_MAX = 5;
 
 /** Anonymitätsschwelle (Anforderung 6.28). */
@@ -70,13 +70,13 @@ export const ANONYMITY_THRESHOLD_MAX = 100;
 export const ANONYMITY_THRESHOLD_DEFAULT = 5;
 
 /** Grenzen der fünf Verteilungsklassen (Glossar „Verteilungsklasse"). */
-export const DISTRIBUTION_CLASS_BOUNDS = [1.8, 2.6, 3.4, 4.2] as const;
+export const DISTRIBUTION_CLASS_BOUNDS = [1, 2, 3, 4] as const;
 export const DISTRIBUTION_CLASS_LABELS = [
-  '1,00–1,79',
-  '1,80–2,59',
-  '2,60–3,39',
-  '3,40–4,19',
-  '4,20–5,00',
+  '0,00–0,99',
+  '1,00–1,99',
+  '2,00–2,99',
+  '3,00–3,99',
+  '4,00–5,00',
 ] as const;
 
 /** Ab diesem Betrag wird eine Perspektivdifferenz hervorgehoben (Anforderung 10.17). */

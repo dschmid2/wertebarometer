@@ -947,7 +947,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       });
       const v = interim.values[0];
       expect(v.perspectives.SELBST).toMatchObject({ shown: true, istScore: 4, contributors: 3 });
-      expect(v.perspectives.SELBST.distribution.classCounts).toEqual([0, 0, 1, 1, 1]);
+      expect(v.perspectives.SELBST.distribution.classCounts).toEqual([0, 0, 0, 1, 2]);
       expect(v.perspectives.TEAM).toEqual({ shown: false, reason: 'ZU_WENIGE_ANTWORTEN' });
       expect(v.perspectives.FUEHRUNG).toEqual({ shown: false, reason: 'KEINE_DATEN' });
       expect(v.gaps.SELBST_TEAM).toBeNull();

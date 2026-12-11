@@ -11,8 +11,8 @@ export const IT: Record<string, string> = {
     'Approvare 1 domanda? Le domande approvate possono essere usate nelle campagne.',
   '1 Frage freigegeben.': '1 domanda approvata.',
   '1 Frage im Pool': '1 domanda nel pool',
-  '1 · trifft gar nicht zu': "1 · per niente d'accordo",
-  '1 – trifft gar nicht zu': "1 – per niente d'accordo",
+  '0 · trifft überhaupt nicht zu': "0 · per niente d'accordo",
+  '0 – trifft überhaupt nicht zu': "0 – per niente d'accordo",
   '5 · trifft voll zu': "5 · pienamente d'accordo",
   '5 – trifft voll zu': "5 – pienamente d'accordo",
   Abbrechen: 'Annulla',
@@ -78,8 +78,8 @@ export const IT: Record<string, string> = {
   'Bitte melden Sie sich an.': "Effettui l'accesso.",
   'Bitte mindestens eine Frage auswählen.': 'Selezioni almeno una domanda.',
   'Bitte mindestens eine Rolle wählen.': 'Scelga almeno un ruolo.',
-  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.':
-    'Verifichi le domande evidenziate: sono ammessi valori da 1,00 a 5,00.',
+  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 0,00 bis 5,00.':
+    'Verifichi le domande evidenziate: sono ammessi valori da 0,00 a 5,00.',
   'Das Enddatum muss nach dem Startdatum liegen.':
     'La data di fine deve essere successiva alla data di inizio.',
   'Das Passwort ist zu schwach. Verwenden Sie ein längeres Passwort mit Buchstaben, Ziffern und Sonderzeichen.':
@@ -141,8 +141,8 @@ export const IT: Record<string, string> = {
   'Die Beschreibung darf höchstens 1.000 Zeichen lang sein.':
     'La descrizione non può superare i 1000 caratteri.',
   'Die Bewertung muss eine Zahl sein.': 'La valutazione deve essere un numero.',
-  'Die Bewertung muss zwischen 1,00 und 5,00 liegen.':
-    'La valutazione deve essere compresa tra 1,00 e 5,00.',
+  'Die Bewertung muss zwischen 0,00 und 5,00 liegen.':
+    'La valutazione deve essere compresa tra 0,00 e 5,00.',
   'Die Eingabe ist ungültig.': "L'immissione non è valida.",
   'Die Formulierung sollte die Perspektive ausdrücken.':
     'La formulazione dovrebbe esprimere la prospettiva.',
@@ -284,8 +284,8 @@ export const IT: Record<string, string> = {
   'In einer aktivierten Kampagne verwendet, unveränderlich':
     'Usata in una campagna attivata, non modificabile',
   'Ist-Score': 'Punteggio effettivo',
-  'Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
-    "Punteggio effettivo per prospettiva sulla scala da 1 (non d'accordo) a 5 (pienamente d'accordo), ordinato secondo l'autovalutazione.",
+  'Ist-Score je Perspektive auf der Skala 0 (trifft überhaupt nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
+    "Punteggio effettivo per prospettiva sulla scala da 0 (per niente d'accordo) a 5 (pienamente d'accordo), ordinato secondo l'autovalutazione.",
   'Ist-Score je Perspektive über die abgeschlossenen Kampagnen; die Achse ist auf den Bereich der Werte vergrössert. Lücken bedeuten: in dieser Kampagne zu wenige Antworten für die Perspektive.':
     "Punteggio effettivo per prospettiva nelle campagne concluse; l'asse è ingrandito sull'intervallo dei valori. Le lacune indicano: in questa campagna troppe poche risposte per la prospettiva.",
   'Ist-Scores aller Werte je Perspektive': 'Punteggi effettivi di tutti i valori per prospettiva',
@@ -474,7 +474,7 @@ export const IT: Record<string, string> = {
     'Troppi tentativi di accesso. Attenda un momento.',
   'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.':
     'Troppi tentativi. Attenda un momento e riprovi.',
-  'Zulässig sind Werte von 1,00 bis 5,00.': 'Sono ammessi valori da 1,00 a 5,00.',
+  'Zulässig sind Werte von 0,00 bis 5,00.': 'Sono ammessi valori da 0,00 a 5,00.',
   'Zuordnung entfernen': "Rimuovi l'assegnazione",
   'Zur Anmeldung': "All'accesso",
   'Zurück zur Anmeldung': "Torna all'accesso",

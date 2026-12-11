@@ -240,6 +240,12 @@ Aufgaben mit `*` sind Tests, die für den Prototyp empfohlen, aber nicht zwingen
   - [x] 24.4 Oberfläche: Konto erstellen mit E-Mail-Code, Willkommensseite mit „Neue Unternehmung“, Seite „Unternehmung“, Plattform-Übersicht mit Archiv; Übersetzungen FR/IT; Tests
   - [ ] 24.5 Neon Auth: Registrierung und Pflicht zur E-Mail-Bestätigung einschalten (`allow_sign_up`, `verify_email_on_sign_up`, `require_email_verification`)
 
+- [x] 25. Bewertungsskala 0 bis 5
+  - [x] 25.1 Skala 0,00–5,00 in Validierung, Datenbank-Check und Schieberegler („0 · trifft überhaupt nicht zu“ bis „5 · trifft voll zu“)
+  - [x] 25.2 Verteilungsklassen 0–1–2–3–4–5, Feinintervalle à 0,25, Achsen der Auswertung und der Entwicklung
+  - [x] 25.3 Bestehende Bewertungen linear umrechnen (neu = (alt − 1) × 1,25); Tests, Übersetzungen, Doku
+  - _Requirements: 8.2, 8.4, 10.16, 10.18, 10.21_
+
 ## Nach dem Prototyp
 
 Diese Anforderungen sind im Design beschrieben, aber nicht Teil des ersten Prototyps:

@@ -187,8 +187,8 @@ export const anonymityThresholdSchema = z
 
 export const ratingSchema = z
   .number('Die Bewertung muss eine Zahl sein.')
-  .min(RATING_MIN, 'Die Bewertung muss zwischen 1,00 und 5,00 liegen.')
-  .max(RATING_MAX, 'Die Bewertung muss zwischen 1,00 und 5,00 liegen.');
+  .min(RATING_MIN, 'Die Bewertung muss zwischen 0,00 und 5,00 liegen.')
+  .max(RATING_MAX, 'Die Bewertung muss zwischen 0,00 und 5,00 liegen.');
 
 export const answerSubmissionSchema = z.object({
   answers: z.array(

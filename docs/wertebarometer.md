@@ -47,7 +47,7 @@ Beim Aktivieren werden die Fragen der Kampagne eingefroren. Spätere Änderungen
 Die Kampagne erhält einen **Umfragelink**, der per E-Mail, Chat oder Intranet verteilt wird – ein Login ist nicht nötig. Wer teilnimmt,
 
 - beantwortet die Fragen des Pools in zufälliger Reihenfolge – bei zufälliger Auswahl eine **ausgewogene Auswahl**, in der alle Werte und Perspektiven möglichst gleich oft vorkommen,
-- bewertet jede Aussage stufenlos auf einer **Skala von 1 bis 5** (von «trifft gar nicht zu» bis «trifft voll zu»),
+- bewertet jede Aussage stufenlos auf einer **Skala von 0 bis 5** (von «trifft überhaupt nicht zu» bis «trifft voll zu»),
 - kann eine Aussage mit **«Betrifft mich nicht»** beantworten, wenn sie für die eigene Situation nicht relevant oder nicht anwendbar ist – sie zählt dann nicht in den Ist-Score; die Auswertung nennt nur, wie oft diese Antwort gewählt wurde; bei zufälliger Auswahl erhält die Person dafür nach Möglichkeit eine **Zusatzfrage**,
 - kann zu jeder Frage einen optionalen **Kommentar** hinterlassen.
 
@@ -74,15 +74,15 @@ Wird die Befragung in Abständen wiederholt, zeigt der **Verlauf**, wie sich die
 
 ## Was die Zahlen bedeuten
 
-Der Ist-Score ist ein gewichteter Mittelwert auf der Skala von 1 bis 5:
+Der Ist-Score ist ein gewichteter Mittelwert auf der Skala von 0 bis 5:
 
 | Score     | Lesart                                            |
 | --------- | ------------------------------------------------- |
-| 4,20–5,00 | Der Wert ist im Alltag deutlich spürbar.          |
-| 3,40–4,19 | Der Wert wird überwiegend gelebt.                 |
-| 2,60–3,39 | Gemischtes Bild – lohnt einen genaueren Blick.    |
-| 1,80–2,59 | Der Wert ist im Alltag kaum spürbar.              |
-| 1,00–1,79 | Anspruch und Wirklichkeit gehen weit auseinander. |
+| 4,00–5,00 | Der Wert ist im Alltag deutlich spürbar.          |
+| 3,00–3,99 | Der Wert wird überwiegend gelebt.                 |
+| 2,00–2,99 | Gemischtes Bild – lohnt einen genaueren Blick.    |
+| 1,00–1,99 | Der Wert ist im Alltag kaum spürbar.              |
+| 0,00–0,99 | Anspruch und Wirklichkeit gehen weit auseinander. |
 
 Wichtiger als die absolute Zahl sind meist die **Unterschiede**: zwischen den Perspektiven, zwischen den Werten und über die Zeit.
 

@@ -1,4 +1,11 @@
-import { ITEM_TYPE_LABELS, type ItemType, type Perspective, type Translations } from '@kb/shared';
+import {
+  ITEM_TYPE_LABELS,
+  RATING_MAX,
+  RATING_MIN,
+  type ItemType,
+  type Perspective,
+  type Translations,
+} from '@kb/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { Wordmark } from '../BrandMark';
@@ -94,7 +101,7 @@ function participantCode(): string {
 // ---------------------------------------------------------------------------
 
 interface Draft {
-  /** Bewertung 1,00–5,00 oder `null` für „Betrifft mich nicht“ (15.1); fehlt = unbeantwortet. */
+  /** Bewertung 0,00–5,00 oder `null` für „Betrifft mich nicht“ (15.1); fehlt = unbeantwortet. */
   ratings: Record<string, number | null>;
   comments: Record<string, string>;
 }
@@ -352,7 +359,7 @@ function SurveyForm({
         );
         setInvalid(ids);
         setError(
-          t('Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.'),
+          t('Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 0,00 bis 5,00.'),
         );
         focusFirst(ids);
       } else if (err instanceof ApiError && err.code === 'SESSION_MISSING') {
@@ -378,7 +385,7 @@ function SurveyForm({
           {tx(
             'Wie stark werden unsere Werte im Alltag gelebt? Bewerten Sie jede Aussage auf der Skala von {low} bis {high}. Zwischenwerte sind möglich. Passt eine Aussage nicht zu Ihrer Situation, wählen Sie {na}.',
             {
-              low: <strong>{t('1 – trifft gar nicht zu')}</strong>,
+              low: <strong>{t('0 – trifft überhaupt nicht zu')}</strong>,
               high: <strong>{t('5 – trifft voll zu')}</strong>,
               na: <strong>{t('Betrifft mich nicht')}</strong>,
             },
@@ -458,7 +465,7 @@ function SurveyForm({
               </p>
             )}
             {invalid.has(item.id) && (
-              <p className="field-error">{t('Zulässig sind Werte von 1,00 bis 5,00.')}</p>
+              <p className="field-error">{t('Zulässig sind Werte von 0,00 bis 5,00.')}</p>
             )}
             <CommentField
               value={draft.comments[item.id] ?? ''}
@@ -484,7 +491,7 @@ function SurveyForm({
 }
 
 /**
- * Stufenloser Schieberegler 1,00–5,00 ohne vorausgewählten Wert (8.2, 8.15, 8.16): Erst die
+ * Stufenloser Schieberegler 0,00–5,00 ohne vorausgewählten Wert (8.2, 8.15, 8.16): Erst die
  * aktive Bedienung (Maus, Touch oder Tastatur) setzt einen Wert; der Wert wird mit zwei
  * Nachkommastellen angezeigt. Daneben die Antwort „Betrifft mich nicht“ (15.1): Sie ersetzt
  * die Bewertung; wer den Regler danach bewegt, bewertet wieder.
@@ -509,10 +516,10 @@ function RatingSlider({
       <div className="rating-row">
         <input
           type="range"
-          min={1}
-          max={5}
+          min={RATING_MIN}
+          max={RATING_MAX}
           step={0.01}
-          value={value ?? 3}
+          value={value ?? (RATING_MIN + RATING_MAX) / 2}
           aria-labelledby={labelledBy}
           aria-valuetext={
             touched
@@ -531,7 +538,7 @@ function RatingSlider({
         </output>
       </div>
       <div className="rating-scale" aria-hidden="true">
-        <span>{t('1 · trifft gar nicht zu')}</span>
+        <span>{t('0 · trifft überhaupt nicht zu')}</span>
         <span>{t('5 · trifft voll zu')}</span>
       </div>
       <button

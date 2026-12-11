@@ -168,9 +168,15 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     expect(range.status).toBe(422);
     expect(Object.keys(range.body.fieldErrors)[0]).toMatch(/^answers\.\d+\.rating$/);
 
+    const negative = await submit(
+      token,
+      items.map((i) => ({ snapshotItemId: i.id, rating: -0.01 })),
+    );
+    expect(negative.status).toBe(422);
+
     const ok = await submit(token, [
       { snapshotItemId: items[0]!.id, rating: 4.256, comment: '  Gutes Beispiel  ' },
-      { snapshotItemId: items[1]!.id, rating: 1 },
+      { snapshotItemId: items[1]!.id, rating: 0 },
       { snapshotItemId: items[2]!.id, rating: 5, comment: '' },
     ]);
     expect(ok.status).toBe(201);
@@ -179,7 +185,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     const answers = await sql<{ rating: number; comment: string | null }[]>`
       select rating, comment from answer_item order by rating`;
     expect(answers).toEqual([
-      { rating: 1, comment: null },
+      { rating: 0, comment: null },
       { rating: 4.26, comment: 'Gutes Beispiel' },
       { rating: 5, comment: null },
     ]);

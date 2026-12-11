@@ -11,8 +11,8 @@ export const FR: Record<string, string> = {
     'Valider 1 question ? Les questions validées peuvent être utilisées dans des campagnes.',
   '1 Frage freigegeben.': '1 question validée.',
   '1 Frage im Pool': '1 question dans le pool',
-  '1 · trifft gar nicht zu': "1 · pas du tout d'accord",
-  '1 – trifft gar nicht zu': "1 – pas du tout d'accord",
+  '0 · trifft überhaupt nicht zu': "0 · pas du tout d'accord",
+  '0 – trifft überhaupt nicht zu': "0 – pas du tout d'accord",
   '5 · trifft voll zu': "5 · tout à fait d'accord",
   '5 – trifft voll zu': "5 – tout à fait d'accord",
   Abbrechen: 'Annuler',
@@ -78,8 +78,8 @@ export const FR: Record<string, string> = {
   'Bitte melden Sie sich an.': 'Veuillez vous connecter.',
   'Bitte mindestens eine Frage auswählen.': 'Veuillez sélectionner au moins une question.',
   'Bitte mindestens eine Rolle wählen.': 'Veuillez choisir au moins un rôle.',
-  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 1,00 bis 5,00.':
-    'Veuillez vérifier les questions marquées : les valeurs admises vont de 1,00 à 5,00.',
+  'Bitte prüfen Sie die markierten Fragen: zulässig sind Werte von 0,00 bis 5,00.':
+    'Veuillez vérifier les questions marquées : les valeurs admises vont de 0,00 à 5,00.',
   'Das Enddatum muss nach dem Startdatum liegen.':
     'La date de fin doit être postérieure à la date de début.',
   'Das Passwort ist zu schwach. Verwenden Sie ein längeres Passwort mit Buchstaben, Ziffern und Sonderzeichen.':
@@ -142,8 +142,8 @@ export const FR: Record<string, string> = {
   'Die Beschreibung darf höchstens 1.000 Zeichen lang sein.':
     'La description ne doit pas dépasser 1000 caractères.',
   'Die Bewertung muss eine Zahl sein.': "L'évaluation doit être un nombre.",
-  'Die Bewertung muss zwischen 1,00 und 5,00 liegen.':
-    "L'évaluation doit être comprise entre 1,00 et 5,00.",
+  'Die Bewertung muss zwischen 0,00 und 5,00 liegen.':
+    "L'évaluation doit être comprise entre 0,00 et 5,00.",
   'Die Eingabe ist ungültig.': "La saisie n'est pas valable.",
   'Die Formulierung sollte die Perspektive ausdrücken.':
     'La formulation devrait exprimer la perspective.',
@@ -286,8 +286,8 @@ export const FR: Record<string, string> = {
   'In einer aktivierten Kampagne verwendet, unveränderlich':
     'Utilisée dans une campagne activée, non modifiable',
   'Ist-Score': 'Score réel',
-  'Ist-Score je Perspektive auf der Skala 1 (trifft nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
-    "Score réel par perspective sur l'échelle de 1 (pas d'accord) à 5 (tout à fait d'accord), trié selon l'auto-évaluation.",
+  'Ist-Score je Perspektive auf der Skala 0 (trifft überhaupt nicht zu) bis 5 (trifft voll zu), sortiert nach der Selbsteinschätzung.':
+    "Score réel par perspective sur l'échelle de 0 (pas du tout d'accord) à 5 (tout à fait d'accord), trié selon l'auto-évaluation.",
   'Ist-Score je Perspektive über die abgeschlossenen Kampagnen; die Achse ist auf den Bereich der Werte vergrössert. Lücken bedeuten: in dieser Kampagne zu wenige Antworten für die Perspektive.':
     "Score réel par perspective sur les campagnes terminées ; l'axe est agrandi sur la plage des valeurs. Les lacunes signifient : trop peu de réponses pour cette perspective dans cette campagne.",
   'Ist-Scores aller Werte je Perspektive': 'Scores réels de toutes les valeurs par perspective',
@@ -478,7 +478,7 @@ export const FR: Record<string, string> = {
     'Trop de tentatives de connexion. Veuillez patienter un instant.',
   'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.':
     'Trop de tentatives. Veuillez patienter un instant et réessayer.',
-  'Zulässig sind Werte von 1,00 bis 5,00.': 'Les valeurs admises vont de 1,00 à 5,00.',
+  'Zulässig sind Werte von 0,00 bis 5,00.': 'Les valeurs admises vont de 0,00 à 5,00.',
   'Zuordnung entfernen': "Supprimer l'association",
   'Zur Anmeldung': 'Vers la connexion',
   'Zurück zur Anmeldung': 'Retour à la connexion',

@@ -21,7 +21,7 @@ const RUNS = { numRuns: 200 };
 const EPS = 1e-9;
 
 // Bewertungen stufenlos mit zwei Nachkommastellen, Gewichtungen 0–100 %
-const ratingArb = fc.integer({ min: 100, max: 500 }).map((x) => x / 100);
+const ratingArb = fc.integer({ min: 0, max: 500 }).map((x) => x / 100);
 const weightArb = fc.integer({ min: 0, max: 100 });
 const positiveWeightArb = fc.integer({ min: 1, max: 100 });
 const contributionArb = fc.record({ weight: weightArb, rating: ratingArb });
@@ -34,7 +34,7 @@ describe('Ist-Score (Anforderung 9)', () => {
     fc.assert(
       fc.property(contributionsWithPositive, (cs) => {
         const s = computeIstScore(cs)!;
-        expect(s).toBeGreaterThanOrEqual(1);
+        expect(s).toBeGreaterThanOrEqual(0);
         expect(s).toBeLessThanOrEqual(5);
       }),
       RUNS,
@@ -361,7 +361,7 @@ describe('Verteilung und Perspektivdifferenzen (9.8–9.10)', () => {
   });
 
   it('Feature: wertebarometer, Property 32: Perspektivdifferenzen sind antisymmetrisch und konsistent', () => {
-    const scoreOrNull = fc.option(fc.double({ min: 1, max: 5, noNaN: true }), { freq: 4 });
+    const scoreOrNull = fc.option(fc.double({ min: 0, max: 5, noNaN: true }), { freq: 4 });
     fc.assert(
       fc.property(scoreOrNull, scoreOrNull, scoreOrNull, scoreOrNull, (s, t, f, l) => {
         const raw = { SELBST: s, TEAM: t, FUEHRUNG: f, LEITUNG: l };
@@ -391,24 +391,24 @@ describe('Verteilung und Perspektivdifferenzen (9.8–9.10)', () => {
 
 describe('Verteilungsklassen (Beispiele)', () => {
   it.each([
-    [1.0, 0],
-    [1.79, 0],
-    [1.8, 1],
-    [1.7999999999, 1],
-    [2.6, 2],
-    [3.39, 2],
-    [3.4, 3],
-    [4.19, 3],
-    [4.2, 4],
+    [0.0, 0],
+    [0.99, 0],
+    [1.0, 1],
+    [0.9999999999, 1],
+    [2.0, 2],
+    [2.99, 2],
+    [3.0, 3],
+    [3.99, 3],
+    [4.0, 4],
     [5.0, 4],
   ])('Score %s liegt in Klasse %i', (score, cls) => {
     expect(distributionClassOf(score)).toBe(cls);
   });
 
   it('erkennt Polarisierung an der Standardabweichung', () => {
-    const d = computeDistribution([1, 1, 1, 5, 5, 5])!;
+    const d = computeDistribution([0, 0, 0, 5, 5, 5])!;
     expect(d.classCounts).toEqual([3, 0, 0, 0, 3]);
-    expect(d.median).toBe(3);
-    expect(d.stdDev).toBe(2);
+    expect(d.median).toBe(2.5);
+    expect(d.stdDev).toBe(2.5);
   });
 });
