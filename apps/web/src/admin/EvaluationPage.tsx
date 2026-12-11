@@ -29,6 +29,7 @@ import {
   scalePct,
 } from './evaluationUi';
 import { firstError } from './ValuesPage';
+import { useWorkspace } from './workspace';
 import { intlLocale, t, tx, useT } from '../i18n';
 
 interface EvaluationResponse {
@@ -56,6 +57,7 @@ interface EvaluationGroup {
 /** Auswertung einer Kampagne auf Ebene der Werte und Perspektiven (Anforderung 10). */
 export function EvaluationPage() {
   const t = useT();
+  const { hasRole } = useWorkspace();
   const { id = '' } = useParams();
   // Leere Auswahl = alle Teilnehmerkreise gemeinsam (17.5)
   const [selected, setSelected] = useState<string[]>([]);
@@ -74,7 +76,12 @@ export function EvaluationPage() {
   return (
     <section className="evaluation">
       <p className="small">
-        <Link to={`/admin/kampagnen/${c.id}`}>{t('← Zur Kampagne')}</Link> ·{' '}
+        {/* Mit „Auswertung lesen“ allein gibt es keinen Zugang zur Kampagne (19.6). */}
+        {hasRole('KAMPAGNEN') && (
+          <>
+            <Link to={`/admin/kampagnen/${c.id}`}>{t('← Zur Kampagne')}</Link> ·{' '}
+          </>
+        )}
         <Link to="/admin/auswertung">{t('Alle Auswertungen')}</Link>
       </p>
       <div className="toolbar">

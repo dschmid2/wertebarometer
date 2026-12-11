@@ -97,8 +97,15 @@ Plus que le chiffre absolu, ce sont généralement les **écarts** qui comptent 
 
 ## Rôles
 
-- **Administration des valeurs :** gère les valeurs, les phrases clés et les questions.
-- **Administration des campagnes :** configure les campagnes, diffuse le lien et consulte les évaluations.
-- **Administration des utilisateurs :** invite des personnes dans l'entreprise et attribue les rôles.
+- **Administration :** renomme ou archive l'entreprise, invite des personnes et attribue les rôles. Comprend tous les autres rôles.
+- **Valeurs et questions :** gère les valeurs, les phrases clés et les questions.
+- **Campagnes :** configure les campagnes et diffuse le lien. Comprend « Consulter les résultats ».
+- **Consulter les résultats :** consulte les évaluations et l'évolution sur plusieurs campagnes.
+
+### Créer un compte et sa propre entreprise
+
+Sur la page de connexion, **Créer un compte** mène à l'inscription. Après la saisie de l'adresse e-mail et du mot de passe, un code de confirmation est envoyé par e-mail ; le compte n'est actif qu'avec ce code. Vous pouvez ensuite créer votre première entreprise – elle démarre vide et vous y recevez le rôle Administration. D'autres entreprises se créent dans le menu utilisateur sous **Nouvelle entreprise** (au maximum trois entreprises actives par personne).
+
+Sous **Entreprise** dans le menu utilisateur, l'entreprise peut être renommée ou archivée. Pour archiver, saisissez son nom pour confirmer. Les entreprises archivées sont masquées pour tous les membres et leurs liens de sondage n'acceptent plus de réponses. Seul un administrateur de la plateforme peut les restaurer.
 
 Les participants n'ont pas besoin de compte – seulement du lien de sondage.

@@ -350,7 +350,8 @@ export async function deleteCampaign(sql: Sql, org: string, id: string): Promise
 export function campaignsRouter(sql: () => Sql): Router {
   const r = Router();
   const role = requireRole('KAMPAGNEN');
-  r.get('/campaigns', role, async (req, res) => {
+  // Die Liste brauchen auch Personen mit „Auswertung lesen“ für die Übersicht (19.6).
+  r.get('/campaigns', requireRole('AUSWERTUNG'), async (req, res) => {
     res.json(await listCampaigns(sql(), orgId(req)));
   });
   r.post('/campaigns', role, async (req, res) => {

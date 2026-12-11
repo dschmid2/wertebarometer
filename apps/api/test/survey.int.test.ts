@@ -378,6 +378,14 @@ describe.skipIf(!TEST_DATABASE_URL)('Umfrage-Link und Teilnahme (Anforderung 7 u
     expect((await open(token, CODE_B)).body).toEqual({ state: 'UNAVAILABLE' });
   });
 
+  it('nimmt bei archivierter Unternehmung keine Antworten an (19.7)', async () => {
+    const id = await activeCampaign();
+    const token = await newLink(id);
+    expect((await open(token)).body.state).toBe('OK');
+    await sql`update organization set archived_at = now()`;
+    expect((await open(token, CODE_B)).body).toEqual({ state: 'UNAVAILABLE' });
+  });
+
   it('zieht ausgewogen je Wert und Perspektive und nennt die Zahl verfügbarer Fragen (8.18, 8.19)', async () => {
     const values: string[] = [];
     for (const name of ['Mut', 'Respekt', 'Klarheit']) {

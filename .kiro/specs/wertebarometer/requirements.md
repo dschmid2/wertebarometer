@@ -10,7 +10,7 @@ Damit eine Umfrage wiederholbar und die Ergebnisse mehrerer Kampagnen vergleichb
 
 Jedes Item trägt genau eine Perspektive, die in seiner Formulierung ausgedrückt wird. Es gibt vier Perspektiven: Selbst ("Wie lebe ich den Wert persönlich?", z. B. "Ich halte zugesagte Termine ein"), Team ("Wie wird der Wert im Team gelebt?", z. B. "In meinem Team werden zugesagte Termine eingehalten") Vorgesetzter ("Wie lebt meine direkte vorgesetzte Person den Wert?", z. B. "Meine vorgesetzte Person hält zugesagte Termine ein") und Leitung/GL ("Wie lebt die Leitung bzw. Geschäftsleitung den Wert?", z. B. "Die Geschäftsleitung hält zugesagte Termine ein"). Dadurch erfasst die Umfrage, wie ein Unternehmenswert aus vier Blickrichtungen gelebt wird, ohne dass ein Teilnehmer dasselbe Item mehrfach bewerten muss.
 
-Das Wertebarometer ist mandantenfähig: Werte, Items und Kampagnen gehören jeweils genau einer Unternehmung. Benutzer werden einer oder mehreren Unternehmungen zugeordnet und erhalten dort eine oder mehrere Rollen: Benutzer-Administration (Benutzer zuordnen und Rollen vergeben), Werte-Administration (Werte, Fokussätze und Items verwalten) und Kampagnen-Administration (Kampagnen durchführen und Auswertungen einsehen). Plattform-Administratoren legen Unternehmungen an und haben in jeder Unternehmung alle Rollen.
+Das Wertebarometer ist mandantenfähig: Werte, Items und Kampagnen gehören jeweils genau einer Unternehmung. Personen registrieren sich selbst und legen eigene Unternehmungen an, in denen sie die Rolle Administration erhalten (Anforderung 19). Benutzer werden einer oder mehreren Unternehmungen zugeordnet und erhalten dort eine oder mehrere Rollen: Administration (Unternehmung verwalten, Benutzer einladen und Rollen vergeben; umfasst alle Rollen), Werte & Fragen (Werte, Fokussätze und Items verwalten), Kampagnen (Kampagnen durchführen; umfasst Auswertung lesen) und Auswertung lesen. Plattform-Administratoren sehen alle Unternehmungen, stellen archivierte wieder her und haben in jeder Unternehmung alle Rollen.
 
 Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen Schieberegler genau eine stufenlose Ist-Bewertung auf einer Skala von 1,00 bis 5,00 ab und können optional einen Freitextkommentar je Item hinterlassen. Die Perspektive eines Items ergibt sich aus seiner Formulierung und wird dem Teilnehmer als Kontext des Item-Textes dargestellt. Das System konsolidiert die Bewertungen je Unternehmenswert und je Perspektive zu einem gewichteten Ist-Score, sodass jeder Unternehmenswert bis zu vier Ist-Scores aufweist (einen je Perspektive). Eine Kampagne besteht aus einem Set von Fragen und Situationen/Use-Cases (Items), die abgefragt werden; über deren Werte-Zuordnungen ist die Kampagne mit den Unternehmenswerten verknüpft. Kampagnen sind Erhebungsfenster ohne festen Zielwert; das System verfolgt die Entwicklung des Ist-Scores jedes Unternehmenswerts je Perspektive über mehrere Kampagnen hinweg, sodass Administratoren erkennen, ob sich ein Wert über die Zeit verbessert oder verschlechtert. Bereits während einer laufenden Kampagne steht eine Zwischenauswertung zur Verfügung. Zum Schutz der Anonymität zeigt das System Ergebnisse erst an, wenn eine je Kampagne festgelegte Anonymitätsschwelle an Antworten erreicht ist.
 
@@ -18,11 +18,11 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 
 - **Wertebarometer**: Die Gesamtheit der Webapplikation zur Untersuchung der gelebten Unternehmenswerte.
 - **System**: Die serverseitige Logik des Wertebarometers, die Anfragen verarbeitet und Daten speichert.
-- **Administrator**: Ein angemeldeter Benutzer, der in der aktiven Unternehmung die für die jeweilige Funktion nötige Rolle besitzt (Werte-Administration für Unternehmenswerte und Items, Kampagnen-Administration für Kampagnen und Auswertungen, Benutzer-Administration für die Benutzerverwaltung). Wo die Anforderungen „Administrator" sagen, ist der Benutzer mit der jeweils passenden Rolle gemeint.
+- **Administrator**: Ein angemeldeter Benutzer, der in der aktiven Unternehmung die für die jeweilige Funktion nötige Rolle besitzt (Werte & Fragen für Unternehmenswerte und Items, Kampagnen für Kampagnen, Auswertung lesen für Auswertungen, Administration für Unternehmung und Benutzerverwaltung). Wo die Anforderungen „Administrator" sagen, ist der Benutzer mit der jeweils passenden Rolle gemeint.
 - **Unternehmung**: Eine Organisation, deren Werte untersucht werden (z. B. „ISCeco"). Unternehmenswerte, Items und Kampagnen gehören genau einer Unternehmung; Daten verschiedener Unternehmungen sind vollständig voneinander getrennt.
 - **Benutzer**: Eine Person mit einem Konto zur Anmeldung im Wertebarometer. Teilnehmer der Umfrage sind keine Benutzer und brauchen kein Konto.
 - **Mitgliedschaft**: Die Zuordnung eines Benutzers zu einer Unternehmung zusammen mit seinen Rollen in dieser Unternehmung. Ein Benutzer kann mehreren Unternehmungen zugeordnet sein.
-- **Rolle**: Ein Recht eines Benutzers innerhalb einer Unternehmung. Es gibt drei Rollen, die beliebig kombiniert werden können: **Benutzer-Administration** (Benutzer der Unternehmung zuordnen, Rollen vergeben und entfernen), **Werte-Administration** (Unternehmenswerte, Fokussätze und Items verwalten) und **Kampagnen-Administration** (Kampagnen durchführen und Auswertungen einsehen; Unternehmenswerte und Items nur lesen).
+- **Rolle**: Ein Recht eines Benutzers innerhalb einer Unternehmung. Es gibt vier Rollen, die beliebig kombiniert werden können: **Administration** (Unternehmung umbenennen und archivieren, Benutzer zuordnen, Rollen vergeben und entfernen; umfasst alle übrigen Rollen), **Werte & Fragen** (Unternehmenswerte, Fokussätze und Items verwalten), **Kampagnen** (Kampagnen durchführen; Unternehmenswerte und Items nur lesen; umfasst Auswertung lesen) und **Auswertung lesen** (Auswertungen und Entwicklung einsehen).
 - **Plattform-Administrator**: Ein Benutzer mit dem Recht, Unternehmungen anzulegen und umzubenennen. Er hat in jeder Unternehmung alle Rollen, auch ohne Mitgliedschaft. Das Recht wird ausserhalb der Applikation vergeben.
 - **Aktive Unternehmung**: Die Unternehmung, in der ein Benutzer gerade arbeitet. Alle angezeigten und bearbeiteten Daten gehören zu ihr.
 - **Teilnehmer**: Eine Person, die über den öffentlichen Kampagnen-Link oder über einen individuellen Einmal-Link anonym an der Umfrage einer Kampagne teilnimmt.
@@ -348,16 +348,16 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 
 1. DAS System SOLL jeden Unternehmenswert, jedes Item und jede Kampagne genau einer Unternehmung zuordnen und Daten einer Unternehmung ausschliesslich Benutzern dieser Unternehmung und Plattform-Administratoren anzeigen.
 2. DAS System SOLL Werte-Zuordnungen eines Items und Kampagnen-Pools ausschliesslich innerhalb derselben Unternehmung zulassen.
-3. WENN ein Plattform-Administrator eine Unternehmung mit einem Namen von 1 bis 200 Zeichen anlegt oder umbenennt, der noch nicht vergeben ist, DANN SOLL DAS System die Unternehmung speichern; ist der Name leer, zu lang oder bereits vergeben, SOLL DAS System die Speicherung ablehnen und eine Fehlermeldung anzeigen.
-4. WENN ein Benutzer ohne Plattform-Administrator-Recht Unternehmungen anlegen oder umbenennen will, DANN SOLL DAS System die Aktion ablehnen.
-5. DAS System SOLL einem Benutzer je Unternehmung eine oder mehrere der Rollen Benutzer-Administration, Werte-Administration und Kampagnen-Administration zuordnen und einen Benutzer mehreren Unternehmungen zuordnen können.
-6. WENN ein Benutzer mit der Rolle Benutzer-Administration einen Benutzer per E-Mail-Adresse mit mindestens einer Rolle der Unternehmung zuordnet und zu dieser Adresse ein Konto besteht, DANN SOLL DAS System die Mitgliedschaft speichern.
+3. WENN ein Benutzer eine Unternehmung mit einem Namen von 1 bis 200 Zeichen anlegt oder umbenennt, DANN SOLL DAS System die Unternehmung speichern; ist der Name leer, zu lang oder unter den aktiven Unternehmungen desselben Erstellers bereits vergeben, SOLL DAS System die Speicherung ablehnen und eine Fehlermeldung anzeigen (Anlegen und Umbenennen siehe Anforderung 19).
+4. WENN ein Benutzer ohne Plattform-Administrator-Recht alle Unternehmungen auflisten oder eine Unternehmung umbenennen, archivieren oder wiederherstellen will, in der er nicht die Rolle Administration hat, DANN SOLL DAS System die Aktion ablehnen.
+5. DAS System SOLL einem Benutzer je Unternehmung eine oder mehrere der Rollen Administration, Werte & Fragen, Kampagnen und Auswertung lesen zuordnen und einen Benutzer mehreren Unternehmungen zuordnen können.
+6. WENN ein Benutzer mit der Rolle Administration einen Benutzer per E-Mail-Adresse mit mindestens einer Rolle der Unternehmung zuordnet und zu dieser Adresse ein Konto besteht, DANN SOLL DAS System die Mitgliedschaft speichern.
 7. WENN zu der E-Mail-Adresse noch kein Konto besteht und Einladungen konfiguriert sind, DANN SOLL DAS System die Person per E-Mail einladen und die Mitgliedschaft speichern; sind Einladungen nicht konfiguriert, SOLL DAS System die Zuordnung ablehnen und darauf hinweisen, dass zuerst ein Konto angelegt werden muss.
-8. WENN ein Benutzer mit der Rolle Benutzer-Administration die Rollen eines Mitglieds ändert oder ein Mitglied aus der Unternehmung entfernt, DANN SOLL DAS System die Änderung speichern, sofern danach mindestens ein Mitglied die Rolle Benutzer-Administration behält; andernfalls SOLL DAS System die Änderung ablehnen und darauf hinweisen.
+8. WENN ein Benutzer mit der Rolle Administration die Rollen eines Mitglieds ändert oder ein Mitglied aus der Unternehmung entfernt, DANN SOLL DAS System die Änderung speichern, sofern danach mindestens ein Mitglied die Rolle Administration behält; andernfalls SOLL DAS System die Änderung ablehnen und darauf hinweisen.
 9. WENN ein Benutzer eine Funktion aufruft, für die ihm in der aktiven Unternehmung die nötige Rolle fehlt, DANN SOLL DAS System den Zugriff verweigern, keine Daten der Funktion ausliefern und darauf hinweisen, welche Rolle fehlt.
-10. DAS System SOLL Benutzern mit der Rolle Werte-Administration das Anlegen, Bearbeiten, Freigeben, Deaktivieren und Löschen von Unternehmenswerten, Fokussätzen und Items erlauben und Benutzern mit der Rolle Kampagnen-Administration das Lesen von Unternehmenswerten und Items erlauben, damit sie Kampagnen-Pools zusammenstellen können.
+10. DAS System SOLL Benutzern mit der Rolle Werte & Fragen das Anlegen, Bearbeiten, Freigeben, Deaktivieren und Löschen von Unternehmenswerten, Fokussätzen und Items erlauben und Benutzern mit der Rolle Kampagnen das Lesen von Unternehmenswerten und Items erlauben, damit sie Kampagnen-Pools zusammenstellen können.
 11. WENN ein Benutzer mehreren Unternehmungen zugeordnet ist, DANN SOLL DAS System ihn die aktive Unternehmung wählen lassen und nur Daten und Funktionen der aktiven Unternehmung gemäss seinen Rollen dort anzeigen.
-12. WENN ein angemeldeter Benutzer keiner Unternehmung zugeordnet ist und kein Plattform-Administrator ist, DANN SOLL DAS System einen Hinweis anzeigen, dass das Konto noch keiner Unternehmung zugeordnet ist, und keine Daten anzeigen.
+12. WENN ein angemeldeter Benutzer keiner aktiven Unternehmung zugeordnet ist und kein Plattform-Administrator ist, DANN SOLL DAS System keine Daten anzeigen und ihm anbieten, eine eigene Unternehmung anzulegen (19.2).
 13. DAS System SOLL Benutzerkonten, Mitgliedschaften und Rollen ohne Verbindung zu Umfrage-Antworten führen; Teilnehmer der Umfrage benötigen kein Konto (Anforderung 8.9 bleibt unberührt).
 
 ### Requirement 13: Mehrsprachigkeit (Deutsch, Französisch, Italienisch)
@@ -376,7 +376,7 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 
 ### Requirement 14: Fragen beruhen auf Fokussätzen
 
-**User Story:** Als Werte-Administration möchte ich jede Frage mit dem Fokussatz verknüpfen, auf den sie zielt, damit nachvollziehbar ist, welches gelebte Verhalten eine Frage misst und ob jeder Fokussatz durch Fragen abgedeckt ist.
+**User Story:** Als Person mit der Rolle Werte & Fragen möchte ich jede Frage mit dem Fokussatz verknüpfen, auf den sie zielt, damit nachvollziehbar ist, welches gelebte Verhalten eine Frage misst und ob jeder Fokussatz durch Fragen abgedeckt ist.
 
 #### Acceptance Criteria
 
@@ -402,7 +402,7 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 
 ### Requirement 16: Fragensatz und Poolgrösse für kleine Gruppen, Ersatzfragen
 
-**User Story:** Als Kampagnen-Administration möchte ich einen ausgewogenen, für alle gleichen Fragensatz zusammenstellen oder – bei zufälliger Auswahl – wissen, wie gross der Fragen-Pool bei der erwarteten Zahl Teilnehmender sein sollte, und als Teilnehmer möchte ich trotz „Betrifft mich nicht“ auf die vorgesehene Zahl von Antworten kommen, damit die Ergebnisse auch in kleinen Gruppen aussagekräftig und vergleichbar sind.
+**User Story:** Als Person mit der Rolle Kampagnen möchte ich einen ausgewogenen, für alle gleichen Fragensatz zusammenstellen oder – bei zufälliger Auswahl – wissen, wie gross der Fragen-Pool bei der erwarteten Zahl Teilnehmender sein sollte, und als Teilnehmer möchte ich trotz „Betrifft mich nicht“ auf die vorgesehene Zahl von Antworten kommen, damit die Ergebnisse auch in kleinen Gruppen aussagekräftig und vergleichbar sind.
 
 #### Acceptance Criteria
 
@@ -417,7 +417,7 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 
 ### Requirement 17: Teilnehmerkreise mit eigenen Links
 
-**User Story:** Als Kampagnen-Administration möchte ich für eine Kampagne mehrere Umfrage-Links erzeugen, je einen pro Teilnehmerkreis (zum Beispiel interne und externe Mitarbeitende), damit ich die Ergebnisse der Kreise getrennt oder gemeinsam betrachten kann, ohne die Anonymität zu gefährden.
+**User Story:** Als Person mit der Rolle Kampagnen möchte ich für eine Kampagne mehrere Umfrage-Links erzeugen, je einen pro Teilnehmerkreis (zum Beispiel interne und externe Mitarbeitende), damit ich die Ergebnisse der Kreise getrennt oder gemeinsam betrachten kann, ohne die Anonymität zu gefährden.
 
 #### Acceptance Criteria
 
@@ -432,7 +432,7 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 
 ### Requirement 18: Perspektiven Vorgesetzter und Leitung/GL
 
-**User Story:** Als Werte-Administration möchte ich zwischen der direkten vorgesetzten Person und der Leitung bzw. Geschäftsleitung unterscheiden, damit sichtbar wird, wie die Werte auf beiden Führungsebenen gelebt werden.
+**User Story:** Als Person mit der Rolle Werte & Fragen möchte ich zwischen der direkten vorgesetzten Person und der Leitung bzw. Geschäftsleitung unterscheiden, damit sichtbar wird, wie die Werte auf beiden Führungsebenen gelebt werden.
 
 #### Acceptance Criteria
 
@@ -440,3 +440,18 @@ Teilnehmer beantworten die Umfrage anonym. Je Item geben Teilnehmer über einen 
 2. DAS System SOLL die Perspektive Leitung/GL überall wie die übrigen Perspektiven behandeln: Fragen erfassen und filtern, ausgewogene Auswahl und Abdeckung, Ist-Score, Verteilung, Schwelle, Übersicht und Entwicklung.
 3. DAS System SOLL die Perspektivdifferenzen für alle sechs Paare berechnen und nur Paare anzeigen, für die beide Perspektiven Daten haben; Kampagnen ohne Fragen der Perspektive Leitung/GL zeigen diese Perspektive als „keine Daten“.
 4. DAS System SOLL jede Perspektive in allen Darstellungen mit eigener Farbe und eigener Form kennzeichnen (Leitung/GL: Dreieck).
+
+### Requirement 19: Selbstregistrierung und eigene Unternehmungen
+
+**User Story:** Als neue Person möchte ich mich selbst registrieren und eine eigene Unternehmung mit Werten, Fragen und Kampagnen anlegen, damit ich das Wertebarometer ohne Zutun des Betreibers nutzen und mein Team selbst einladen kann.
+
+#### Acceptance Criteria
+
+1. WENN eine Person sich mit E-Mail-Adresse und Passwort registriert, DANN SOLL DAS System ein Konto anlegen und einen Bestätigungscode an die E-Mail-Adresse senden; anmelden kann sich die Person erst nach Eingabe des gültigen Codes. Versucht sie sich vorher anzumelden, SOLL DAS System einen neuen Code senden und die Eingabe anbieten.
+2. WENN ein angemeldeter Benutzer eine Unternehmung anlegt, DANN SOLL DAS System sie leer anlegen (ohne Werte, Fragen und Kampagnen), den Benutzer als Mitglied mit der Rolle Administration eintragen und sie zur aktiven Unternehmung machen.
+3. DAS System SOLL je Benutzer höchstens 3 aktive selbst angelegte Unternehmungen zulassen und weitere ablehnen; archivierte zählen nicht mit, Plattform-Administratoren sind nicht begrenzt.
+4. DAS System SOLL Namen von Unternehmungen nur unter den aktiven Unternehmungen desselben Erstellers eindeutig verlangen (ohne Gross-/Kleinschreibung), damit Fehlermeldungen nichts über fremde Unternehmungen verraten.
+5. WENN ein Benutzer mit der Rolle Administration die aktive Unternehmung umbenennt, DANN SOLL DAS System den neuen Namen nach den Regeln aus 19.4 speichern.
+6. DAS System SOLL die Rolle Administration als Obermenge aller Rollen und die Rolle Kampagnen als Obermenge von Auswertung lesen behandeln; Auswertung lesen erlaubt ausschliesslich die Kampagnenliste, die Auswertungen der Kampagnen und die Entwicklung über Kampagnen.
+7. WENN ein Benutzer mit der Rolle Administration die aktive Unternehmung archiviert und dazu ihren Namen zur Bestätigung eingibt, DANN SOLL DAS System sie archivieren: Sie erscheint für keine Mitglieder mehr, Zugriffe auf ihre Daten werden abgelehnt und Umfrage-Links ihrer Kampagnen melden „nicht verfügbar“; Werte, Fragen, Kampagnen und Antworten bleiben gespeichert. Ein Löschen von Unternehmungen ist nicht vorgesehen.
+8. WENN ein Plattform-Administrator eine archivierte Unternehmung wiederherstellt, DANN SOLL DAS System sie wieder aktivieren, sofern ihr Name nach 19.4 noch frei ist; alle Unternehmungen einschliesslich archivierter sieht nur ein Plattform-Administrator.

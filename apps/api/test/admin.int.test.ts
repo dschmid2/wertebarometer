@@ -13,6 +13,7 @@ const USERS = {
   admin: { userId: '00000000-0000-4000-8000-00000000a004', email: 'admin@example.org' },
   outsider: { userId: '00000000-0000-4000-8000-00000000a005', email: 'outsider@example.org' },
   platform: { userId: '00000000-0000-4000-8000-00000000a006', email: 'platform@example.org' },
+  leser: { userId: '00000000-0000-4000-8000-00000000a007', email: 'leser@example.org' },
 } as const;
 type UserKey = keyof typeof USERS;
 const ORG_A = '00000000-0000-4000-8000-0000000000aa';
@@ -55,6 +56,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       [ORG_A, 'werte', ['WERTE']],
       [ORG_A, 'kampagnen', ['KAMPAGNEN']],
       [ORG_A, 'admin', ['ADMIN']],
+      [ORG_A, 'leser', ['AUSWERTUNG']],
       [ORG_B, 'owner', ['WERTE']],
     ];
     // Plattform-Administratoren stehen in der eigenen Datenbank, nicht beim Anmeldedienst.
@@ -133,9 +135,11 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
         email: USERS.owner.email,
         platformAdmin: false,
         organizations: [
-          { id: ORG_A, name: 'Alpha AG', roles: ['ADMIN', 'WERTE', 'KAMPAGNEN'] },
+          // Wirksame Rollen: Administration umfasst alle (19.6)
+          { id: ORG_A, name: 'Alpha AG', roles: ['ADMIN', 'WERTE', 'KAMPAGNEN', 'AUSWERTUNG'] },
           { id: ORG_B, name: 'Beta AG', roles: ['WERTE'] },
         ],
+        canCreateOrganization: true,
         locale: null,
       });
     });
@@ -188,10 +192,19 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
         description: '',
       });
       expect(denied.status).toBe(403);
-      expect(denied.body.message).toContain('Werte-Administration');
-      // Benutzer-Administration allein sieht keine Werte
-      expect((await as('admin').get('/api/admin/values')).status).toBe(403);
+      expect(denied.body.message).toContain('Werte & Fragen');
+      // Administration umfasst alle Rollen (19.6)
+      expect((await as('admin').get('/api/admin/values')).status).toBe(200);
       expect((await as('admin').get('/api/admin/members')).status).toBe(200);
+      // „Auswertung lesen“: Kampagnenliste und Auswertungen, sonst nichts
+      expect((await as('leser').get('/api/admin/campaigns')).status).toBe(200);
+      expect((await as('leser').get('/api/admin/evaluation/trends')).status).toBe(200);
+      expect((await as('leser').get('/api/admin/values')).status).toBe(403);
+      expect((await as('leser').post('/api/admin/campaigns', { title: 'X' })).status).toBe(403);
+      expect((await as('leser').get('/api/admin/members')).status).toBe(403);
+      // Kampagnen umfasst „Auswertung lesen“, Werte & Fragen nicht
+      expect((await as('kampagnen').get('/api/admin/evaluation/trends')).status).toBe(200);
+      expect((await as('werte').get('/api/admin/evaluation/trends')).status).toBe(403);
     });
 
     it('verwaltet Benutzer der Unternehmung', async () => {
@@ -233,7 +246,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       expect((await as('outsider').get('/api/admin/values')).status).toBe(403);
     });
 
-    it('lässt die letzte Benutzer-Administration nicht entfernen', async () => {
+    it('lässt die letzte Administration nicht entfernen', async () => {
       await as('admin').put(`/api/admin/members/${USERS.owner.userId}`, { roles: ['WERTE'] });
       const res = await as('admin').put(`/api/admin/members/${USERS.admin.userId}`, {
         roles: ['WERTE'],
@@ -244,14 +257,14 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
       );
     });
 
-    it('erlaubt Unternehmungen nur Plattform-Administratoren', async () => {
+    it('verwaltet alle Unternehmungen nur als Plattform-Administrator', async () => {
       expect((await as('owner', null).get('/api/admin/organizations')).status).toBe(403);
       const created = await as('platform', null).post('/api/admin/organizations', {
         name: 'Gamma GmbH',
       });
       expect(created.status).toBe(201);
       expect(
-        (await as('platform', null).post('/api/admin/organizations', { name: 'Gamma GmbH' })).body
+        (await as('platform', null).post('/api/admin/organizations', { name: 'gamma gmbh ' })).body
           .code,
       ).toBe('DUPLICATE_NAME');
       const renamed = await as('platform', null).put(
@@ -259,11 +272,111 @@ describe.skipIf(!TEST_DATABASE_URL)('Admin-API mit Datenbank', () => {
         { name: 'Gamma AG' },
       );
       expect(renamed.body.name).toBe('Gamma AG');
+      expect(
+        (await as('owner', null).put(`/api/admin/organizations/${ORG_B}`, { name: 'X' })).status,
+      ).toBe(403);
       // Plattform-Admins haben in jeder Unternehmung alle Rollen, auch ohne Mitgliedschaft
       const me = await as('platform', null).get('/api/admin/me');
       expect(me.body.platformAdmin).toBe(true);
       expect(me.body.organizations).toHaveLength(3);
-      expect((await as('platform', created.body.id).get('/api/admin/values')).status).toBe(200);
+      expect((await as('platform', ORG_B).get('/api/admin/values')).status).toBe(200);
+    });
+  });
+
+  describe('Eigene Unternehmungen (Anforderung 19)', () => {
+    it('lässt jeden Benutzer Unternehmungen anlegen und macht ihn zur Administration', async () => {
+      const res = await as('outsider', null).post('/api/admin/organizations', {
+        name: ' Delta AG ',
+      });
+      expect(res.status).toBe(201);
+      expect(res.body).toMatchObject({ name: 'Delta AG', memberCount: 1, archivedAt: null });
+      const me = (await as('outsider', null).get('/api/admin/me')).body;
+      expect(me.organizations).toEqual([
+        { id: res.body.id, name: 'Delta AG', roles: ['ADMIN', 'WERTE', 'KAMPAGNEN', 'AUSWERTUNG'] },
+      ]);
+      const members = (await as('outsider', res.body.id).get('/api/admin/members')).body;
+      expect(members).toEqual([
+        { userId: USERS.outsider.userId, email: USERS.outsider.email, roles: ['ADMIN'] },
+      ]);
+      // Gleicher Name wie eine fremde Unternehmung ist erlaubt (verrät nichts über andere)
+      expect(
+        (await as('outsider', null).post('/api/admin/organizations', { name: 'Alpha AG' })).status,
+      ).toBe(201);
+      // Eigener doppelter Name nicht
+      expect(
+        (await as('outsider', null).post('/api/admin/organizations', { name: 'delta ag' })).body
+          .code,
+      ).toBe('DUPLICATE_NAME');
+    });
+
+    it('begrenzt eigene Unternehmungen auf drei aktive', async () => {
+      for (const n of ['Eins', 'Zwei', 'Drei']) {
+        expect(
+          (await as('outsider', null).post('/api/admin/organizations', { name: n })).status,
+        ).toBe(201);
+      }
+      expect((await as('outsider', null).get('/api/admin/me')).body.canCreateOrganization).toBe(
+        false,
+      );
+      const res = await as('outsider', null).post('/api/admin/organizations', { name: 'Vier' });
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('ORGANIZATION_LIMIT');
+      // Plattform-Administratoren sind nicht begrenzt
+      for (const n of ['P1', 'P2', 'P3', 'P4']) {
+        expect(
+          (await as('platform', null).post('/api/admin/organizations', { name: n })).status,
+        ).toBe(201);
+      }
+    });
+
+    it('lässt die Administration umbenennen und archivieren', async () => {
+      expect((await as('werte').put('/api/admin/organization', { name: 'Neu' })).status).toBe(403);
+      const renamed = await as('admin').put('/api/admin/organization', { name: 'Alpha Holding' });
+      expect(renamed.body.name).toBe('Alpha Holding');
+      expect((await as('admin').get('/api/admin/organization')).body.name).toBe('Alpha Holding');
+
+      const wrong = await as('admin').post('/api/admin/organization/archive', {
+        confirmName: 'Alpha',
+      });
+      expect(wrong.status).toBe(422);
+      expect(wrong.body.code).toBe('CONFIRMATION_MISMATCH');
+      const archived = await as('admin').post('/api/admin/organization/archive', {
+        confirmName: 'Alpha Holding',
+      });
+      expect(archived.status).toBe(200);
+      expect(archived.body.archivedAt).not.toBeNull();
+
+      // Danach für alle Mitglieder verschwunden und gesperrt, Daten bleiben erhalten
+      expect((await as('owner', null).get('/api/admin/me')).body.organizations).toEqual([
+        { id: ORG_B, name: 'Beta AG', roles: ['WERTE'] },
+      ]);
+      expect((await as('owner').get('/api/admin/values')).status).toBe(403);
+      expect((await as('platform', null).get('/api/admin/me')).body.organizations).toHaveLength(1);
+      const list = (await as('platform', null).get('/api/admin/organizations')).body;
+      expect(list.find((o: { id: string }) => o.id === ORG_A).archivedAt).not.toBeNull();
+
+      // Nur Plattform-Administratoren stellen wieder her
+      expect(
+        (await as('owner', null).post(`/api/admin/organizations/${ORG_A}/restore`)).status,
+      ).toBe(403);
+      const restored = await as('platform', null).post(`/api/admin/organizations/${ORG_A}/restore`);
+      expect(restored.body.archivedAt).toBeNull();
+      expect((await as('owner').get('/api/admin/values')).status).toBe(200);
+    });
+
+    it('zählt archivierte Unternehmungen nicht zum Limit', async () => {
+      const ids: string[] = [];
+      for (const n of ['Eins', 'Zwei', 'Drei']) {
+        ids.push(
+          (await as('outsider', null).post('/api/admin/organizations', { name: n })).body.id,
+        );
+      }
+      await as('outsider', ids[0]!).post('/api/admin/organization/archive', {
+        confirmName: 'Eins',
+      });
+      expect(
+        (await as('outsider', null).post('/api/admin/organizations', { name: 'Eins' })).status,
+      ).toBe(201);
     });
   });
 

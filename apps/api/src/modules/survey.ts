@@ -265,10 +265,14 @@ interface LinkedCampaign {
 }
 
 async function campaignForToken(sql: Sql | Tx, token: string, lock = false) {
+  // Kampagnen einer archivierten Unternehmung gelten als nicht verfügbar (19.7).
   const [c] = await sql<LinkedCampaign[]>`
-    select c.id, c.title, c.status, c.items_per_participant as "itemsPerParticipant",
+    select c.id, c.title,
+           case when o.archived_at is null then c.status else 'ARCHIVIERT' end as status,
+           c.items_per_participant as "itemsPerParticipant",
            c.selection_mode as "selectionMode", l.group_id as "groupId"
     from campaign_link l join campaign c on c.id = l.campaign_id
+    join organization o on o.id = c.organization_id
     where l.link_token = ${token} and l.revoked_at is null
     ${lock ? sql`for update of c` : sql``}`;
   if (!c) throw invalidLink();

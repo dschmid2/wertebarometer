@@ -97,8 +97,15 @@ Più del numero assoluto contano di solito le **differenze**: tra le prospettive
 
 ## Ruoli
 
-- **Amministrazione valori:** gestisce valori, frasi chiave e domande.
-- **Amministrazione campagne:** configura le campagne, distribuisce il link e consulta le valutazioni.
-- **Amministrazione utenti:** invita persone nell'azienda e attribuisce i ruoli.
+- **Amministrazione:** rinomina o archivia l'azienda, invita persone e attribuisce i ruoli. Comprende tutti gli altri ruoli.
+- **Valori e domande:** gestisce valori, frasi chiave e domande.
+- **Campagne:** configura le campagne e distribuisce il link. Comprende «Consultare i risultati».
+- **Consultare i risultati:** consulta le valutazioni e l'andamento su più campagne.
+
+### Creare un account e la propria azienda
+
+Nella pagina di accesso, **Crea account** porta alla registrazione. Dopo aver inserito indirizzo e-mail e password arriva un codice di conferma per e-mail; l'account è attivo solo con questo codice. Poi si può creare la prima azienda: parte vuota e vi ricevete il ruolo Amministrazione. Altre aziende si creano nel menu utente con **Nuova azienda** (al massimo tre aziende attive proprie).
+
+Con **Azienda** nel menu utente l'azienda può essere rinominata o archiviata. Per archiviarla, inserite il nome come conferma. Le aziende archiviate sono nascoste a tutti i membri e i loro link al sondaggio non accettano più risposte. Solo un amministratore della piattaforma può ripristinarle.
 
 I partecipanti non hanno bisogno di un account – solo del link al sondaggio.

@@ -1918,3 +1918,25 @@ li .translations {
   align-items: center;
   gap: 0.35rem;
 }
+
+/* ---------- Registrierung und eigene Unternehmungen (Anforderung 19) ---------- */
+.login-signup {
+  margin: 4px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--ka-ink-12);
+  text-align: center;
+  color: var(--ka-ink-60);
+}
+.welcome {
+  max-width: 640px;
+}
+.welcome h1 {
+  margin: 4px 0 12px;
+}
+.danger-zone {
+  margin-top: 24px;
+  border-left: 3px solid var(--ka-danger);
+}
+.card-archived {
+  opacity: 0.7;
+}

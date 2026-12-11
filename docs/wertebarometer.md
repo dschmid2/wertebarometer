@@ -97,8 +97,15 @@ Wichtiger als die absolute Zahl sind meist die **Unterschiede**: zwischen den Pe
 
 ## Rollen
 
-- **Werte-Administration:** pflegt Werte, Fokussätze und Fragen.
-- **Kampagnen-Administration:** richtet Kampagnen ein, verteilt den Link und sieht die Auswertungen.
-- **Benutzer-Administration:** lädt Personen in die Unternehmung ein und vergibt Rollen.
+- **Administration:** benennt die Unternehmung um oder archiviert sie, lädt Personen ein und vergibt Rollen. Umfasst alle übrigen Rollen.
+- **Werte & Fragen:** pflegt Werte, Fokussätze und Fragen.
+- **Kampagnen:** richtet Kampagnen ein und verteilt den Link. Umfasst „Auswertung lesen“.
+- **Auswertung lesen:** sieht die Auswertungen und die Entwicklung über mehrere Kampagnen.
+
+### Konto erstellen und eigene Unternehmung
+
+Auf der Anmeldeseite führt **Konto erstellen** zur Registrierung. Nach der Eingabe von E-Mail-Adresse und Passwort kommt ein Bestätigungscode per E-Mail; erst mit diesem Code ist das Konto aktiv. Danach lässt sich die erste Unternehmung anlegen – sie startet leer, und Sie erhalten darin die Rolle Administration. Weitere Unternehmungen legen Sie im Benutzermenü unter **Neue Unternehmung** an (höchstens drei aktive eigene).
+
+Unter **Unternehmung** im Benutzermenü lässt sich die Unternehmung umbenennen oder archivieren. Zum Archivieren geben Sie zur Bestätigung den Namen ein. Archivierte Unternehmungen sind für alle Mitglieder ausgeblendet, und ihre Umfragelinks nehmen keine Antworten mehr an. Wiederherstellen kann nur ein Plattform-Administrator.
 
 Teilnehmende brauchen kein Konto – nur den Umfragelink.

@@ -7,7 +7,7 @@ Das Wertebarometer ist eine Webapplikation, die erhebt, wie stark die Unternehme
 - **Administrationsbereich** (authentifiziert): Verwaltung von Unternehmenswerten, Fokussätzen, KI-gestützter Item-Generierung und -Verfeinerung, Item-Export/-Import, Items samt Freigabe-Workflow, Kampagnen, Verteilung, Auswertung und Export.
 - **Teilnahmebereich** (anonym): Beantwortung der Umfrage einer aktiven Kampagne über einen öffentlichen Kampagnen-Link oder einen individuellen Einmal-Link.
 
-Das zentrale fachliche Alleinstellungsmerkmal ist die **vierfache Perspektive** (Selbst, Team, Vorgesetzter, Leitung/GL): Jedes Item trägt genau eine in seiner Formulierung ausgedrückte Perspektive, und der gewichtete **Ist-Score** wird je Unternehmenswert **und** je Perspektive getrennt berechnet. Hinzu kommen zwei Wege der Item-Entstehung (**KI-gestützte Generierung/Verfeinerung** über einen API-Zugang oder **JSON-Export/-Import** für externe Erstellung), ein **Item-Statusmodell** (zur Prüfung → freigegeben → deaktiviert), zwei **anonymitätswahrende Verteilmodi**, eine **zufällige Teilnehmer-Teilmenge** je Teilnehmer und ein **Kampagnen-Snapshot**, der reproduzierbare Berechnungen über die Zeit erlaubt. Der Snapshot ist nach Aktivierung unveränderlich; einzige Ausnahme ist die **Deaktivierung einzelner Items** während einer laufenden Kampagne, um missverstandene Items aus der Wertung zu nehmen. Damit Kampagnen auf derselben Fragenbasis vergleichbar bleiben, werden Items **versioniert**: Sobald eine Item-Version in einer aktivierten Kampagne verwendet wurde, ist sie unveränderlich; jede Änderung (manuell oder KI-gestützt) erzeugt eine neue Item-Version im Status `ZUR_PRUEFUNG`, die vorherige Version bleibt unverändert. Der Kampagnen-Pool einer früheren Kampagne lässt sich mit denselben Item-Versionen in eine neue Kampagne übernehmen. Eine Kampagne besteht aus einem Set von Fragen und Situationen/Use-Cases; ihre Unternehmenswerte werden nicht separat gepflegt, sondern aus den Werte-Zuordnungen dieser Items abgeleitet. Das System ist **mandantenfähig**: Werte, Items und Kampagnen gehören einer **Unternehmung**; Benutzer erhalten je Unternehmung die Rollen Benutzer-, Werte- und/oder Kampagnen-Administration (Anforderung 12). Ausgewertet werden laufende Kampagnen (vorläufige, stufenweise aktualisierte **Zwischenauswertung**) und abgeschlossene Kampagnen (**Endauswertung**); beide zeigen Ergebnisse erst ab einer je Kampagne festgelegten **Anonymitätsschwelle**. Ausgewertet wird auf Ebene der **Unternehmenswerte im Kontext der vier Perspektiven**, nicht auf Ebene einzelner Items: neben dem Mittelwert (Ist-Score) die **Verteilung** der Teilnehmer-Scores (Klassen, Median, Standardabweichung) und die **Perspektivdifferenzen**.
+Das zentrale fachliche Alleinstellungsmerkmal ist die **vierfache Perspektive** (Selbst, Team, Vorgesetzter, Leitung/GL): Jedes Item trägt genau eine in seiner Formulierung ausgedrückte Perspektive, und der gewichtete **Ist-Score** wird je Unternehmenswert **und** je Perspektive getrennt berechnet. Hinzu kommen zwei Wege der Item-Entstehung (**KI-gestützte Generierung/Verfeinerung** über einen API-Zugang oder **JSON-Export/-Import** für externe Erstellung), ein **Item-Statusmodell** (zur Prüfung → freigegeben → deaktiviert), zwei **anonymitätswahrende Verteilmodi**, eine **zufällige Teilnehmer-Teilmenge** je Teilnehmer und ein **Kampagnen-Snapshot**, der reproduzierbare Berechnungen über die Zeit erlaubt. Der Snapshot ist nach Aktivierung unveränderlich; einzige Ausnahme ist die **Deaktivierung einzelner Items** während einer laufenden Kampagne, um missverstandene Items aus der Wertung zu nehmen. Damit Kampagnen auf derselben Fragenbasis vergleichbar bleiben, werden Items **versioniert**: Sobald eine Item-Version in einer aktivierten Kampagne verwendet wurde, ist sie unveränderlich; jede Änderung (manuell oder KI-gestützt) erzeugt eine neue Item-Version im Status `ZUR_PRUEFUNG`, die vorherige Version bleibt unverändert. Der Kampagnen-Pool einer früheren Kampagne lässt sich mit denselben Item-Versionen in eine neue Kampagne übernehmen. Eine Kampagne besteht aus einem Set von Fragen und Situationen/Use-Cases; ihre Unternehmenswerte werden nicht separat gepflegt, sondern aus den Werte-Zuordnungen dieser Items abgeleitet. Das System ist **mandantenfähig**: Werte, Items und Kampagnen gehören einer **Unternehmung**; Personen registrieren sich selbst und legen eigene Unternehmungen an; Benutzer erhalten je Unternehmung die Rollen Administration, Werte & Fragen, Kampagnen und/oder Auswertung lesen (Anforderungen 12 und 19). Ausgewertet werden laufende Kampagnen (vorläufige, stufenweise aktualisierte **Zwischenauswertung**) und abgeschlossene Kampagnen (**Endauswertung**); beide zeigen Ergebnisse erst ab einer je Kampagne festgelegten **Anonymitätsschwelle**. Ausgewertet wird auf Ebene der **Unternehmenswerte im Kontext der vier Perspektiven**, nicht auf Ebene einzelner Items: neben dem Mittelwert (Ist-Score) die **Verteilung** der Teilnehmer-Scores (Klassen, Median, Standardabweichung) und die **Perspektivdifferenzen**.
 
 Dieses Dokument beschreibt die Architektur, den Technologie-Stack, das Datenmodell, die Komponenten, die zentralen Abläufe, die Korrektheitseigenschaften (für Property-Based Testing), die Fehlerbehandlung sowie ein Sicherheits- und Datenschutzkonzept, das die Anonymität der Teilnehmer in den Mittelpunkt stellt.
 
@@ -32,13 +32,13 @@ Verbindlich ist der in `.kiro/steering/tech.md` festgelegte Techstack: **React 1
 | Backend | **Node.js + Express.js + TypeScript** (verbindlich) | Ein Sprach-/Typ-Ökosystem über Front- und Backend mit gemeinsamen Typen. Die Trennung Admin/Teilnahme wird über zwei getrennte Express-Router abgebildet; die Auth-Prüfung (`AuthGuard`) ist eine Express-Middleware, die ausschließlich vor den Admin-Router gehängt wird. Die fachlichen Module sind einfache TypeScript-Module mit expliziter Konstruktor-Injektion ihrer Ports (kein DI-Framework). |
 | Persistenz | **PostgreSQL** (verbindlich, anbieterunabhängig) | Relationales Modell passt zu den stark verknüpften Entitäten (Wert↔Item↔Zuordnung↔Kampagne); transaktionale Integrität für Snapshot-Erzeugung, Versionierung, Deaktivierung und Antwort-Speicherung; `NUMERIC` für exakte Dezimalbewertungen; Constraints und Trigger sichern Invarianten auf Datenbankebene ab. |
 | Datenbank-Zugriff | *Vorschlag:* direkte Postgres-Verbindung des Backends zur Supabase-Datenbank (z. B. `pg`/`postgres.js` mit typisierten Queries) für alle transaktionalen Abläufe; alternativ supabase-js mit Service-Key, wobei transaktionale Abläufe dann als Postgres-Funktionen (RPC) umgesetzt werden | Das Design verlangt mehrere Operationen in **einer Transaktion** inkl. Zeilensperren (`SELECT … FOR UPDATE`) – u. a. `activateCampaign`, `createNewVersion`, `deactivateSnapshotItem`, `submitAnswer`, `importItems`. supabase-js bietet über die REST-Schnittstelle keine clientseitigen Transaktionen; diese Abläufe müssen daher entweder über eine direkte Postgres-Verbindung oder als Datenbankfunktionen laufen. Der Datenbankzugriff erfolgt ausschließlich serverseitig; das Frontend greift nie direkt auf Supabase zu (Row Level Security bleibt aktiviert und gewährt anonymen Rollen keinen Zugriff). |
-| Authentifizierung | *Vorschlag:* **serverseitige Sessions** (signierte, HTTP-only Session-Cookies) mit Session-Tabelle in der Supabase-Datenbank; Passwort-Hashing mit **Argon2id**. Alternative: Supabase Auth | Serverseitige Sessions erlauben sofortige Invalidierung bei Logout (Anforderung 1.5), Inaktivitäts-Timeout (Anforderung 1.6) und einen serverseitigen Lockout-Zähler (Anforderung 1.3). Bei Supabase Auth müssen Lockout (5 Fehlversuche/15 Minuten) und 30-Minuten-Inaktivitäts-Timeout zusätzlich im Backend durchgesetzt werden. |
+| Authentifizierung | **Umgesetzt:** austauschbarer Anmeldedienst, in Produktion **Neon Auth** (Better Auth, JWT gegen JWKS geprüft; siehe AuthModule). *Ursprünglicher Vorschlag:* **serverseitige Sessions** (signierte, HTTP-only Session-Cookies) mit Session-Tabelle in der Supabase-Datenbank; Passwort-Hashing mit **Argon2id**. Alternative: Supabase Auth | Serverseitige Sessions erlauben sofortige Invalidierung bei Logout (Anforderung 1.5), Inaktivitäts-Timeout (Anforderung 1.6) und einen serverseitigen Lockout-Zähler (Anforderung 1.3). Bei Supabase Auth müssen Lockout (5 Fehlversuche/15 Minuten) und 30-Minuten-Inaktivitäts-Timeout zusätzlich im Backend durchgesetzt werden. |
 | LLM-Integration | *Vorschlag:* **Port/Adapter** (`ItemGenerationPort`) mit konkretem Adapter (z. B. OpenAI/Azure OpenAI/Bedrock), austauschbar per Konfiguration | Entkoppelt Kerndomäne vom Anbieter; erlaubt Mock-Adapter in Tests; strukturierte Ausgabe wird validiert, bevor sie als Vorschlag erscheint. |
 | E-Mail-Versand | *Vorschlag:* **SMTP/Transactional-Mail-Adapter** (z. B. Nodemailer über einen Provider) | Nur transienter Versand der Einmal-Links; keine Persistenz der Adresse. |
 | Validierung | *Vorschlag:* **Zod** (Frontend + Backend); JSON-Schema-Ausgabe für den Item-Export aus dem Zod-Schema (z. B. `z.toJSONSchema` ab Zod 4 bzw. `zod-to-json-schema`) | Geteilte Schema-Validierung für Eingaben (Textlängen, Gewichtungsbereiche, Bewertungsbereich). Ein einziges **geteiltes Item-Schema** dient ItemsModule, ItemGenerationModule und ItemExchangeModule; die Schemabeschreibung des Exports wird daraus abgeleitet und kann so nicht von der Validierung abweichen. |
 | Tests | *Vorschlag:* **Vitest** + **fast-check** (Property-Based Testing) | fast-check deckt die universellen Eigenschaften der Ist-Score-Mathematik, der Teilmengen-Ziehung, der Deaktivierung und des Import-Round-Trips über viele Eingaben ab. |
 
-Der Stack ist bewusst gängig und leichtgewichtig; Supabase/PostgreSQL deckt die relationalen Anforderungen, die Transaktionen und die exakte Dezimalarithmetik ab, ohne eine schwergewichtige Infrastruktur zu erfordern. Die fachlichen Designentscheidungen unten sind unabhängig vom konkreten Datenbank-Zugriffsweg gültig.
+Der Stack ist bewusst gängig und leichtgewichtig; PostgreSQL (in Produktion Neon, ursprünglich Supabase) deckt die relationalen Anforderungen, die Transaktionen und die exakte Dezimalarithmetik ab, ohne eine schwergewichtige Infrastruktur zu erfordern. Die fachlichen Designentscheidungen unten sind unabhängig vom konkreten Datenbank-Zugriffsweg gültig.
 
 ## Architecture
 
@@ -66,7 +66,7 @@ graph TB
     end
 
     DB[(PostgreSQL<br/>beliebiger Anbieter)]
-    Sessions[(Session-Tabelle<br/>Supabase)]
+    Sessions[(Anmeldedienst<br/>Neon Auth)]
 
     AdminUI -->|authentifiziert| AuthMW --> AdminAPI --> AppSvc
     SurveyUI -->|anonym| PublicAPI --> AppSvc
@@ -80,7 +80,7 @@ graph TB
 
 - **Präsentations-/API-Schicht**: Zwei getrennte Express-Router. Admin-Routen sind durch die Auth-Middleware (`AuthGuard`) geschützt (Anforderung 1.4). Teilnahme-Routen sind öffentlich, aber an Link-/Token-Gültigkeit und Kampagnenstatus gebunden (Anforderung 7, 8).
 - **Application-/Domain-Schicht**: Reine Fachlogik (Validierungsregeln, Item-Statusübergänge, Ist-Score-Berechnung, Teilmengen-Ziehung, Snapshot-Erzeugung, Import-Prüfung). Diese Schicht ist frei von I/O und damit gut per PBT testbar.
-- **Infrastruktur-/Adapter-Schicht**: Persistenz (Supabase/PostgreSQL), LLM-Port, Mail-Port, Session-Tabelle. Ports isolieren externe, nicht vertrauenswürdige bzw. austauschbare Abhängigkeiten.
+- **Infrastruktur-/Adapter-Schicht**: Persistenz (PostgreSQL, in Produktion Neon), LLM-Port, Mail-Port, Anmeldedienst (Neon Auth). Ports isolieren externe, nicht vertrauenswürdige bzw. austauschbare Abhängigkeiten.
 
 ### Trennung von Admin und Teilnahme
 
@@ -119,22 +119,26 @@ Die Fachlogik ist in Module gegliedert. Jedes Modul kapselt seine Entitäten, Va
 
 ### AuthModule (Anforderung 1 und 12)
 
-- **Anmeldung über einen austauschbaren Anmeldedienst** (E-Mail und Passwort; aktuell Supabase Auth). Das Frontend meldet sich über die Schnittstelle `AuthClient` an und sendet das Zugriffstoken als `Authorization: Bearer …`. Abmeldung beendet die Sitzung beim Anmeldedienst (1.5).
+- **Anmeldung über einen austauschbaren Anmeldedienst** (E-Mail und Passwort; aktuell **Neon Auth** mit Better Auth, Supabase Auth als Alternative). Registrierung mit Bestätigungscode per E-Mail (`signUp`, `verifyEmail`, `resendVerification`, 19.1). Das Frontend meldet sich über die Schnittstelle `AuthClient` an und sendet das Zugriffstoken als `Authorization: Bearer …`. Abmeldung beendet die Sitzung beim Anmeldedienst (1.5).
 - `AuthProvider` (Port im Backend, Auswahl über `AUTH_PROVIDER`): `verifyToken` prüft Signatur und Ablauf und liefert `{ userId, email }`; `directory` schlägt Konten per E-Mail nach und lädt ein. Anbieterspezifischer Code steht nur in den Umsetzungen (`auth/providers/*`). Umsetzungen: Supabase Auth und Neon Auth (Better Auth; Browser-Anfragen laufen über den Proxy `/api/auth` des Backends, damit die Sitzungs-Cookies auf der eigenen Domain liegen; das Backend prüft das JWT gegen den JWKS-Endpunkt). Passwort-Abläufe sind in der Schnittstelle vereinheitlicht: `changePassword(aktuell, neu)` und `setPasswordFromLink(neu)` für Einladungs- und Wiederherstellungslinks.
 - `AuthGuard` (Express-Middleware) – prüft das Token über den `AuthProvider` und weist Admin-Routen ohne gültiges Token mit 401 ab (1.4). Ergebnis ist die Identität `{ userId, email, platformAdmin }`; `platformAdmin` stammt aus der Tabelle `platform_admin` der eigenen Datenbank, die nur direkt in der Datenbank gepflegt wird.
 - `orgContext` – liest die **aktive Unternehmung** aus dem Header `X-Organization-Id`, lädt die Mitgliedschaft des Benutzers und legt `{ id, name, roles }` an die Anfrage. Ohne Header 400, ohne Mitgliedschaft (und ohne Plattform-Admin-Recht) 403 (12.1, 12.9). Plattform-Administratoren erhalten in jeder Unternehmung alle Rollen.
 - `requireRole(...roles)` – verlangt mindestens eine der Rollen in der aktiven Unternehmung, sonst 403 mit Nennung der fehlenden Rolle (12.9). `requirePlatformAdmin` schützt die Verwaltung der Unternehmungen (12.4).
-- **Rechte je Bereich** (12.10): Werte, Fokussätze und Items ändern → `WERTE`; Werte und Items lesen → `WERTE` oder `KAMPAGNEN`; Kampagnen und Auswertungen → `KAMPAGNEN`; Benutzer der Unternehmung → `ADMIN`; Unternehmungen → Plattform-Administrator.
+- **Wirksame Rollen** (19.6): `effectiveRoles` erweitert die gespeicherten Rollen – `ADMIN` umfasst alle, `KAMPAGNEN` umfasst `AUSWERTUNG`. `orgContext` und `/me` liefern wirksame Rollen; gespeichert werden nur die vergebenen.
+- **Rechte je Bereich** (12.10, 19.6): Werte, Fokussätze und Items ändern → `WERTE`; Werte und Items lesen → `WERTE` oder `KAMPAGNEN`; Kampagnen ändern → `KAMPAGNEN`; Kampagnenliste, Auswertungen und Entwicklung → `AUSWERTUNG`; Unternehmung umbenennen und archivieren, Benutzer → `ADMIN`; Unternehmung anlegen → jeder angemeldete Benutzer (höchstens 3 aktive eigene); alle Unternehmungen auflisten, archivierte wiederherstellen → Plattform-Administrator.
+- **Archivierte Unternehmungen** (19.7): `orgContext` lässt sie nicht als aktive Unternehmung zu (403), `/me` zeigt sie nicht, Umfrage-Links ihrer Kampagnen liefern `UNAVAILABLE`.
 - Sperre nach Fehlversuchen (1.3) und Inaktivitäts-Timeout (1.6) folgen nach dem Prototyp: der Anmeldedienst begrenzt Anmeldeversuche bereits; der 30-Minuten-Timeout wird im Backend über den Zeitpunkt der letzten Aktivität ergänzt.
 
 ### OrganizationModule – Unternehmungen, Benutzer und Rollen (Anforderung 12)
 
 - `getMe(user)` – Identität mit allen Unternehmungen und Rollen; Plattform-Administratoren sehen alle Unternehmungen mit allen Rollen. Grundlage für Navigation und Auswahl der aktiven Unternehmung im Frontend (12.11, 12.12).
-- `listOrganizations`, `createOrganization`, `renameOrganization` – nur Plattform-Administratoren; Name 1–200 Zeichen, eindeutig (12.3, 12.4).
+- `createOrganization` – jeder angemeldete Benutzer; legt die Unternehmung mit `created_by` an und trägt den Ersteller mit `ADMIN` ein; höchstens `MAX_OWN_ORGANIZATIONS` (3) aktive eigene, gezählt unter einer Advisory-Sperre je Benutzer (19.2, 19.3).
+- `renameOrganization`, `archiveOrganization` (Bestätigung mit dem Namen) – `ADMIN` der aktiven Unternehmung über `/organization`, Plattform-Administratoren über `/organizations/:id` (19.5, 19.7).
+- `listOrganizations` (inkl. archivierter), `restoreOrganization` – nur Plattform-Administratoren (19.8). Name 1–200 Zeichen, eindeutig je Ersteller unter aktiven Unternehmungen (19.4).
 - `listMembers`, `addMember(email, roles)`, `updateMemberRoles`, `removeMember` – Rolle `ADMIN` in der aktiven Unternehmung (12.6–12.8).
-  - `addMember` sucht das Konto per E-Mail im `UserDirectory`. Existiert keines, lädt es über den Anmeldedienst ein, sofern Einladungen konfiguriert sind (bei Supabase `SUPABASE_SECRET_KEY`); sonst Fehler `USER_NOT_FOUND` mit Hinweis (12.7).
+  - `addMember` sucht das Konto per E-Mail im `UserDirectory`. Existiert keines, lädt es über den Anmeldedienst ein, sofern Einladungen konfiguriert sind (bei Neon `NEON_API_KEY`, `NEON_PROJECT_ID`, `NEON_BRANCH_ID`; bei Supabase `SUPABASE_SECRET_KEY`); sonst Fehler `USER_NOT_FOUND` mit dem Hinweis, dass sich die Person zuerst registrieren soll (12.7).
   - Änderungen und Entfernen werden abgelehnt (`LAST_ADMIN`), wenn danach niemand mehr die Rolle `ADMIN` hätte (12.8).
-- `UserDirectory` (Teil des `AuthProvider`): `findByEmail` und `invite` beim jeweiligen Anmeldedienst (Supabase: `auth.users` und Admin-API). In Tests durch eine Attrappe ersetzt.
+- `UserDirectory` (Teil des `AuthProvider`): `findByEmail` und `invite` beim jeweiligen Anmeldedienst (Neon: Tabelle `neon_auth.user` und Neon-API; Supabase: `auth.users` und Admin-API). In Tests durch eine Attrappe ersetzt.
 - **Trennung der Unternehmungen**: Jede Abfrage der Fachmodule filtert nach `organization_id` der aktiven Unternehmung; Zugriffe auf IDs einer anderen Unternehmung liefern 404. Zusätzlich verhindern Datenbank-Trigger Werte-Zuordnungen und Pool-Einträge über Unternehmungsgrenzen (12.1, 12.2).
 
 ### ValuesModule – Unternehmenswerte & Fokussätze (Anforderung 2)
@@ -303,7 +307,9 @@ Die Fachlogik ist in Module gegliedert. Jedes Modul kapselt seine Entitäten, Va
 
 ```mermaid
 erDiagram
+    PLATFORM_ADMIN }o..o{ ORGANIZATION : "sieht alle, stellt wieder her"
     ORGANIZATION ||--o{ ORGANIZATION_MEMBER : "Benutzer mit Rollen"
+    USER_SETTING ||..o{ ORGANIZATION_MEMBER : "gleiche user_id"
     ORGANIZATION ||--o{ VALUE : besitzt
     ORGANIZATION ||--o{ ITEM : besitzt
     ORGANIZATION ||--o{ CAMPAIGN : besitzt
@@ -325,8 +331,11 @@ erDiagram
     PARTICIPATION ||--o{ ANSWER_ITEM : enthaelt
     ANSWER_ITEM }o--|| SNAPSHOT_ITEM : bewertet
 
-    CAMPAIGN ||--o{ CAMPAIGN_LINK : "Modus A (max. 1 gültig)"
+    CAMPAIGN ||--o{ CAMPAIGN_GROUP : "Teilnehmerkreise"
+    CAMPAIGN_GROUP ||--o{ CAMPAIGN_LINK : "Modus A (max. 1 gültig je Kreis)"
+    CAMPAIGN_GROUP ||--o{ PARTICIPATION : "Kreis der Antwort"
     CAMPAIGN ||--o{ SURVEY_SESSION : "offene Teilnahmen"
+    CAMPAIGN ||--o{ PARTICIPANT_MARKER : "Mehrfachteilnahme (Modus A)"
     CAMPAIGN ||--o{ ONE_TIME_TOKEN : "Modus B"
 ```
 
@@ -334,13 +343,16 @@ Jede Zeile der Tabelle `Item` ist eine **Item-Version**; zusammengehörige Versi
 
 ### Entitäten
 
-**Benutzerkonten** werden vom Anmeldedienst geführt (aktuell Supabase Auth); die Applikation speichert keine Passwörter. **Plattform-Administratoren** stehen in `platform_admin (user_id text, email)`. Benutzer-IDs sind Text, weil Anmeldedienste unterschiedliche ID-Formate verwenden.
+**Benutzerkonten** werden vom Anmeldedienst geführt (aktuell Neon Auth, Tabelle `neon_auth.user`); die Applikation speichert keine Passwörter. Konten entstehen durch Selbstregistrierung mit bestätigter E-Mail-Adresse (19.1) oder durch Einladung (12.7). **Plattform-Administratoren** stehen in `platform_admin (user_id text, email)`. Benutzer-IDs sind Text, weil Anmeldedienste unterschiedliche ID-Formate verwenden.
 
 **Organization (Unternehmung)**
-- `id`, `name` (1–200, eindeutig), `createdAt`, `updatedAt` (12.3).
+- `id`, `name` (1–200; eindeutig ohne Gross-/Kleinschreibung je `createdBy` unter aktiven Unternehmungen, 19.4), `createdBy` (Text, Benutzer-ID des Erstellers; `NULL` bei älteren Unternehmungen), `archivedAt` (nullable; gesetzt = archiviert, 19.7), `createdAt`, `updatedAt` (12.3).
+
+**UserSetting**
+- `userId`, `locale` (Sprache der Oberfläche, 13.2).
 
 **OrganizationMember (Mitgliedschaft)**
-- `organizationId`, `userId` (Text; Konto beim Anmeldedienst), `email` (nur zur Anzeige in der Verwaltung), `roles` (nicht leere Teilmenge von {`ADMIN`, `WERTE`, `KAMPAGNEN`}), `createdAt`; Primärschlüssel `(organizationId, userId)` (12.5). Ohne Bezug zu Umfrage-Antworten (12.13).
+- `organizationId`, `userId` (Text; Konto beim Anmeldedienst), `email` (nur zur Anzeige in der Verwaltung), `roles` (nicht leere Teilmenge von {`ADMIN`, `WERTE`, `KAMPAGNEN`, `AUSWERTUNG`}; gespeichert werden die vergebenen, geprüft die wirksamen Rollen, 19.6), `createdAt`; Primärschlüssel `(organizationId, userId)` (12.5). Ohne Bezug zu Umfrage-Antworten (12.13).
 
 **Value (Unternehmenswert)**
 - `id`, `organizationId`, `name` (1–100, eindeutig je Unternehmung, 2.3), `description` (0–1.000), `createdAt`, `updatedAt`.
@@ -619,7 +631,7 @@ Die Fehlerbehandlung folgt dem Schichtenmodell und liefert je Fehlerklasse ein d
 
 - **Fehlende Unternehmung**: Admin-Anfrage ohne `X-Organization-Id` → 400 „Bitte eine Unternehmung auswählen"; Unternehmung ohne Mitgliedschaft → 403 „Kein Zugriff auf diese Unternehmung" (12.1).
 - **Fehlende Rolle**: 403 mit Nennung der fehlenden Rolle, keine Daten (12.9). Das Frontend blendet Bereiche ohne passende Rolle aus.
-- **Benutzerverwaltung**: unbekannte E-Mail ohne konfigurierte Einladung → `USER_NOT_FOUND`; bereits zugeordnet → `ALREADY_MEMBER`; letzte Benutzer-Administration entfernen → `LAST_ADMIN` (12.7, 12.8).
+- **Benutzerverwaltung**: unbekannte E-Mail ohne konfigurierte Einladung → `USER_NOT_FOUND`; bereits zugeordnet → `ALREADY_MEMBER`; letzte Administration entfernen → `LAST_ADMIN` (12.7, 12.8).
 
 - **Ungültige Anmeldedaten**: generische Fehlermeldung ohne Angabe des fehlerhaften Feldes; keine Sitzung wird erstellt (1.2).
 - **Lockout**: nach 5 Fehlversuchen in 15 Minuten wird weiterer Versuch für mindestens 15 Minuten serverseitig abgelehnt, mit Hinweis auf die vorübergehende Sperrung (1.3).

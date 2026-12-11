@@ -87,18 +87,34 @@ export function isAllowedCampaignTransition(from: CampaignStatus, to: CampaignSt
   return (from === 'ENTWURF' && to === 'AKTIV') || (from === 'AKTIV' && to === 'ABGESCHLOSSEN');
 }
 
-/** Rollen eines Benutzers innerhalb einer Unternehmung (Anforderung 12). */
-export const ROLES = ['ADMIN', 'WERTE', 'KAMPAGNEN'] as const;
+/** Rollen eines Benutzers innerhalb einer Unternehmung (Anforderung 12, 19). */
+export const ROLES = ['ADMIN', 'WERTE', 'KAMPAGNEN', 'AUSWERTUNG'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: 'Benutzer-Administration',
-  WERTE: 'Werte-Administration',
-  KAMPAGNEN: 'Kampagnen-Administration',
+  ADMIN: 'Administration',
+  WERTE: 'Werte & Fragen',
+  KAMPAGNEN: 'Kampagnen',
+  AUSWERTUNG: 'Auswertung lesen',
 };
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
-  ADMIN: 'Benutzer der Unternehmung zuordnen und Rollen vergeben',
-  WERTE: 'Unternehmenswerte, Fokussätze und Fragen verwalten',
-  KAMPAGNEN: 'Kampagnen durchführen und Auswertungen einsehen',
+  ADMIN: 'Unternehmung verwalten, Benutzer einladen und Rechte vergeben; umfasst alle Rollen',
+  WERTE: 'Unternehmenswerte, Fokussätze und Fragen verwalten und freigeben',
+  KAMPAGNEN: 'Kampagnen durchführen; umfasst „Auswertung lesen“',
+  AUSWERTUNG: 'Auswertungen und Verlauf ansehen',
 };
+
+/**
+ * Wirksame Rollen (19.6): Administration umfasst alle Rollen, Kampagnen umfasst „Auswertung lesen“.
+ * Gespeichert werden nur die vergebenen Rollen; Rechte werden immer über diese Funktion geprüft.
+ */
+export function effectiveRoles(roles: readonly Role[]): Role[] {
+  if (roles.includes('ADMIN')) return [...ROLES];
+  const set = new Set<Role>(roles);
+  if (set.has('KAMPAGNEN')) set.add('AUSWERTUNG');
+  return ROLES.filter((r) => set.has(r));
+}
+
+/** Höchstzahl aktiver Unternehmungen, die ein Benutzer selbst anlegen kann (19.3). */
+export const MAX_OWN_ORGANIZATIONS = 3;

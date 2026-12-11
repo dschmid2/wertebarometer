@@ -218,6 +218,11 @@ export const organizationInputSchema = z.object({
 });
 export type OrganizationInput = z.infer<typeof organizationInputSchema>;
 
+/** Archivieren verlangt den Namen der Unternehmung als Bestätigung (19.7). */
+export const organizationArchiveSchema = z.object({
+  confirmName: z.string('Bitte den Namen der Unternehmung zur Bestätigung eingeben.'),
+});
+
 const rolesSchema = z
   .array(z.enum(ROLES, 'Ungültige Rolle.'))
   .min(1, 'Bitte mindestens eine Rolle wählen.')
