@@ -10,14 +10,13 @@ export function BrandMark({ size = 27 }: { size?: number }) {
   );
 }
 
-/** Schriftzug mit Untertitel „by kulturarchitekt.ch“. */
+/** Schriftzug „Wertebarometer“ mit Bildzeichen. */
 export function Wordmark() {
   return (
     <span className="wordmark">
       <BrandMark />
       <span className="wordmark-text">
         <span className="wordmark-title">Wertebarometer</span>
-        <span className="wordmark-sub">by kulturarchitekt.ch</span>
       </span>
     </span>
   );
