@@ -157,13 +157,6 @@ a {
   flex-direction: column;
   line-height: 1.1;
 }
-.wordmark-sub {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  opacity: 0.7;
-}
 .admin-header nav {
   display: flex;
   gap: 24px;
